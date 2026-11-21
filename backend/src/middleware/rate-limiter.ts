@@ -117,3 +117,19 @@ export const calculatorRateLimiter = rateLimit({
     });
   },
 });
+
+/**
+ * Public form submissions (attendee travel survey, supplier data requests).
+ * Per IP: 60 submissions per hour is enough for a shared venue Wi-Fi, but stops scripted flooding.
+ */
+export const publicSubmissionRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: parseInt(process.env.RATE_LIMIT_PUBLIC_SUBMIT_MAX || '60', 10),
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createStore('rl:public:'),
+  handler: (req, res) => {
+    logger.warn('Public submission rate limit exceeded', { ip: req.ip, path: req.path });
+    res.status(429).json({ error: 'Too many submissions from this network. Please try again later.' });
+  },
+});

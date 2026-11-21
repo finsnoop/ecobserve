@@ -1,18 +1,148 @@
 # EcobServe Calculator Methodology & Mathematical Formulas
 
-**Version:** 2.0  
-**Last Updated:** March 28, 2026  
+**Version:** 3.0  
+**Last Updated:** November 21, 2026  
 **Author:** EcobServe Engineering Team  
 
 ---
 
 ## Table of Contents
+0. [Detailed Methodology v2 (Estimate / Plan / Measure)](#0-detailed-methodology-v2)
 1. [Event Footprint Calculator](#1-event-footprint-calculator)
 2. [Cost & Savings Calculator](#2-cost--savings-calculator)
 3. [Industry Standards & Data Sources](#3-industry-standards--data-sources)
 4. [Regional Pricing Models](#4-regional-pricing-models)
 5. [Sustainability Scoring Algorithms](#5-sustainability-scoring-algorithms)
 6. [Tax Incentive Calculations (South Africa)](#6-tax-incentive-calculations-south-africa)
+
+---
+
+## 0. Detailed Methodology v2
+
+The detailed engine is used for the Estimate, Plan and Measure modes, survey-based travel, supplier data and the reporting pack. The quick calculator in section 1 is still used for the free one-page estimate.
+
+- **Code:** `backend/src/shared/footprint-v2.ts`. One implementation serves both the server (which saves and certifies results) and the browser (live preview).
+- **Factors:** `backend/src/shared/factors.ts`, in versioned sets. Every saved result stores the engine version and the factor-set version, so it can always be reproduced.
+- **Tests:** `backend/tests/footprint-v2.test.ts`, which includes a hand-checked worked example (§0.9).
+
+### 0.1 Boundaries and alignment
+
+- **Categories.** Nine, following the Net Zero Carbon Events (NZCE) measurement methodology: venue energy, travel, accommodation, food & drink, materials (including stands and merchandise), freight & logistics, waste, water, and digital/streaming.
+- **Unmeasured categories** are reported as *not measured*, never as zero. Coverage is shown as "n of 9".
+- **Scopes.** Each line is mapped to a GHG Protocol scope from the **organiser's** point of view:
+  - Fuels at a venue the organiser operates count as Scope 1.
+  - Electricity at a venue the organiser operates counts as Scope 2, reported both location-based and market-based.
+  - Everything else is Scope 3. Purchased goods & services (catering, materials, water, digital, and venue energy at third-party venues) is Category 1. Upstream transport (freight) is Category 4. Waste is Category 5. Staff travel and hotels are Category 6. Attendee travel and hotels are reported as "other", because the GHG Protocol gives no event-specific category for them.
+- **The client's view.** For the client buying the event, the whole total is Scope 3 Category 1.
+- **Modes:**
+  - **Estimate:** pre-bid, mostly defaults.
+  - **Plan:** forecast, against which targets are set.
+  - **Measure:** actual data after the event.
+
+  Plan and Measure can be compared category by category.
+
+### 0.2 Venue energy
+
+```
+Electricity_kg = kWh × Grid_factor(country)                       (location-based)
+Market_kg      = kWh × Grid_factor × (1 − certified_renewable_share)   (only with certificate evidence)
+Fallback kWh   = floor_area_m² × hours_per_day × days × intensity  (data quality = estimate)
+               intensity default: indoor/hybrid 0.08, outdoor 0.01 kWh/m²/h
+Fuels_kg       = litres or kWh × fuel factor (diesel 2.70 kg/L, petrol 2.35 kg/L, LPG 1.56 kg/L, gas 0.183 kg/kWh)
+```
+
+Grid factors are set per country. For example, South Africa (Eskom) is 0.95 kg/kWh, Kenya 0.09 and the UK 0.207. Countries without a specific factor use the world average (0.48) and the report shows a warning. A renewable share entered **without** certificate evidence is ignored.
+
+### 0.3 Travel
+
+```
+Public transport and flights:  kg = people × one_way_km × (2 if return) × factor (kg per passenger-km)
+Cars and motorbikes:           kg = (people ÷ occupancy) × km × factor (kg per vehicle-km); occupancy default 1.5
+Electric cars:                 kg = vehicle-km × 0.18 kWh/km × Grid_factor(event country)
+```
+
+- **Flights.** Factors are split by length (domestic, short-haul, long-haul) and by cabin class. By default they include the extra warming effect of high-altitude emissions, as DESNZ factors do. Organisers can switch this off; the figure without it is the with-effect value ÷ 1.9.
+- **Survey data.** Anonymous attendee responses are grouped by mode and scaled to full attendance (attendees ÷ responses). The response rate is printed on the report.
+- **Travel data quality:**
+  - Response rate ≥ 50% → *primary*
+  - Response rate below 50% → *secondary*
+  - No survey → *estimate*
+
+### 0.4 Accommodation
+
+```
+kg = room-nights × hotel factor(country)     e.g. ZA 44.4, UK 10.4, US 16.1 kg per room-night; global 20.6
+```
+
+### 0.5 Food & drink
+
+```
+kg = Σ meals by type × per-meal factor  (beef 7.0, other meat 3.0, fish 2.5, vegetarian 1.7, vegan 1.1, snack 0.5)
+   + Σ drinks by type × per-serving factor (hot 0.15, soft 0.2, alcoholic 0.6, bottled water 0.15)
+```
+
+### 0.6 Materials, freight, waste, water, digital
+
+```
+Materials kg = (kg of material ÷ expected uses) × material factor   (reusable stands are allocated over their uses)
+Freight kg   = tonnes × km × mode factor (HGV 0.107, van 0.60, rail 0.028, sea 0.016, air 1.13 kg/tonne-km)
+Waste kg     = Σ kg by treatment × factor (landfill 0.467, food to landfill 0.627, recycling 0.021, compost 0.009, donation 0)
+Diversion %  = kg not sent to landfill ÷ total kg
+Water kg     = m³ × 0.421 (supply 0.149 + treatment 0.272)
+Digital kg   = viewer-hours × 0.055
+```
+
+### 0.7 Data quality and uncertainty
+
+Each category is tagged with a data-quality level. The tag is either chosen by the user or set automatically: metered or invoiced data is *primary*, supplier averages are *secondary*, and defaults are *estimate*.
+
+```
+Data quality score  = Σ(kg × weight) ÷ total kg × 100     weight: primary 1, secondary 0.5, estimate 0
+Uncertainty (kg)    = √ Σ (category kg × u)²               u: primary 5%, secondary 15%, estimate 30%
+Reported range      = total ± uncertainty
+```
+
+### 0.8 Green score in v2
+
+The published benchmarks (§3.2) cover venue, food, travel and materials. To keep the comparison like-for-like, the v2 green score uses only those four categories (energy, travel, catering and materials) per attendee, on the same piecewise curve as §5.1. The full total and the "n of 9" coverage are always shown next to the score.
+
+### 0.9 Worked example (also a unit test)
+
+A 2-day, 200-person conference in Johannesburg, Measure mode:
+
+| Line | Calculation | kg CO₂e |
+|---|---|---|
+| Electricity | 5,000 kWh × 0.95 | 4,750.00 |
+| Generator diesel | 200 L × 2.70 | 540.00 |
+| Car travel | 150 people ÷ 1.5 = 100 cars × 60 km × 0.16391 | 983.46 |
+| Domestic flights | 50 × 2,600 km × 0.27258 | 35,435.40 |
+| Hotels | 100 room-nights × 44.4 | 4,440.00 |
+| Meals | 400 vegetarian × 1.7 + 200 other meat × 3.0 | 1,280.00 |
+| Hot drinks | 400 × 0.15 | 60.00 |
+| Waste | 100 kg landfill + 50 kg recycling + 50 kg compost | 48.20 |
+| Water | 20 m³ × 0.421 | 8.42 |
+| **Total** | | **47,545.48** (237.7 kg per attendee) |
+
+### 0.10 Factor sources and review status
+
+Factor set **2026.1** draws on:
+
+- UK DESNZ/DEFRA GHG conversion factors (2024)
+- Ember yearly electricity data (2023)
+- The Eskom integrated report
+- Poore & Nemecek (2018) and Scarborough et al. (2023) for food
+- The Cornell Hotel Sustainability Benchmarking index
+- The Carbon Trust (2021) for streaming
+
+**Status: pending source review.** The values were transcribed as approximations and must be checked against each source spreadsheet before results are published externally (production plan OPS-01). Until then, reports say "pending source review". After the review, set `reviewed: true` in `factors.ts` and release the set as 2026.2.
+
+### 0.11 Limitations
+
+- Scope 3 of the event's supply chain beyond the listed categories (for example the embodied carbon of AV equipment) is not included.
+- Per-meal food factors are averages and do not reflect specific recipes.
+- Hotel factors are national averages, not property-specific figures.
+- Survey scaling assumes that non-respondents travelled like respondents.
+- Results are planning-grade estimates and are **not third-party verified**.
 
 ---
 
@@ -208,21 +338,35 @@ Waste (kg) = (Guests × 1.5) + (Swag_Bags × Guests × 0.3) + (Decorations_Facto
 
 ### 1.8 Sustainability Score (Green Score)
 
-**Formula:**
+**Formula (benchmark-based, per attendee):**
 ```
-Green Score = max(0, min(100, 100 - (Total_CO₂ / Max_CO₂_Scenario) × 100))
+Per_Attendee = Total_CO₂ / max(guests, travelling attendees, 1)
+
+Benchmarks (kg CO₂e per attendee, see §3.2):
+  Indoor / hybrid venue → conference: best-in-class 30, average 53.75 (45–62.5), poor 100
+  Outdoor venue         → festival:   best-in-class 20, average 40 (30–50),     poor 80
+  Virtual               → virtual:    best-in-class 0.5, average 1.25 (0.5–2),  poor 5
+
+Green_Score (piecewise linear, rounded, clamped 0–100):
+  0                    → 100
+  ≤ best-in-class      → 100 → 90
+  ≤ industry average   → 90  → 60
+  ≤ poor               → 60  → 20
+  > poor               → 20 × poor / Per_Attendee   (decays towards 0)
 ```
 
-**Where:**
-- `Total_CO₂` = Sum of Venue + F&B + Transport + Materials emissions
-- `Max_CO₂_Scenario` = Guests × 20 kg CO₂e (worst-case baseline)
+The previous formula (`100 − Total_CO₂ / (Attendees × 20 kg) × 100`) treated 20 kg per attendee as the
+worst case, so any event at or above that level, including every conference at the published industry
+average of 45–62.5 kg, scored 0. It was replaced in November 2026.
 
-**Score Interpretation:**
-- **90-100**: Exceptional (Top 10% of events)
-- **75-89**: Excellent (Top 25%)
-- **60-74**: Good (Above average)
-- **40-59**: Average (Industry standard)
-- **0-39**: Needs Improvement
+Implemented in `src/lib/carbonData.ts` (`computeGreenScore`) and mirrored in
+`backend/src/utils/footprint.ts`, which recomputes every saved result on the server.
+
+**Tiers (used in the app, reports and certificates):**
+- **Platinum (90–100)**: best in class for this type of event
+- **Gold (75–89)**: well below the industry average
+- **Silver (60–74)**: at or below the industry average
+- **Bronze (0–59)**: above the industry average, with clear room to improve
 
 **Industry Benchmarks (kg CO₂e per attendee):**
 - **Indoor Conference** (industry average): 45-62.5 kg CO₂e
@@ -602,7 +746,7 @@ Direct_Savings = Venue_Savings + Energy_Savings + Catering_Savings + Transport_S
 ```
 Carbon_Value_Saved = Carbon_kg_Reduced × (Market_Price + Social_Cost_of_Carbon)
   Where:
-    - Market_Price = Regional carbon price (e.g., ZAR 0.159/kg for SA)
+    - Market_Price = Regional carbon price (e.g., ZAR 0.308/kg for SA, 2026)
     - Social_Cost_of_Carbon = $51/tonne = $0.051/kg (EPA 2024 estimate)
 
 Water_Value_Saved = Water_Liters_Reduced × Regional_Water_Cost
@@ -804,7 +948,7 @@ IRR ≈ ((15,000 / 2,800) - 1) × 100 = (5.36 - 1) × 100 = 436%
 ### 4.1 Carbon Tax & Pricing by Region
 
 **South Africa:**
-- **Carbon Tax Rate**: R159 per tonne CO₂e (2026, legislated annual increases)
+- **Carbon Tax Rate**: R308 per tonne CO₂e (from 1 Jan 2026; read by year from carbon_price_schedule)
 - **Tax-Free Allowances**: 60-95% for various sectors
 - **Source**: South African Carbon Tax Act No. 15 of 2019 (as amended)
 
@@ -864,23 +1008,16 @@ IRR ≈ ((15,000 / 2,800) - 1) × 100 = (5.36 - 1) × 100 = 436%
 
 ### 5.1 Green Score (Event Footprint Calculator)
 
-**Formula (Repeated for Reference):**
-```
-Green_Score = max(0, min(100, 100 - ((Total_CO₂ / Worst_Case_CO₂) × 100)))
+See §1.8 for the full formula. Worked examples (indoor conference):
 
-  Where:
-    Worst_Case_CO₂ = Attendees × 20 kg CO₂e
-```
-
-**Score Bands:**
-| Score | Rating | Performance Level |
-|---|---|---|---|
-| 90-100 | Exceptional | Top 10% (Best-in-class) |
-| 75-89 | Excellent | Top 25% (Well above average) |
-| 60-74 | Good | Top 50% (Above average) |
-| 40-59 | Average | Industry standard |
-| 20-39 | Below Average | Needs improvement |
-| 0-19 | Poor | Significant action needed |
+| kg CO₂e per attendee | Score | Tier |
+|---|---|---|
+| 0 | 100 | Platinum |
+| 30 (best in class) | 90 | Platinum |
+| 50.2 | 64 | Silver |
+| 53.75 (industry average) | 60 | Silver |
+| 100 (poor) | 20 | Bronze |
+| 200 | 10 | Bronze |
 
 ---
 
@@ -1028,8 +1165,11 @@ Savings from reduced carbon tax liability due to lower emissions.
 Carbon_Tax_Savings = Carbon_Reduction_Tonnes × Carbon_Tax_Rate
 
   Where:
-    Carbon_Tax_Rate = R159 per tonne CO₂e (2026 rate)
-    Increases annually at inflation + 2%
+    Carbon_Tax_Rate = R308 per tonne CO₂e (headline rate from 1 Jan 2026, Budget 2026)
+    Read from carbon_price_schedule by year (migration 018); indicative path to ~R462 by 2030
+
+  Reported as "avoided carbon cost". It is a direct tax saving only for registered
+  carbon-tax payers and is NOT added to the total tax benefit.
 ```
 
 **Tax-Free Allowances (Reduce effective rate):**
@@ -1041,16 +1181,16 @@ Carbon_Tax_Savings = Carbon_Reduction_Tonnes × Carbon_Tax_Rate
 
 **Effective Tax Rate (Example for General Business):**
 ```
-Gross Rate: R159/tonne
-Basic Allowance (60%): -R95.40
-Performance Allowance (5%): -R7.95
-Effective Rate: ~R55.65 per tonne (35% of gross rate)
+Gross Rate: R308/tonne
+Basic Allowance (60%): -R184.80
+Performance Allowance (5%): -R15.40
+Effective Rate: ~R107.80 per tonne (35% of gross rate)
 ```
 
 **Example Calculation:**
 ```
 Carbon Reduction: 5 tonnes CO₂e
-Gross Savings = 5 × R159 = R795
+Gross Savings = 5 × R308 = R1,540
 Net Savings (with 60% allowance) = 5 × R55.65 = R278.25
 ```
 
@@ -1063,12 +1203,15 @@ Net Savings (with 60% allowance) = 5 × R55.65 = R278.25
 
 ### 6.4 Total Tax Benefit Calculation
 
+Sections 12L and 12B are **deductions from taxable income**, not cash. The cash benefit is the deduction multiplied by the corporate income tax rate (27%). The avoided carbon cost is shown separately and is not added, because it is a direct saving only for registered carbon-tax payers.
+
 **Formula:**
 ```
-Total_Tax_Benefit = Section_12L + Section_12B_Year1 + Carbon_Tax_Savings
+Total_Tax_Benefit = (Section_12L_Deduction + Section_12B_Year1_Allowance) × 27%
+Avoided_Carbon_Cost (separate) = Carbon_Reduction_Tonnes × Carbon_Tax_Rate(year)
 ```
 
-**Example (Comprehensive Event Sustainability Investment):**
+**Example:**
 ```
 Event Details:
 - Carbon Reduction: 2,000 kg CO₂e (2 tonnes)
@@ -1077,24 +1220,24 @@ Event Details:
 
 Section 12L:
   kWh Saved = 2,000 / 0.95 = 2,105 kWh
-  Deduction = 2,105 × R0.95 = R2,000
+  Deduction = 2,105 × R0.95 = R2,000 → tax saved R2,000 × 27% = R540
 
 Section 12B (Year 1):
-  Allowance = R15,000 × 0.50 = R7,500
+  Allowance = R15,000 × 0.50 = R7,500 → tax saved R7,500 × 27% = R2,025
 
-Carbon Tax Savings (assuming 35% effective rate):
-  Savings = 2 × R55.65 = R111.30
+Total Tax Benefit (Year 1) = R540 + R2,025 = R2,565
 
-Total Tax Benefit (Year 1):
-  = R2,000 + R7,500 + R111.30 = R9,611.30
+Avoided carbon cost (reported separately): 2 t × R308 = R616
 ```
 
 **ROI Impact:**
 ```
 Gross Investment: R50,000
-Tax Benefits: R9,611.30
-Net Investment: R40,388.70 (19.2% reduction)
+Tax Benefits: R2,565
+Net Investment: R47,435 (5.1% reduction)
 ```
+
+Section 12L needs measurement and verification by a SANEDI-accredited professional. Confirm that each incentive is still in force for the year of assessment.
 
 ---
 
@@ -1201,11 +1344,9 @@ Net Investment: R40,388.70 (19.2% reduction)
 
 **Green Score:**
 ```
-Worst_Case = 150 × 20 = 3,000 kg
-Score = 100 - ((2,655 / 3,000) × 100) = 100 - 88.5 = 11.5
-  → Rounds to 12 (Needs Improvement)
-
-Note: Despite low per-attendee carbon, the Green Score is low because total CO₂ is close to worst-case scenario for this attendee count.
+Per attendee = 2,655 / 150 = 17.7 kg CO₂e (indoor venue → conference benchmarks)
+17.7 ≤ 30 (best in class), so Score = 100 − 10 × (17.7 / 30) = 94.1
+  → Rounds to 94 (Platinum: best in class for this type of event)
 ```
 
 ---
@@ -1240,7 +1381,7 @@ Note: Despite low per-attendee carbon, the Green Score is low because total CO�
 **Sustainable Total**: R62,500 - R22,325 = **R40,175**
 
 **Environmental Values:**
-- Carbon Value: 2,655 kg × (R0.159 + R0.051) = **R558**
+- Carbon Value: 2,655 kg × R0.308 = **R818** (the US social cost of carbon is applied only to USD prices, so currencies are not mixed)
 - Water Value: 15,375 liters × R0.072 = **R1,107**
 - Waste Value: 285 kg × R2.16 = **R616**
 
@@ -1295,6 +1436,7 @@ For **Impact Leader** and **Enterprise Custom** users, EcobServe offers:
 
 | Version | Date | Changes | Author |
 |---|---|---|---|
+| 3.0 | 2026-11-21 | Added detailed methodology v2 (§0): nine NZCE categories, Estimate/Plan/Measure, country grid factors, accommodation, survey-based travel, data quality and uncertainty, Scope 1/2/3 mapping, versioned factor sets. Quick calculator: "none" options now count as zero (previously defaulted to standard). Carbon tax updated to R308/t and reported separately as avoided carbon cost; tax incentive totals now = deductions × 27% corporate tax rate. | EcobServe Engineering Team |
 | 2.0 | 2026-03-28 | Comprehensive documentation of all formulas, added regional pricing, tax incentives | EcobServe Engineering Team |
 | 1.5 | 2025-11-15 | Added Cost & Savings calculator methodology | Engineering Team |
 | 1.0 | 2025-06-01 | Initial footprint calculator documentation | Founding Team |

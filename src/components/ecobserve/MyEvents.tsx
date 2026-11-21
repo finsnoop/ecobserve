@@ -318,6 +318,13 @@ const MyEvents: React.FC<MyEventsProps> = ({ onLoadEvent, onNavigate }) => {
                         <ArrowLeftRight className="w-3.5 h-3.5" />
                         {isSelected ? 'Selected' : 'Compare'}
                       </button>
+                      <Link
+                        to={`/events/${event.id}/measure`}
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-gray-900 text-white rounded-xl text-xs font-semibold hover:bg-gray-800 transition-colors"
+                        title="Detailed measurement: plan, measure, travel survey, supplier data, reporting pack"
+                      >
+                        Measure
+                      </Link>
                       <button
                         onClick={() => setDeleteConfirm(event.id)}
                         className="flex items-center justify-center p-2.5 bg-red-50 text-red-500 rounded-xl hover:bg-red-100 transition-colors border border-red-200"

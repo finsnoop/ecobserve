@@ -18,6 +18,8 @@ import certificateRoutes from './certificate.routes';
 import impactLeaderRoutes from './impact-leader.routes';
 import enterpriseRoutes from './enterprise.routes';
 import swaggerRoutes from './swagger.routes';
+import measurementRoutes from './measurement.routes';
+import publicRoutes from './public.routes';
 
 const router = Router();
 
@@ -53,6 +55,8 @@ router.use('/planner', plannerRoutes);
 router.use('/certificates', certificateRoutes);
 router.use('/impact-leader', impactLeaderRoutes);
 router.use('/enterprise', enterpriseRoutes);
+router.use('/measurement', measurementRoutes);
+router.use('/public', publicRoutes);
 
 export default router;
 

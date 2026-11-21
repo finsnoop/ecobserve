@@ -13,6 +13,9 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import AuthCallback from "./pages/AuthCallback";
+import EventMeasurement from "./pages/EventMeasurement";
+import TravelSurvey from "./pages/TravelSurvey";
+import SupplierDataRequest from "./pages/SupplierDataRequest";
 import ConsentBanner from "./components/privacy/ConsentBanner";
 import Register from "./pages/Register";
 import VerifyEmail from "./pages/VerifyEmail";
@@ -69,6 +72,9 @@ const App = () => (
                     <Route path="/verify/:number" element={<Verify />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/auth/callback" element={<AuthCallback />} />
+                    <Route path="/events/:eventId/measure" element={<EventMeasurement />} />
+                    <Route path="/survey/:token" element={<TravelSurvey />} />
+                    <Route path="/supplier-data/:token" element={<SupplierDataRequest />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/verify-email" element={<VerifyEmail />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />

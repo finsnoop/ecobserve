@@ -385,3 +385,60 @@ export function clearSession() {
   clearAuth();
 }
 
+// Detailed measurement (methodology v2)
+export const measurementApi = {
+  save: (eventId: string, inputs: unknown) =>
+    apiFetch<{ id: string; mode: string; results: any }>(`/measurement/events/${encodeURIComponent(eventId)}/footprints`, { method: 'POST', body: JSON.stringify(inputs) }),
+  list: (eventId: string) => apiFetch<{ footprints: any[] }>(`/measurement/events/${encodeURIComponent(eventId)}/footprints`),
+  get: (footprintId: string) => apiFetch<{ footprint: any }>(`/measurement/footprints/${encodeURIComponent(footprintId)}`),
+  compare: (eventId: string) => apiFetch<any>(`/measurement/events/${encodeURIComponent(eventId)}/compare`),
+  createSurvey: (eventId: string) => apiFetch<{ token: string; isOpen: boolean }>(`/measurement/events/${encodeURIComponent(eventId)}/survey`, { method: 'POST' }),
+  surveySummary: (eventId: string) => apiFetch<any>(`/measurement/events/${encodeURIComponent(eventId)}/survey`),
+  setSurveyOpen: (eventId: string, isOpen: boolean) =>
+    apiFetch<{ isOpen: boolean }>(`/measurement/events/${encodeURIComponent(eventId)}/survey`, { method: 'PATCH', body: JSON.stringify({ isOpen }) }),
+  importSurvey: (eventId: string, csv: string) =>
+    apiFetch<{ imported: number }>(`/measurement/events/${encodeURIComponent(eventId)}/survey/import`, { method: 'POST', body: JSON.stringify({ csv }) }),
+  createSupplierRequest: (eventId: string, body: { supplierName: string; supplierType: string; message?: string }) =>
+    apiFetch<{ request: any }>(`/measurement/events/${encodeURIComponent(eventId)}/supplier-requests`, { method: 'POST', body: JSON.stringify(body) }),
+  listSupplierRequests: (eventId: string) => apiFetch<{ requests: any[] }>(`/measurement/events/${encodeURIComponent(eventId)}/supplier-requests`),
+  cancelSupplierRequest: (id: string) => apiFetch<{ success: boolean }>(`/measurement/supplier-requests/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
+// Public (no login) forms
+export const publicApi = {
+  getSurvey: (token: string) => apiFetch<any>(`/public/surveys/${encodeURIComponent(token)}`),
+  submitSurvey: (token: string, body: unknown) => apiFetch<{ success: boolean }>(`/public/surveys/${encodeURIComponent(token)}/responses`, { method: 'POST', body: JSON.stringify(body) }),
+  getSupplierRequest: (token: string) => apiFetch<any>(`/public/supplier-requests/${encodeURIComponent(token)}`),
+  submitSupplierRequest: (token: string, body: unknown) => apiFetch<{ success: boolean }>(`/public/supplier-requests/${encodeURIComponent(token)}`, { method: 'POST', body: JSON.stringify(body) }),
+};
+
+/** Download an authenticated file (CSV/Excel exports) and save it in the browser. */
+export async function downloadAuthenticated(endpoint: string, fallbackName: string): Promise<string | null> {
+  const doFetch = () => {
+    const headers: Record<string, string> = {};
+    const token = getAccessToken();
+    const orgId = getOrganizationId();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (orgId) headers['X-Organization-Id'] = orgId;
+    return fetch(`${API_URL}${endpoint}`, { headers, credentials: 'include' });
+  };
+  try {
+    let res = await doFetch();
+    if (res.status === 401 && (await refreshToken())) res = await doFetch();
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      return body.error || body.message || 'Download failed';
+    }
+    const blob = await res.blob();
+    const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || fallbackName;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+    return null;
+  } catch {
+    return 'Network error. Please check your connection.';
+  }
+}

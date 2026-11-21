@@ -20,6 +20,21 @@ const ApiDocs: React.FC = () => {
 
   const apiEndpoints = [
     {
+      category: 'Detailed Measurement (Methodology v2)',
+      description: 'Estimate, plan and measure event footprints across nine categories; travel survey; supplier data requests. API keys allowed.',
+      endpoints: [
+        { method: 'POST', path: '/api/measurement/events/:eventId/footprints', description: 'Calculate and save a footprint (mode: estimate | plan | measure)', auth: 'JWT or API key', tier: 'Planner+' },
+        { method: 'GET', path: '/api/measurement/events/:eventId/footprints', description: 'List saved calculations for an event', auth: 'JWT or API key', tier: 'Planner+' },
+        { method: 'GET', path: '/api/measurement/events/:eventId/compare', description: 'Plan vs actual by category', auth: 'JWT or API key', tier: 'Planner+' },
+        { method: 'GET', path: '/api/measurement/footprints/:footprintId', description: 'Get one calculation with inputs and results', auth: 'JWT or API key', tier: 'Planner+' },
+        { method: 'POST', path: '/api/measurement/events/:eventId/survey', description: 'Create the anonymous attendee travel survey link', auth: 'JWT or API key', tier: 'Planner+' },
+        { method: 'GET', path: '/api/measurement/events/:eventId/survey', description: 'Survey responses, response rate and derived travel/accommodation inputs', auth: 'JWT or API key', tier: 'Planner+' },
+        { method: 'POST', path: '/api/measurement/events/:eventId/survey/import', description: 'Import travel rows from CSV (e.g. a ticketing export)', auth: 'JWT or API key', tier: 'Planner+' },
+        { method: 'POST', path: '/api/measurement/events/:eventId/supplier-requests', description: 'Create a secure data request link for a supplier', auth: 'JWT or API key', tier: 'Planner+' },
+        { method: 'GET', path: '/api/measurement/events/:eventId/supplier-requests', description: 'List supplier requests and submitted data', auth: 'JWT or API key', tier: 'Planner+' },
+      ]
+    },
+    {
       category: 'Authentication',
       description: 'User authentication and account management (OAuth 2.0 / JWT)',
       endpoints: [
