@@ -55,7 +55,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 { label: 'Impact', section: 'dashboard' },
                 { label: 'Recommendations', section: 'alternatives' },
                 { label: 'Green Score', section: 'score' },
-                { label: 'Success Stories', section: 'portfolio' },
+                { label: 'Event Portfolio', section: 'portfolio' },
               ].map((link) => (
                 <li key={link.label}>
                   <button
@@ -94,7 +94,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate('portfolio')}
                   className="text-gray-400 text-sm hover:text-emerald-400 transition-colors"
                 >
-                  Case Studies
+                  Event Portfolio
                 </button>
               </li>
               <li>

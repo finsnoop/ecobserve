@@ -374,6 +374,8 @@ export const privacyApi = {
       method: 'DELETE',
       body: JSON.stringify({ password, confirm: 'DELETE' }),
     }),
+  getOrgPrivacy: () => apiFetch<{ benchmarkOptOut: boolean }>('/settings/organization-privacy'),
+  setOrgPrivacy: (benchmarkOptOut: boolean) => apiFetch<{ benchmarkOptOut: boolean }>('/settings/organization-privacy', { method: 'PUT', body: JSON.stringify({ benchmarkOptOut }) }),
   getAuditLog: (limit = 100, offset = 0) =>
     apiFetch<{ entries: Array<{ id: string; action: string; resource_type: string; user_email: string | null; ip_address: string | null; created_at: string }> }>(
       `/settings/audit-log?limit=${limit}&offset=${offset}`
@@ -409,6 +411,7 @@ export const publicApi = {
   getSurvey: (token: string) => apiFetch<any>(`/public/surveys/${encodeURIComponent(token)}`),
   submitSurvey: (token: string, body: unknown) => apiFetch<{ success: boolean }>(`/public/surveys/${encodeURIComponent(token)}/responses`, { method: 'POST', body: JSON.stringify(body) }),
   getSupplierRequest: (token: string) => apiFetch<any>(`/public/supplier-requests/${encodeURIComponent(token)}`),
+  submitContact: (body: unknown) => apiFetch<{ success: boolean }>('/public/contact', { method: 'POST', body: JSON.stringify(body) }),
   submitSupplierRequest: (token: string, body: unknown) => apiFetch<{ success: boolean }>(`/public/supplier-requests/${encodeURIComponent(token)}`, { method: 'POST', body: JSON.stringify(body) }),
 };
 

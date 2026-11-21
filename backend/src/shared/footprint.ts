@@ -34,6 +34,11 @@ const transportFactors: Record<string, number> = { public: 0.05, mixed: 0.15, ca
 const materialFactors: Record<string, number> = { none: 0, minimal: 5, standard: 15, premium: 30 };
 const decorFactors: Record<string, number> = { none: 0, minimal: 10, standard: 30, elaborate: 60 };
 
+/**
+ * EcobServe reference bands, kg CO2e per attendee. Set by EcobServe for scoring; NOT a published
+ * industry dataset (no source supports an industry attribution). Labelled as such everywhere.
+ * Comparisons switch to platform medians once enough events exist (services/benchmark.service.ts).
+ */
 export const SCORE_BENCHMARKS = {
   conference: { label: 'Indoor conference', bestInClass: 30, average: 53.75, poor: 100 },
   festival: { label: 'Outdoor event', bestInClass: 20, average: 40, poor: 80 },
@@ -58,10 +63,10 @@ export function computeGreenScore(totalCO2Kg: number, attendees: number, venueTy
 }
 
 export function getScoreTier(score: number): { name: 'Platinum' | 'Gold' | 'Silver' | 'Bronze'; summary: string } {
-  if (score >= 90) return { name: 'Platinum', summary: 'Best in class for this type of event' };
-  if (score >= 75) return { name: 'Gold', summary: 'Well below the industry average' };
-  if (score >= 60) return { name: 'Silver', summary: 'At or below the industry average' };
-  return { name: 'Bronze', summary: 'Above the industry average, with clear room to improve' };
+  if (score >= 90) return { name: 'Platinum', summary: 'At or below the EcobServe reference low value for this type of event' };
+  if (score >= 75) return { name: 'Gold', summary: 'Well below the EcobServe reference typical value' };
+  if (score >= 60) return { name: 'Silver', summary: 'At or below the EcobServe reference typical value' };
+  return { name: 'Bronze', summary: 'Above the EcobServe reference typical value, with clear room to improve' };
 }
 
 /** Factor lookup that keeps legitimate zeros (e.g. "none" = 0); `map[k] || d` turned 0 into d. */

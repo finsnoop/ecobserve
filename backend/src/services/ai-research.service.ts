@@ -1,5 +1,7 @@
 import openaiService from './openai.service';
 import logger from '../utils/logger';
+import { compareWithBenchmarks } from './benchmark.service';
+import { query } from '../config/database';
 
 interface IndustryBenchmark {
   industry: string;
@@ -63,75 +65,69 @@ class AIResearchService {
   }): Promise<ResearchReport> {
     logger.info('Generating industry research', { industry: eventData.industry });
 
+    // The model is asked only for qualitative guidance. Benchmarks come from EcobServe data
+    // (benchmark.service); the model must not invent events, grants, figures or links.
     const prompt = `
-You are an expert sustainability analyst. Analyze the following event and provide comprehensive research:
+You are a sustainability analyst. Give qualitative guidance for this event.
 
 Event Details:
 - Industry: ${eventData.industry}
 - Event Type: ${eventData.event_type}
 - Attendees: ${eventData.attendees}
-- Carbon Footprint: ${eventData.carbon_footprint} kg CO2e
+- Measured carbon footprint: ${eventData.carbon_footprint} kg CO2e
 - Location: ${eventData.location}
 
-Provide a comprehensive analysis including:
-1. Industry benchmarking (compare to industry averages)
-2. UN SDG alignment (which SDGs this event supports)
-3. Upcoming eco/green energy events (relevant to this industry)
-4. Eco-friendly funding opportunities
-5. Market trends in sustainable events
-6. Best practices for this industry
+Provide:
+1. Which UN SDGs the event's sustainability actions relate to, and why (no scores).
+2. General trends in sustainable events (no statistics).
+3. Practical best practices for this type of event.
 
-Current date: ${new Date().toISOString().split('T')[0]}
+Rules: do not invent numbers, percentages, rankings, benchmarks, events, grants, organisations, deadlines or URLs.
 
-Respond with valid JSON matching this structure:
+Respond with valid JSON:
 {
-  "industry_benchmarks": [{
-    "industry": "string",
-    "average_carbon_per_attendee": number,
-    "best_practice_carbon_per_attendee": number,
-    "your_performance": "excellent|good|average|needs_improvement",
-    "percentile": number,
-    "recommendations": ["string"]
-  }],
-  "sdg_alignments": [{
-    "sdg_number": number,
-    "sdg_name": "string",
-    "alignment_score": number,
-    "relevant_targets": ["string"],
-    "how_event_contributes": "string",
-    "improvement_opportunities": ["string"]
-  }],
-  "upcoming_events": [{
-    "title": "string",
-    "date": "YYYY-MM-DD",
-    "location": "string",
-    "type": "string",
-    "description": "string",
-    "url": "string",
-    "relevance_score": number
-  }],
-  "funding_opportunities": [{
-    "title": "string",
-    "provider": "string",
-    "amount_range": "string",
-    "deadline": "YYYY-MM-DD",
-    "eligibility": ["string"],
-    "focus_areas": ["string"],
-    "application_url": "string",
-    "relevance_score": number
-  }],
+  "sdg_alignments": [{ "sdg_number": number, "sdg_name": "string", "how_event_contributes": "string", "improvement_opportunities": ["string"] }],
   "market_trends": ["string"],
   "best_practices": ["string"]
 }
 `;
 
     try {
-      const result = await openaiService.generateJSON<Omit<ResearchReport, 'generated_at'>>(prompt);
-      
+      const ai = await openaiService.generateJSON<{ sdg_alignments?: any[]; market_trends?: string[]; best_practices?: string[] }>(prompt);
+
+      // Benchmark from real EcobServe data (or the labelled reference band), never from the model.
+      const perAttendee = eventData.attendees > 0 ? eventData.carbon_footprint / eventData.attendees : 0;
+      const cmp = await compareWithBenchmarks({ eventType: eventData.event_type, attendees: eventData.attendees, carbonPerAttendee: perAttendee });
+      const perf = cmp.comparison.carbonPerformance === 'better' ? 'good' : cmp.comparison.carbonPerformance === 'worse' ? 'needs_improvement' : 'average';
+
+      // Funding: only incentives in our database that cite a source.
+      const incentives = await query<any>(
+        `SELECT name, description, region, eligibility_criteria, source_url FROM tax_incentives
+          WHERE is_active = true AND source_url IS NOT NULL ORDER BY name LIMIT 10`
+      ).catch(() => []);
+
       return {
-        ...result,
+        industry_benchmarks: [{
+          industry: eventData.industry,
+          average_carbon_per_attendee: cmp.benchmark.typical,
+          best_practice_carbon_per_attendee: cmp.benchmark.low,
+          your_performance: perf,
+          percentile: cmp.comparison.betterThanPctOfEvents as any,
+          recommendations: cmp.recommendations,
+          basis: cmp.benchmark.basis,
+          label: cmp.benchmark.label,
+        } as any],
+        sdg_alignments: (ai.sdg_alignments || []).map((x: any) => ({ ...x, alignment_score: null, relevant_targets: [] })),
+        upcoming_events: [],
+        funding_opportunities: incentives.map((i: any) => ({
+          title: i.name, provider: i.region?.toUpperCase(), amount_range: '', deadline: '', eligibility: i.eligibility_criteria || [],
+          focus_areas: [], application_url: i.source_url, relevance_score: null as any,
+        })),
+        market_trends: ai.market_trends || [],
+        best_practices: ai.best_practices || [],
         generated_at: new Date().toISOString(),
-      };
+        ai_generated_sections: ['sdg_alignments', 'market_trends', 'best_practices'],
+      } as ResearchReport;
     } catch (error: any) {
       logger.error('Industry research generation failed', { error: error.message });
       throw new Error('Failed to generate industry research');

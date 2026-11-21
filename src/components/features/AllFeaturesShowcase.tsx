@@ -62,10 +62,10 @@ const AllFeaturesShowcase: React.FC = () => {
       features: ['SA tax calculations', 'Incentive tracking', 'Compliance reports'],
     },
     {
-      title: 'Carbon Offset Marketplace',
-      description: 'Browse and purchase verified carbon offsets from trusted South African projects.',
+      title: 'Carbon Credit Contributions (coming soon)',
+      description: 'Retire credits from registry-listed projects, with the retirement serial on your report. Not yet available.',
       icon: Globe,
-      features: ['Verified projects', 'Purchase tracking', 'Impact certificates'],
+      features: ['Registry-listed projects', 'Retirement serials', 'Contribution, not neutrality, claims'],
     },
     {
       title: 'Supplier Carbon Tracking',

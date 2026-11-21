@@ -95,7 +95,7 @@ const AttendeeTravel: React.FC<AttendeeTravelProps> = ({
     }
     const airTravelers = data.profiles.filter(p => p.primaryTravelMode.includes('air')).reduce((sum, p) => sum + p.percentage, 0);
     if (airTravelers > 50) {
-      recommendations.push('Consider rail alternatives for short-haul travelers to cut emissions by 85%');
+      recommendations.push('Consider rail alternatives for short-haul travelers to cut emissions by about 85% (DESNZ factors: rail 0.035 vs domestic flight 0.273 kg CO2e per passenger-km)');
     }
 
     return {

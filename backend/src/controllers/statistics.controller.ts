@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { getCombinedStatistics } from '../services/statistics.service';
+import { getPlatformStatistics } from '../services/statistics.service';
 import { logger } from '../utils/logger';
 
 /**
@@ -8,7 +8,7 @@ import { logger } from '../utils/logger';
  */
 export async function getStatistics(req: Request, res: Response): Promise<void> {
   try {
-    const stats = await getCombinedStatistics();
+    const stats = await getPlatformStatistics();
     
     res.json({
       success: true,

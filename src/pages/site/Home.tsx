@@ -13,10 +13,10 @@ const sources = [
 ];
 
 const features = [
-  { icon: Droplets, title: 'Carbon, water and waste together', text: 'Most tools stop at carbon. EcobServe tracks all three, per event, per day and per attendee.' },
+  { icon: Droplets, title: 'Carbon, water and waste together', text: 'EcobServe tracks all three, per event, per day and per attendee.' },
   { icon: Sparkles, title: 'AI recommendations', text: 'Personalised alternatives for your venue, menu and travel mix, with trade-offs explained.' },
   { icon: Coins, title: 'Cost & savings', text: 'ROI, payback period and potential tax incentives for every sustainable choice.' },
-  { icon: LineChart, title: 'Industry benchmarks', text: 'Compare kg CO₂e per attendee against published averages for your event type.' },
+  { icon: LineChart, title: 'Benchmarks', text: 'Compare kg CO₂e per attendee with EcobServe reference bands, and with the median of EcobServe events once there is enough data.' },
   { icon: BadgeCheck, title: 'Green score certificates', text: 'Branded, shareable proof of progress for clients, sponsors and attendees.' },
   { icon: FolderKanban, title: 'Event portfolio', text: 'Every event in one place, so you can compare performance over time.' },
 ];
@@ -183,14 +183,14 @@ const Home: React.FC = () => (
           <ul className="s-checks">
             <li><Check aria-hidden="true" />Emission factors from DESNZ/DEFRA, US EPA and IPCC AR6</li>
             <li><Check aria-hidden="true" />Food impacts from Our World in Data and peer-reviewed research</li>
-            <li><Check aria-hidden="true" />Benchmarks aligned with ISO 20121 event sustainability practice</li>
+            <li><Check aria-hidden="true" />Reporting pack with ISO 20121:2024 reporting items</li>
           </ul>
           <Link to="/methodology" className="s-btn s-btn-ink">Read the methodology <ArrowRight aria-hidden="true" /></Link>
         </div>
         <div data-reveal>
           <div className="s-table-wrap">
             <table className="s-table">
-              <thead><tr><th>Event type</th><th>Industry avg.</th><th>Best in class</th></tr></thead>
+              <thead><tr><th>Event type</th><th>Reference typical</th><th>Reference low</th></tr></thead>
               <tbody>
                 <tr><td>Indoor conference</td><td className="num">45–62.5</td><td className="num best">&lt; 30</td></tr>
                 <tr><td>Trade show / expo</td><td className="num">55–75</td><td className="num best">&lt; 35</td></tr>
@@ -199,7 +199,7 @@ const Home: React.FC = () => (
                 <tr><td>Virtual event</td><td className="num">0.5–2</td><td className="num best">&lt; 0.5</td></tr>
               </tbody>
             </table>
-            <p className="s-table-note">kg CO₂e per attendee. Sources: Event Industry Council, IMEX, MPI (2024).</p>
+            <p className="s-table-note" dangerouslySetInnerHTML={{ __html: 'kg CO₂e per attendee. EcobServe reference bands, set by EcobServe for scoring; not a published industry dataset. For context, isla reports that UK events emit about two tonnes per person on average once all travel is included (<a href="https://www.pcma.org/new-sustainability-report-event-carbon-emissions/" target="_blank" rel="noopener">PCMA, 2025</a>).' }} />
           </div>
           <div style={{ marginTop: 28, padding: '0 6px' }}><BenchmarkCompare /></div>
         </div>

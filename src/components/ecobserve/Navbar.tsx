@@ -39,7 +39,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
   ];
 
   const infoLinks = [
-    { id: 'portfolio', label: 'Success Stories', icon: Award },
+    { id: 'portfolio', label: 'Event Portfolio', icon: Award },
     { id: 'faq', label: 'FAQs', icon: HelpCircle, isRoute: true },
   ];
 

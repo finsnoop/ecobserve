@@ -102,7 +102,7 @@ const WASTE_COSTS: Record<string, number> = {
 };
 
 // Dynamic savings factors based on sustainability implementation level
-// Source: Event Industry Council Sustainability Report, GMIC Green Meeting Guidelines
+// EcobServe planning assumptions (share of the maximum saving achieved at each level); not taken from a published source.
 const SUSTAINABILITY_MULTIPLIERS = {
   basic: 0.4,       // Basic sustainability measures
   moderate: 0.7,    // Moderate implementation

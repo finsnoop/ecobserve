@@ -29,6 +29,10 @@ router.delete('/account', privacyController.deleteMyAccount);
 // Organisation activity log (Impact Leader and above; owners and admins)
 router.get('/audit-log', requireSubscription('impact'), requireRole('org_owner', 'org_admin'), privacyController.getAuditLog);
 
+// Organisation privacy: benchmark contribution (owners and admins)
+router.get('/organization-privacy', requireRole('org_owner', 'org_admin'), privacyController.getOrgPrivacy);
+router.put('/organization-privacy', requireRole('org_owner', 'org_admin'), privacyController.putOrgPrivacy);
+
 // Organisation API keys (Enterprise; owners and admins)
 const keyAdmin = [requireSubscription('enterprise'), requireRole('org_owner', 'org_admin')];
 router.get('/api-keys', ...keyAdmin, privacyController.getApiKeys);

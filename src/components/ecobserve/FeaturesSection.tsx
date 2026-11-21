@@ -47,7 +47,7 @@ const features = [
   {
     icon: TreePine,
     title: 'Carbon Offsetting',
-    description: 'Connect with verified carbon offset programs and track your contribution to reforestation projects.',
+    description: 'Carbon credit purchasing is coming: credits will be retired on a recognised registry, with the serial number on your report.',
     color: 'from-green-500 to-emerald-500',
     bg: 'bg-green-50',
     section: 'portfolio',
@@ -55,7 +55,7 @@ const features = [
   {
     icon: Shield,
     title: 'Certifications',
-    description: 'Earn sustainability certifications and badges to showcase your commitment to green event planning.',
+    description: 'Share a verifiable EcobServe badge showing how many events you have measured, and download an ISO 20121 reporting pack to support certification applications.',
     color: 'from-indigo-500 to-blue-500',
     bg: 'bg-indigo-50',
     section: 'certifications',

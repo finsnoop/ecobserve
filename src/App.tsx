@@ -44,6 +44,7 @@ import Solutions from "./pages/site/Solutions";
 import Methodology from "./pages/site/Methodology";
 import SampleCertificate from "./pages/site/SampleCertificate";
 import Verify from "./pages/site/Verify";
+import Benchmarks from "./pages/site/Benchmarks";
 import HowItWorks from "./pages/site/HowItWorks";
 
 const queryClient = new QueryClient();
@@ -68,6 +69,7 @@ const App = () => (
                     <Route path="/solutions" element={<Solutions />} />
                     <Route path="/methodology" element={<Methodology />} />
                     <Route path="/sample-certificate" element={<SampleCertificate />} />
+                    <Route path="/benchmarks" element={<Benchmarks />} />
                     <Route path="/verify" element={<Verify />} />
                     <Route path="/verify/:number" element={<Verify />} />
                     <Route path="/login" element={<Login />} />

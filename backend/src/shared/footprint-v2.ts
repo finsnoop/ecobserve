@@ -146,7 +146,7 @@ export interface V2Result {
   };
   dataQuality: { score: number; uncertaintyPct: number; lowKg: number; highKg: number; primarySharePct: number };
   coverage: { measured: number; total: number; missing: CategoryKey[] };
-  /** Score from the four categories the published benchmarks cover (energy, travel, catering, materials). */
+  /** Score from the four categories the reference bands cover (energy, travel, catering, materials). */
   greenScore: number;
   energy: { electricityKwh: number; fuelKwhEquivalent: number; renewableSharePct: number; gridCountry: string };
   waste: { totalKg: number; diversionRatePct: number | null };

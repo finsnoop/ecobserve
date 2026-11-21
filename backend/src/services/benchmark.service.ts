@@ -1,5 +1,102 @@
 import { query } from '../config/database';
 import { logger } from '../utils/logger';
+import { SCORE_BENCHMARKS } from '../shared/footprint';
+
+/**
+ * Benchmarks (production plan P3-04).
+ *
+ * Two bases, always labelled:
+ *  - "platform": the median and quartiles of kg CO2e per attendee across EcobServe events of the
+ *    same type, once at least BENCHMARK_MIN_SAMPLE events exist. Organisations can opt out of
+ *    contributing (organizations.benchmark_opt_out). Only aggregates are ever returned.
+ *  - "reference": EcobServe's own reference bands (shared/footprint.ts SCORE_BENCHMARKS). These
+ *    are NOT a published industry dataset and are labelled as such.
+ *
+ * No percentile or ranking is reported unless it is computed from real platform data.
+ */
+export const MIN_SAMPLE = parseInt(process.env.BENCHMARK_MIN_SAMPLE || '10', 10);
+
+export type BenchmarkBasis = 'platform' | 'reference';
+
+export interface Benchmark {
+  basis: BenchmarkBasis;
+  eventType: string;
+  label: string;
+  sampleSize: number;
+  /** Platform median, or the reference "typical" value. kg CO2e per attendee. */
+  typical: number;
+  /** Platform 25th percentile, or the reference "low" band. */
+  low: number;
+  /** Platform 75th percentile, or the reference "high" band. */
+  high: number;
+}
+
+const REFERENCE_LABEL = 'EcobServe reference band – set by EcobServe for scoring, not a published industry dataset';
+
+/** Map free-text event types and venue types onto the three reference bands. */
+export function referenceKey(eventType?: string): keyof typeof SCORE_BENCHMARKS {
+  const t = (eventType || '').toLowerCase();
+  if (t.includes('virtual') || t.includes('online') || t.includes('webinar')) return 'virtual';
+  if (t.includes('outdoor') || t.includes('festival') || t.includes('concert') || t.includes('sport')) return 'festival';
+  return 'conference';
+}
+
+export function referenceBenchmark(eventType?: string): Benchmark {
+  const key = referenceKey(eventType);
+  const b = SCORE_BENCHMARKS[key];
+  return { basis: 'reference', eventType: key, label: REFERENCE_LABEL, sampleSize: 0, typical: b.average, low: b.bestInClass, high: b.poor };
+}
+
+/** kg CO2e per attendee for every contributing event (latest detailed result, else quick estimate). */
+export async function platformValues(eventType?: string): Promise<number[]> {
+  try {
+    const rows = await query<{ v: number }>(
+      `WITH latest_v2 AS (
+         SELECT DISTINCT ON (event_id) event_id, per_attendee_kg FROM event_footprints ORDER BY event_id, created_at DESC
+       )
+       SELECT COALESCE(v2.per_attendee_kg, ecd.carbon_kg / NULLIF(e.attendee_count, 0))::float AS v
+         FROM events e
+         JOIN organizations o ON o.id = e.organization_id
+         LEFT JOIN latest_v2 v2 ON v2.event_id = e.id
+         LEFT JOIN event_carbon_data ecd ON ecd.event_id = e.id
+        WHERE COALESCE(o.benchmark_opt_out, false) = false
+          AND ($1::text IS NULL OR lower(COALESCE(e.event_type, '')) = lower($1))
+          AND COALESCE(v2.per_attendee_kg, ecd.carbon_kg / NULLIF(e.attendee_count, 0)) IS NOT NULL`,
+      [eventType || null]
+    );
+    return rows.map((r) => Number(r.v)).filter((v) => Number.isFinite(v) && v >= 0).sort((a, b) => a - b);
+  } catch (error) {
+    logger.error('Benchmark query failed; using reference band', error);
+    return [];
+  }
+}
+
+export function quantile(sorted: number[], q: number): number {
+  if (!sorted.length) return NaN;
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+
+/** Share of events (0–100) with HIGHER emissions per attendee than `value`. */
+export function shareWorseThan(sorted: number[], value: number): number {
+  if (!sorted.length) return NaN;
+  return Math.round((sorted.filter((v) => v > value).length / sorted.length) * 100);
+}
+
+export async function getBenchmark(eventType?: string): Promise<Benchmark & { values?: number[] }> {
+  const values = await platformValues(eventType);
+  if (values.length >= MIN_SAMPLE) {
+    const r = (x: number) => Math.round(x * 10) / 10;
+    return {
+      basis: 'platform', eventType: eventType || 'all', sampleSize: values.length, values,
+      label: `Median of ${values.length} EcobServe events${eventType ? ` of type "${eventType}"` : ''} (anonymised)`,
+      typical: r(quantile(values, 0.5)), low: r(quantile(values, 0.25)), high: r(quantile(values, 0.75)),
+    };
+  }
+  return referenceBenchmark(eventType);
+}
 
 interface BenchmarkData {
   eventType: string;
@@ -10,193 +107,63 @@ interface BenchmarkData {
   sustainabilityScore?: number;
 }
 
-interface BenchmarkComparison {
-  yourEvent: {
-    carbonPerAttendee: number;
-    waterPerAttendee: number;
-    wastePerAttendee: number;
-    sustainabilityScore: number;
-  };
-  industryAverage: {
-    carbonPerAttendee: number;
-    waterPerAttendee: number;
-    wastePerAttendee: number;
-    sustainabilityScore: number;
-  };
-  comparison: {
-    carbonPerformance: 'better' | 'average' | 'worse';
-    carbonDifference: number; // percentage
-    waterPerformance: 'better' | 'average' | 'worse';
-    waterDifference: number;
-    wastePerformance: 'better' | 'average' | 'worse';
-    wasteDifference: number;
-    overallRanking: string; // Top 10%, Top 25%, etc.
-  };
-  recommendations: string[];
-}
+/** Compare one event with its benchmark. */
+export async function compareWithBenchmarks(data: BenchmarkData) {
+  const value = Number(data.carbonPerAttendee);
+  if (!Number.isFinite(value) || value < 0) throw new Error('carbonPerAttendee must be a non-negative number');
+  const bm = await getBenchmark(data.eventType);
+  const diffPct = bm.typical ? Math.round(((value - bm.typical) / bm.typical) * 100) : 0;
+  const performance = diffPct < -10 ? 'better' : diffPct > 10 ? 'worse' : 'average';
+  const betterThanPct = bm.basis === 'platform' && bm.values ? shareWorseThan(bm.values, value) : null;
+  const against = bm.basis === 'platform' ? 'the median of comparable EcobServe events' : "EcobServe's reference band";
 
-/**
- * Compare event against industry benchmarks
- */
-export async function compareWithBenchmarks(data: BenchmarkData): Promise<BenchmarkComparison> {
-  try {
-    // Determine attendee range
-    const attendeeRange = getAttendeeRange(data.attendees);
-
-    // Get industry benchmark
-    const benchmarkResult = await query(
-      `SELECT * FROM industry_benchmarks 
-       WHERE event_type = $1 AND attendee_range = $2
-       LIMIT 1`,
-      [data.eventType, attendeeRange]
-    );
-
-    let industryAverage;
-    if (benchmarkResult.length === 0) {
-      // Use default benchmarks if no data available
-      industryAverage = getDefaultBenchmark(data.eventType, attendeeRange);
-    } else {
-      industryAverage = {
-        carbonPerAttendee: parseFloat(benchmarkResult[0].avg_carbon_per_attendee),
-        waterPerAttendee: parseFloat(benchmarkResult[0].avg_water_per_attendee || 0),
-        wastePerAttendee: parseFloat(benchmarkResult[0].avg_waste_per_attendee || 0),
-        sustainabilityScore: benchmarkResult[0].avg_sustainability_score || 50
-      };
-    }
-
-    // Calculate performance
-    const carbonDiff = ((data.carbonPerAttendee - industryAverage.carbonPerAttendee) / industryAverage.carbonPerAttendee) * 100;
-    const waterDiff = data.waterPerAttendee 
-      ? ((data.waterPerAttendee - industryAverage.waterPerAttendee) / industryAverage.waterPerAttendee) * 100
-      : 0;
-    const wasteDiff = data.wastePerAttendee
-      ? ((data.wastePerAttendee - industryAverage.wastePerAttendee) / industryAverage.wastePerAttendee) * 100
-      : 0;
-
-    const comparison: BenchmarkComparison = {
-      yourEvent: {
-        carbonPerAttendee: data.carbonPerAttendee,
-        waterPerAttendee: data.waterPerAttendee || 0,
-        wastePerAttendee: data.wastePerAttendee || 0,
-        sustainabilityScore: data.sustainabilityScore || 0
-      },
-      industryAverage,
-      comparison: {
-        carbonPerformance: getPerformance(carbonDiff),
-        carbonDifference: Math.abs(carbonDiff),
-        waterPerformance: getPerformance(waterDiff),
-        waterDifference: Math.abs(waterDiff),
-        wastePerformance: getPerformance(wasteDiff),
-        wasteDifference: Math.abs(wasteDiff),
-        overallRanking: getOverallRanking(data.sustainabilityScore || 0)
-      },
-      recommendations: generateBenchmarkRecommendations(carbonDiff, waterDiff, wasteDiff)
-    };
-
-    return comparison;
-
-  } catch (error) {
-    logger.error('Failed to compare with benchmarks:', error);
-    throw new Error('Benchmark comparison failed');
-  }
-}
-
-/**
- * Get attendee range category
- */
-function getAttendeeRange(attendees: number): string {
-  if (attendees <= 50) return '0-50';
-  if (attendees <= 200) return '51-200';
-  if (attendees <= 500) return '201-500';
-  return '500+';
-}
-
-/**
- * Determine performance level
- */
-function getPerformance(difference: number): 'better' | 'average' | 'worse' {
-  if (difference < -10) return 'better'; // 10% better than average
-  if (difference > 10) return 'worse'; // 10% worse than average
-  return 'average';
-}
-
-/**
- * Get overall ranking based on sustainability score
- */
-function getOverallRanking(score: number): string {
-  if (score >= 90) return 'Top 5%';
-  if (score >= 80) return 'Top 10%';
-  if (score >= 70) return 'Top 25%';
-  if (score >= 60) return 'Top 50%';
-  return 'Below Average';
-}
-
-/**
- * Generate recommendations based on benchmark comparison
- */
-function generateBenchmarkRecommendations(carbonDiff: number, waterDiff: number, wasteDiff: number): string[] {
   const recommendations: string[] = [];
+  if (performance === 'worse') recommendations.push(`Emissions per attendee are ${diffPct}% above ${against}. Travel is usually the largest lever: consider a hybrid option, shuttles from transit hubs, or a more central venue.`);
+  else if (performance === 'better') recommendations.push(`Emissions per attendee are ${Math.abs(diffPct)}% below ${against}. Measure with actual data (Measure mode) to confirm the result.`);
+  else recommendations.push(`Emissions per attendee are close to ${against}.`);
 
-  if (carbonDiff > 10) {
-    recommendations.push('Your carbon footprint is above industry average. Consider switching to renewable energy sources and optimizing transport.');
-  } else if (carbonDiff < -10) {
-    recommendations.push('Excellent! Your carbon footprint is below industry average. Share your best practices with peers.');
-  }
-
-  if (waterDiff > 10) {
-    recommendations.push('Water usage is higher than average. Implement water-saving fixtures and rainwater harvesting.');
-  }
-
-  if (wasteDiff > 10) {
-    recommendations.push('Waste generation exceeds industry norms. Focus on waste reduction, reuse, and composting programs.');
-  }
-
-  if (recommendations.length === 0) {
-    recommendations.push('Your event performs at or above industry standards across all metrics. Keep up the great work!');
-  }
-
-  return recommendations;
-}
-
-/**
- * Get default benchmarks when no data available
- */
-function getDefaultBenchmark(eventType: string, attendeeRange: string): any {
-  // Default industry averages (based on research)
   return {
-    carbonPerAttendee: 45, // kg CO2e per attendee
-    waterPerAttendee: 150, // liters per attendee
-    wastePerAttendee: 2.5, // kg per attendee
-    sustainabilityScore: 55
+    yourEvent: { carbonPerAttendee: value, sustainabilityScore: data.sustainabilityScore ?? null },
+    benchmark: { basis: bm.basis, label: bm.label, sampleSize: bm.sampleSize, typical: bm.typical, low: bm.low, high: bm.high },
+    comparison: {
+      carbonPerformance: performance,
+      carbonDifferencePct: diffPct,
+      /** Only when computed from real platform data; otherwise null. */
+      betterThanPctOfEvents: betterThanPct,
+    },
+    recommendations,
   };
 }
 
-/**
- * Seed industry benchmarks
- */
-export async function seedBenchmarks(): Promise<void> {
-  const benchmarks = [
-    { eventType: 'conference', attendeeRange: '0-50', avgCarbon: 35, avgWater: 100, avgWaste: 1.8, avgScore: 60 },
-    { eventType: 'conference', attendeeRange: '51-200', avgCarbon: 42, avgWater: 130, avgWaste: 2.2, avgScore: 58 },
-    { eventType: 'conference', attendeeRange: '201-500', avgCarbon: 48, avgWater: 150, avgWaste: 2.5, avgScore: 55 },
-    { eventType: 'conference', attendeeRange: '500+', avgCarbon: 55, avgWater: 180, avgWaste: 3.0, avgScore: 52 },
-    { eventType: 'wedding', attendeeRange: '0-50', avgCarbon: 50, avgWater: 200, avgWaste: 3.5, avgScore: 50 },
-    { eventType: 'wedding', attendeeRange: '51-200', avgCarbon: 60, avgWater: 250, avgWaste: 4.0, avgScore: 48 },
-    { eventType: 'corporate', attendeeRange: '0-50', avgCarbon: 30, avgWater: 90, avgWaste: 1.5, avgScore: 65 },
-    { eventType: 'corporate', attendeeRange: '51-200', avgCarbon: 38, avgWater: 120, avgWaste: 2.0, avgScore: 62 }
-  ];
-
-  for (const b of benchmarks) {
-    await query(
-      `INSERT INTO industry_benchmarks (
-        event_type, attendee_range, avg_carbon_per_attendee, avg_water_per_attendee,
-        avg_waste_per_attendee, avg_sustainability_score, sample_size
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
-      ON CONFLICT DO NOTHING`,
-      [b.eventType, b.attendeeRange, b.avgCarbon, b.avgWater, b.avgWaste, b.avgScore, 100]
-    );
+/** Public, aggregated benchmark table by event type (never per-organisation data). */
+export async function publicBenchmarkTable() {
+  const types = await query<{ event_type: string }>(
+    `SELECT DISTINCT lower(event_type) AS event_type FROM events WHERE event_type IS NOT NULL AND event_type <> ''`
+  ).catch(() => [] as { event_type: string }[]);
+  const rows = [];
+  for (const { event_type } of types) {
+    const values = await platformValues(event_type);
+    if (values.length < MIN_SAMPLE) continue;
+    rows.push({
+      eventType: event_type,
+      sampleSize: values.length,
+      medianKgPerAttendee: Math.round(quantile(values, 0.5) * 10) / 10,
+      p25: Math.round(quantile(values, 0.25) * 10) / 10,
+      p75: Math.round(quantile(values, 0.75) * 10) / 10,
+    });
   }
-
-  logger.info('Industry benchmarks seeded');
+  const all = await platformValues();
+  return {
+    minimumSample: MIN_SAMPLE,
+    totalEvents: all.length,
+    byEventType: rows,
+    reference: Object.fromEntries(Object.entries(SCORE_BENCHMARKS).map(([k, b]) => [k, { low: b.bestInClass, typical: b.average, high: b.poor }])),
+    referenceLabel: REFERENCE_LABEL,
+    generatedAt: new Date().toISOString(),
+  };
 }
 
+/** Kept for the seed script: benchmarks are now computed from real data, so nothing is seeded. */
+export async function seedBenchmarks(): Promise<void> {
+  logger.info('Benchmark seed skipped: benchmarks are computed from platform data or labelled reference bands.');
+}

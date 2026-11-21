@@ -2,6 +2,7 @@ import { MapPin as LuxuryMapPin } from 'lucide-react';
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Clock, Send, MessageSquare, Briefcase, Users, Globe } from 'lucide-react';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
+import { publicApi } from '@/services/api';
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -21,19 +22,23 @@ const Contact: React.FC = () => {
     }));
   };
 
+  const [errorMessage, setErrorMessage] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot, hidden from people
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate form submission
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitStatus('success');
-      setFormData({ name: '', email: '', subject: '', category: 'general', message: '' });
-      
-      // Reset success message after 5 seconds
-      setTimeout(() => setSubmitStatus('idle'), 5000);
-    }, 1500);
+    setErrorMessage('');
+    const res = await publicApi.submitContact({ ...formData, website });
+    setIsSubmitting(false);
+    if (res.error) {
+      setSubmitStatus('error');
+      setErrorMessage(res.error);
+      return;
+    }
+    setSubmitStatus('success');
+    setFormData({ name: '', email: '', subject: '', category: 'general', message: '' });
+    setTimeout(() => setSubmitStatus('idle'), 8000);
   };
 
   return (
@@ -103,6 +108,11 @@ const Contact: React.FC = () => {
           <div className="bg-white rounded-3xl shadow-xl p-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Send Us a Message</h2>
             
+            {submitStatus === 'error' && (
+              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700" role="alert">
+                {errorMessage || 'Your message could not be sent.'} You can also email support@ecobserve.com.
+              </div>
+            )}
             {submitStatus === 'success' && (
               <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700">
                 ✓ Thank you! Your message has been sent successfully. We'll get back to you soon.
@@ -110,6 +120,7 @@ const Contact: React.FC = () => {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
+              <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }} />
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
                   Your Name *

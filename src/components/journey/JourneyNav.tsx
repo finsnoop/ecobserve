@@ -72,7 +72,7 @@ export const NextStep: React.FC<NavProps & { onSkip?: (stageId: Stage['id']) => 
       <aside className="jr-next is-finished" aria-label="Journey complete">
         <div>
           <span className="jr-kicker"><Check size={14} aria-hidden="true" /> Journey complete</span>
-          <h3>Your event is measured, improved and certified.</h3>
+          <h3>Your event is measured, improved and ready to report.</h3>
           <p>Start your next event from the studio, or compare this one with others in My Events.</p>
         </div>
         <div className="jr-next-actions">

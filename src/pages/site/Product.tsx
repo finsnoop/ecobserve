@@ -35,7 +35,7 @@ const blocks = [
     text: 'Dashboards, benchmarks and exportable reports bring every event into your sustainability reporting.',
     points: [
       { icon: FileBarChart, t: 'Impact dashboard', d: 'Carbon, water and waste trends across your whole portfolio.' },
-      { icon: LineChart, t: 'Industry benchmarking', d: 'Compare per-attendee results against published averages.' },
+      { icon: LineChart, t: 'Benchmarking', d: 'Compare per-attendee results with EcobServe reference bands and platform medians.' },
       { icon: FolderKanban, t: 'Event portfolio', d: 'Save, revisit and compare every event over time.' },
       { icon: Building2, t: 'Built for teams', d: 'Organisations, roles and permissions for multi-user accounts.' },
     ],

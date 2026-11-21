@@ -52,7 +52,9 @@ function toView(c: ApiCertificate): CertificateViewData {
   };
 }
 
-type State = { kind: 'idle' } | { kind: 'loading' } | { kind: 'found'; cert: ApiCertificate } | { kind: 'missing' } | { kind: 'error' };
+type BadgeInfo = { organizationName: string; level: string; issuedAt: string; metrics: { events_measured: number; total_measured_kg: number; retired_credits_t: number; avg_data_quality: number | null } };
+const BADGE_RE = /^[0-9A-F]{16}$/;
+type State = { kind: 'idle' } | { kind: 'loading' } | { kind: 'found'; cert: ApiCertificate } | { kind: 'badge'; badge: BadgeInfo } | { kind: 'missing' } | { kind: 'error' };
 
 const Verify: React.FC = () => {
   const { number: raw } = useParams<{ number?: string }>();
@@ -64,8 +66,20 @@ const Verify: React.FC = () => {
   useEffect(() => {
     setInput(number);
     if (!number) { setState({ kind: 'idle' }); return; }
-    if (!NUMBER_RE.test(number)) { setState({ kind: 'missing' }); return; }
     let cancelled = false;
+    if (BADGE_RE.test(number)) {
+      setState({ kind: 'loading' });
+      fetch(`${API_URL}/public/badges/${encodeURIComponent(number)}`)
+        .then(async (r) => {
+          if (cancelled) return;
+          if (r.status === 404) return setState({ kind: 'missing' });
+          if (!r.ok) return setState({ kind: 'error' });
+          setState({ kind: 'badge', badge: await r.json() });
+        })
+        .catch(() => { if (!cancelled) setState({ kind: 'error' }); });
+      return () => { cancelled = true; };
+    }
+    if (!NUMBER_RE.test(number)) { setState({ kind: 'missing' }); return; }
     setState({ kind: 'loading' });
     fetch(`${API_URL}/certificates/verify/${encodeURIComponent(number)}`)
       .then(async (r) => {
@@ -115,6 +129,22 @@ const Verify: React.FC = () => {
               </div>
               <div className="s-certdoc-stage"><CertificateView data={toView(state.cert)} /></div>
             </>
+          )}
+
+          {state.kind === 'badge' && (
+            <div className="s-verify-result ok">
+              <ShieldCheck aria-hidden="true" />
+              <div>
+                <b>Genuine EcobServe badge</b>
+                <p>
+                  {state.badge.organizationName} has measured {state.badge.metrics.events_measured} events with EcobServe
+                  ({(state.badge.metrics.total_measured_kg / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 })} t CO₂e measured
+                  {state.badge.metrics.avg_data_quality !== null ? `, average data quality ${state.badge.metrics.avg_data_quality}/100` : ''}
+                  {state.badge.metrics.retired_credits_t > 0 ? `, ${state.badge.metrics.retired_credits_t} t of verified credits retired` : ''}).
+                  Badge level: {state.badge.level}, issued {longDate(state.badge.issuedAt)}. The badge shows measurement, not carbon neutrality or certification.
+                </p>
+              </div>
+            </div>
           )}
 
           {state.kind === 'missing' && (

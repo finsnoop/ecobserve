@@ -181,7 +181,7 @@ export interface EventPortfolioItem {
   type: string;
   attendees: number;
   greenScore: number;
-  carbonSaved: number;
+  carbonKg: number;
   image?: string;
   date: string;
   highlights: string[];
@@ -208,7 +208,7 @@ export async function fetchEventPortfolio(): Promise<EventPortfolioItem[]> {
       type: event.event_type || 'Event',
       attendees: event.attendee_count || 0,
       greenScore: event.green_score || 0,
-      carbonSaved: Math.round((event.carbon_kg || 0) * 0.3), // estimated savings
+      carbonKg: Math.round(event.carbon_kg || 0), // measured footprint (not a saving)
       date: event.start_date ? new Date(event.start_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'TBD',
       highlights: event.highlights || [],
     }));

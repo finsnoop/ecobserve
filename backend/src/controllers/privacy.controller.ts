@@ -4,6 +4,7 @@ import { audit, getOrganizationAuditLog } from '../utils/audit';
 import { logger } from '../utils/logger';
 import { createApiKey, listApiKeys, revokeApiKey, ApiKeyError } from '../services/api-key.service';
 import { isUuid } from '../utils/ownership';
+import { query } from '../config/database';
 
 /** GET /api/settings/export — download all personal data as JSON. */
 export async function exportMyData(req: Request, res: Response) {
@@ -85,4 +86,17 @@ export async function deleteApiKey(req: Request, res: Response) {
     logger.error('Revoke API key failed:', error);
     return res.status(500).json({ error: 'Failed to revoke API key' });
   }
+}
+
+// ---------------------------------------------------------------- Organisation privacy settings
+export async function getOrgPrivacy(req: Request, res: Response) {
+  const rows = await query<{ benchmark_opt_out: boolean }>('SELECT benchmark_opt_out FROM organizations WHERE id = $1', [req.organizationId]);
+  return res.json({ benchmarkOptOut: !!rows[0]?.benchmark_opt_out });
+}
+
+export async function putOrgPrivacy(req: Request, res: Response) {
+  const optOut = !!req.body?.benchmarkOptOut;
+  await query('UPDATE organizations SET benchmark_opt_out = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $1', [req.organizationId, optOut]);
+  await audit(req, 'org.benchmark_opt_out', 'organization', req.organizationId!, { after: { optOut } });
+  return res.json({ benchmarkOptOut: optOut });
 }

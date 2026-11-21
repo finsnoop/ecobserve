@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, Trash2, ShieldCheck, Loader2, History } from 'lucide-react';
 import { privacyApi, clearSession } from '@/services/api';
 import { getConsent, setConsent } from '@/lib/consent';
@@ -23,6 +23,7 @@ const ACTION_LABELS: Record<string, string> = {
   'account.delete': 'Account deleted',
   'api_key.created': 'API key created',
   'api_key.revoked': 'API key revoked',
+  'org.benchmark_opt_out': 'Benchmark setting changed',
 };
 
 /** Settings → Privacy: tracking consent, data export, account deletion, activity log. */
@@ -36,6 +37,11 @@ const PrivacySettings: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [log, setLog] = useState<Awaited<ReturnType<typeof privacyApi.getAuditLog>>['data'] | null>(null);
   const [logError, setLogError] = useState<string | null>(null);
+  const [benchOptOut, setBenchOptOut] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    privacyApi.getOrgPrivacy().then((r) => { if (r.data) setBenchOptOut(r.data.benchmarkOptOut); });
+  }, []);
 
   const changeConsent = (c: 'necessary' | 'analytics') => {
     setConsent(c);
@@ -95,6 +101,16 @@ const PrivacySettings: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {benchOptOut !== null && (
+        <label className="flex items-start gap-2 text-sm text-gray-700">
+          <input type="checkbox" className="mt-1" checked={!benchOptOut} onChange={async (e) => {
+            const r = await privacyApi.setOrgPrivacy(!e.target.checked);
+            if (r.data) setBenchOptOut(r.data.benchmarkOptOut);
+          }} />
+          <span>Include our events in EcobServe's anonymised benchmarks (medians by event type, published only when at least 10 events contribute). Owners and admins only.</span>
+        </label>
+      )}
 
       <div className="flex flex-wrap gap-3">
         <button onClick={doExport} disabled={exporting} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-sm hover:bg-gray-50">

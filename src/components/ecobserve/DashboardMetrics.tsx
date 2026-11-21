@@ -7,7 +7,8 @@ import {
   AlertTriangle, CheckCircle2, ArrowRight, Sparkles, Building2, Factory, Lightbulb,
   Scale, Percent, Calendar, RefreshCw, Shield, Heart, BookOpen, Coins
 } from 'lucide-react';
-import { FootprintResult, EventInputs } from '@/lib/carbonData';
+import { FootprintResult, EventInputs, benchmarkForVenue } from '@/lib/carbonData';
+import { FACTOR_SET } from '@shared/factors';
 import { eventsApi, isAuthenticated } from '@/services/api';
 import { useSettings } from '@/contexts/SettingsContext';
 import GlossaryButton from './GlossaryButton';
@@ -52,31 +53,12 @@ const useAnimatedValue = (value: number, duration: number = 1000) => {
   return displayValue;
 };
 
-// Industry benchmarks per attendee (kg CO2e)
-const INDUSTRY_BENCHMARKS = {
-  conference: { average: 85, best: 25, worst: 180 },
-  tradeShow: { average: 120, best: 40, worst: 250 },
-  wedding: { average: 65, best: 20, worst: 150 },
-  corporate: { average: 75, best: 22, worst: 160 },
-  festival: { average: 95, best: 30, worst: 200 },
-};
-
-// Carbon credit pricing (per tonne)
-const CARBON_CREDIT_PRICES = {
-  voluntary: 15, // Basic voluntary offsets
-  goldStandard: 35, // Gold Standard certified
-  verified: 25, // VCS verified
-  premium: 50, // Premium nature-based
-};
-
-// UN SDG Goals relevant to sustainable events
-const SDG_GOALS = [
-  { id: 6, name: 'Clean Water', icon: Droplets, color: 'bg-cyan-500', relevant: true },
-  { id: 7, name: 'Clean Energy', icon: Zap, color: 'bg-amber-500', relevant: true },
-  { id: 11, name: 'Sustainable Cities', icon: Building2, color: 'bg-orange-500', relevant: true },
-  { id: 12, name: 'Responsible Consumption', icon: RefreshCw, color: 'bg-yellow-600', relevant: true },
-  { id: 13, name: 'Climate Action', icon: Globe, color: 'bg-emerald-600', relevant: true },
-  { id: 15, name: 'Life on Land', icon: TreePine, color: 'bg-green-600', relevant: true },
+const SDG_GOALS: Array<{ id: number; name: string; icon: any; color: string; why: string; applies: (i: EventInputs) => boolean }> = [
+  { id: 7, name: 'Clean Energy', icon: Zap, color: 'bg-amber-500', why: 'Renewable or hybrid venue energy', applies: (i) => ['renewable', 'solar', 'hybrid_energy'].includes(i.venue.energySource) },
+  { id: 12, name: 'Responsible Consumption', icon: RefreshCw, color: 'bg-yellow-600', why: 'Digital materials, no swag bags or plant-based menu', applies: (i) => i.materials.digitalAlternatives || !i.materials.swagBags || ['vegan', 'vegetarian'].includes(i.fnb.mealType) },
+  { id: 13, name: 'Climate Action', icon: Globe, color: 'bg-emerald-600', why: 'Measuring and reporting the event footprint', applies: () => true },
+  { id: 15, name: 'Life on Land', icon: TreePine, color: 'bg-green-600', why: 'Plant-based menu (lower land use)', applies: (i) => ['vegan', 'vegetarian'].includes(i.fnb.mealType) },
+  { id: 11, name: 'Sustainable Cities', icon: Building2, color: 'bg-orange-500', why: 'Public transport or shuttles for attendees', applies: (i) => i.transport.transportMode === 'public' || i.transport.shuttleService },
 ];
 
 const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onShare, onSaveSuccess }) => {
@@ -178,26 +160,13 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
     waste: result.wasteKg / attendeeCount,
   }), [result, attendeeCount]);
 
-  // Industry benchmarking
-  const benchmark = INDUSTRY_BENCHMARKS.conference;
-  const percentile = useMemo(() => {
-    const carbonPerPerson = perAttendee.carbon;
-    if (carbonPerPerson <= benchmark.best) return 95;
-    if (carbonPerPerson >= benchmark.worst) return 5;
-    // Linear interpolation
-    const range = benchmark.worst - benchmark.best;
-    const position = carbonPerPerson - benchmark.best;
-    return Math.round(95 - (position / range) * 90);
-  }, [perAttendee.carbon, benchmark]);
+  // EcobServe reference bands (set by EcobServe for scoring; not a published industry dataset).
+  // No percentile is shown: a ranking needs real comparison data.
+  const ref = benchmarkForVenue(inputs.venue.type);
+  const benchmark = { average: ref.average, best: ref.bestInClass, worst: ref.poor };
 
-  // Carbon credit valuation
-  const carbonTonnes = result.carbonKg / 1000;
-  const offsetCosts = useMemo(() => ({
-    voluntary: carbonTonnes * CARBON_CREDIT_PRICES.voluntary,
-    goldStandard: carbonTonnes * CARBON_CREDIT_PRICES.goldStandard,
-    verified: carbonTonnes * CARBON_CREDIT_PRICES.verified,
-    premium: carbonTonnes * CARBON_CREDIT_PRICES.premium,
-  }), [carbonTonnes]);
+  // SDGs only where the event's own choices relate to them
+  const sdgGoals = useMemo(() => SDG_GOALS.filter((g) => g.applies(inputs)), [inputs]);
 
   // Yearly projection (4 events)
   const yearlyProjection = useMemo(() => {
@@ -206,9 +175,8 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
       carbon: result.carbonKg * eventsPerYear,
       water: result.waterLiters * eventsPerYear,
       waste: result.wasteKg * eventsPerYear,
-      offsetCost: offsetCosts.goldStandard * eventsPerYear,
     };
-  }, [result, offsetCosts]);
+  }, [result]);
 
   // Action priority items
   const actionPriorities = useMemo(() => {
@@ -254,7 +222,6 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
   const animatedWater = useAnimatedValue(result.waterLiters);
   const animatedWaste = useAnimatedValue(result.wasteKg);
   const animatedScore = useAnimatedValue(result.greenScore);
-  const animatedPercentile = useAnimatedValue(percentile);
 
   const pieData = [
     { name: 'Venue', value: result.breakdown.venue, color: COLORS[0] },
@@ -265,8 +232,8 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
 
   const barData = [
     { name: 'Your Event', carbon: result.carbonKg, fill: '#10b981' },
-    { name: 'Industry Avg', carbon: Math.round(attendeeCount * benchmark.average), fill: '#94a3b8' },
-    { name: 'Best Practice', carbon: Math.round(attendeeCount * benchmark.best), fill: '#06b6d4' },
+    { name: 'Reference typical', carbon: Math.round(attendeeCount * benchmark.average), fill: '#94a3b8' },
+    { name: 'Reference low', carbon: Math.round(attendeeCount * benchmark.best), fill: '#06b6d4' },
   ];
 
   const radialData = [
@@ -312,7 +279,7 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
           <p className="text-gray-600 text-lg max-w-3xl mx-auto leading-relaxed">
             Comprehensive analysis of your event's environmental footprint with
             <span className="text-blue-600 font-semibold"> business insights</span>,
-            <span className="text-emerald-600 font-semibold"> industry benchmarks</span>, and
+            <span className="text-emerald-600 font-semibold"> EcobServe reference bands</span>, and
             <span className="text-purple-600 font-semibold"> actionable recommendations</span>.
           </p>
           <div className="mt-4 flex justify-center">
@@ -342,7 +309,7 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
           </button>
           <button
             onClick={() => {
-              const text = `EcobServe Report\n\nCarbon: ${result.carbonKg} kg CO₂\nWater: ${result.waterLiters} L\nWaste: ${result.wasteKg} kg\nGreen Score: ${result.greenScore}/100\n\nPer Attendee:\nCarbon: ${perAttendee.carbon.toFixed(1)} kg\nWater: ${perAttendee.water.toFixed(0)} L\nWaste: ${perAttendee.waste.toFixed(1)} kg\n\nIndustry Percentile: ${percentile}%\nOffset Cost: $${offsetCosts.goldStandard.toFixed(2)}`;
+              const text = `EcobServe Report\n\nCarbon: ${result.carbonKg} kg CO₂\nWater: ${result.waterLiters} L\nWaste: ${result.wasteKg} kg\nGreen Score: ${result.greenScore}/100\n\nPer Attendee:\nCarbon: ${perAttendee.carbon.toFixed(1)} kg\nWater: ${perAttendee.water.toFixed(0)} L\nWaste: ${perAttendee.waste.toFixed(1)} kg`;
               const blob = new Blob([text], { type: 'text/plain' });
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');
@@ -397,7 +364,7 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
               </div>
               <div>
                 <h3 className="text-xl font-bold text-white">Per-Attendee Impact</h3>
-                <p className="text-slate-400 text-sm">Based on {maskValue(attendeeCount)} attendees • Industry benchmark comparison</p>
+                <p className="text-slate-400 text-sm">Based on {maskValue(attendeeCount)} attendees • Compared with EcobServe reference bands</p>
               </div>
             </div>
 
@@ -406,7 +373,7 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
                 { label: 'Carbon/Person', value: maskValue(convertValue(perAttendee.carbon, 'weight').toFixed(1)), unit: `${getUnit('weight')} CO₂`, benchmark: convertValue(benchmark.average, 'weight').toFixed(1), isBetter: perAttendee.carbon < benchmark.average, icon: Factory },
                 { label: 'Water/Person', value: maskValue(convertValue(perAttendee.water, 'volume').toFixed(0)), unit: getUnit('volume'), benchmark: convertValue(75, 'volume').toFixed(0), isBetter: perAttendee.water < 75, icon: Droplets },
                 { label: 'Waste/Person', value: maskValue(convertValue(perAttendee.waste, 'weight').toFixed(1)), unit: getUnit('weight'), benchmark: convertValue(2.5, 'weight').toFixed(1), isBetter: perAttendee.waste < 2.5, icon: Trash2 },
-                { label: 'Industry Rank', value: maskValue(Math.round(animatedPercentile)), unit: '%ile', benchmark: '50', isBetter: percentile > 50, icon: TrendingUp },
+                { label: 'Green score', value: maskValue(Math.round(animatedScore)), unit: '/100', benchmark: '60', isBetter: result.greenScore >= 60, icon: TrendingUp },
               ].map((item, i) => (
                 <div key={i} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 hover:bg-white/10 transition-all duration-300">
                   <div className="flex items-center justify-between mb-2">
@@ -482,7 +449,7 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
                 <Scale className="w-5 h-5 text-white" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">Industry Comparison</h3>
+              <h3 className="text-lg font-bold text-gray-900">Reference comparison</h3>
             </div>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -500,54 +467,11 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
               <div className="flex items-center gap-2 mb-1">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                 <span className="text-sm font-bold text-emerald-700">
-                  {barData[1].carbon > result.carbonKg ? `${maskValue(Math.round(((barData[1].carbon - result.carbonKg) / barData[1].carbon) * 100))}% below industry average` : 'At industry average'}
+                  {barData[1].carbon > result.carbonKg ? `${maskValue(Math.round(((barData[1].carbon - result.carbonKg) / barData[1].carbon) * 100))}% below the reference typical value` : 'At or above the reference typical value'}
                 </span>
               </div>
-              <p className="text-xs text-emerald-600">Top {maskValue(100 - percentile)}% of sustainable events in this category.</p>
+              <p className="text-xs text-emerald-600">Reference bands are set by EcobServe for scoring. They are not a published industry dataset; see the methodology.</p>
             </div>
-          </div>
-        </div>
-
-        {/* Carbon Credit Valuation - NEW Business Insight */}
-        <div className={`bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 rounded-3xl shadow-xl border border-amber-200 p-6 sm:p-8 mb-8 transition-all duration-700 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shadow-lg">
-                <Coins className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-gray-900">Carbon Offset Valuation</h3>
-                <p className="text-sm text-gray-500">{maskValue(carbonTonnes.toFixed(2))} tonnes CO₂ • Choose your offset quality</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-white/80 rounded-xl border border-amber-200">
-              <Globe className="w-4 h-4 text-amber-600" />
-              <span className="text-sm font-semibold text-amber-700">Market Prices 2026</span>
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { tier: 'Voluntary', price: CARBON_CREDIT_PRICES.voluntary, cost: offsetCosts.voluntary, desc: 'Basic certified offsets', icon: Leaf, gradient: 'from-gray-100 to-slate-100', border: 'border-gray-300', text: 'text-gray-700' },
-              { tier: 'VCS Verified', price: CARBON_CREDIT_PRICES.verified, cost: offsetCosts.verified, desc: 'Verra Carbon Standard', icon: Shield, gradient: 'from-blue-100 to-indigo-100', border: 'border-blue-300', text: 'text-blue-700' },
-              { tier: 'Gold Standard', price: CARBON_CREDIT_PRICES.goldStandard, cost: offsetCosts.goldStandard, desc: 'Best value • Recommended', icon: Award, gradient: 'from-amber-100 to-yellow-100', border: 'border-amber-400', text: 'text-amber-700', recommended: true },
-              { tier: 'Premium Nature', price: CARBON_CREDIT_PRICES.premium, cost: offsetCosts.premium, desc: 'Biodiversity co-benefits', icon: TreePine, gradient: 'from-emerald-100 to-green-100', border: 'border-emerald-400', text: 'text-emerald-700' },
-            ].map((item, i) => (
-              <div key={i} className={`relative bg-gradient-to-br ${item.gradient} rounded-2xl p-5 border-2 ${item.border} hover:shadow-lg transition-all duration-300 hover:-translate-y-1 ${item.recommended ? 'ring-2 ring-amber-400 ring-offset-2' : ''}`}>
-                {item.recommended && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-amber-500 text-white text-xs font-bold rounded-full shadow-md">
-                    RECOMMENDED
-                  </div>
-                )}
-                <div className="flex items-center justify-between mb-3">
-                  <item.icon className={`w-6 h-6 ${item.text}`} />
-                  <span className="text-xs font-semibold text-gray-500">{formatCurrency(item.price)}/tonne</span>
-                </div>
-                <div className={`text-2xl sm:text-3xl font-black ${item.text} mb-1`}>{maskValue(formatCurrency(item.cost))}</div>
-                <div className="text-xs font-semibold text-gray-700">{item.tier}</div>
-                <div className="text-xs text-gray-500 mt-1">{item.desc}</div>
-              </div>
-            ))}
           </div>
         </div>
 
@@ -560,21 +484,22 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
               </div>
               <div>
                 <h3 className="text-xl font-bold text-gray-900">UN SDG Alignment</h3>
-                <p className="text-sm text-gray-500">Sustainable Development Goals your event supports</p>
+                <p className="text-sm text-gray-500">Goals your event's choices relate to (not an assessment of impact)</p>
               </div>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 rounded-xl border border-blue-200">
               <Heart className="w-4 h-4 text-blue-600" />
-              <span className="text-sm font-semibold text-blue-700">{SDG_GOALS.filter(g => g.relevant).length} Goals Aligned</span>
+              <span className="text-sm font-semibold text-blue-700">{sdgGoals.length} related goals</span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {SDG_GOALS.map((goal) => (
+            {sdgGoals.map((goal) => (
               <div key={goal.id} className={`group relative ${goal.color} rounded-2xl p-4 text-white hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl cursor-default`}>
                 <div className="absolute top-2 right-2 text-white/60 text-xs font-bold">SDG {goal.id}</div>
                 <goal.icon className="w-8 h-8 mb-2 opacity-90" />
                 <div className="text-sm font-bold leading-tight">{goal.name}</div>
+                <div className="text-[11px] mt-1 opacity-90">{goal.why}</div>
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 rounded-2xl transition-all duration-300" />
               </div>
             ))}
@@ -654,7 +579,6 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
                 { label: 'Annual Carbon', value: maskValue((convertValue(yearlyProjection.carbon, 'weight') / 1000).toFixed(1)), unit: `tonnes CO₂`, color: 'text-red-600', bg: 'bg-red-50' },
                 { label: 'Annual Water', value: maskValue((convertValue(yearlyProjection.water, 'volume') / 1000).toFixed(1)), unit: `k${getUnit('volume')} water`, color: 'text-blue-600', bg: 'bg-blue-50' },
                 { label: 'Annual Waste', value: maskValue(Math.round(convertValue(yearlyProjection.waste, 'weight')).toLocaleString()), unit: `${getUnit('weight')} waste`, color: 'text-amber-600', bg: 'bg-amber-50' },
-                { label: 'Annual Offset Cost', value: maskValue(formatCurrency(yearlyProjection.offsetCost)), unit: 'Gold Standard', color: 'text-emerald-600', bg: 'bg-emerald-50' },
               ].map((item, i) => (
                 <div key={i} className={`${item.bg} rounded-xl p-4`}>
                   <div className="text-xs text-gray-500 font-medium mb-1">{item.label}</div>
@@ -767,10 +691,8 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
             </div>
             <div className="space-y-3">
               {[
-                { Icon: TreePine, label: 'Trees to offset', value: maskValue(Math.round(result.carbonKg / 22)), unit: 'trees/year', gradient: 'from-emerald-500 to-green-500' },
-                { Icon: Car, label: 'Car distance', value: maskValue(Math.round(convertValue(result.carbonKg / 0.21, 'distance')).toLocaleString()), unit: `${getUnit('distance')} driven`, gradient: 'from-blue-500 to-cyan-500' },
-                { Icon: Plane, label: 'Flights', value: maskValue(Math.round(result.carbonKg / 900)), unit: 'round trips', gradient: 'from-purple-500 to-violet-500' },
-                { Icon: Home, label: 'Home energy', value: maskValue(Math.round(result.carbonKg / 4000 * 12)), unit: 'months', gradient: 'from-amber-500 to-orange-500' },
+                { Icon: Car, label: 'Same as driving an average car', value: maskValue(Math.round(convertValue(result.carbonKg / FACTOR_SET.travel.car_unknown.value, 'distance')).toLocaleString()), unit: `${getUnit('distance')} (DESNZ average car)`, gradient: 'from-blue-500 to-cyan-500' },
+                { Icon: Plane, label: 'Same as return flights Johannesburg–Cape Town', value: maskValue(Math.round(result.carbonKg / (2 * 1270 * FACTOR_SET.travel.flight_domestic.value))), unit: 'per passenger (DESNZ domestic)', gradient: 'from-purple-500 to-violet-500' },
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
                   <div className={`w-9 h-9 rounded-lg bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-md`}>

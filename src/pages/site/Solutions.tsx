@@ -24,7 +24,7 @@ const solutions = [
       ['The challenge', <><b>Event emissions are a blind spot</b> in sustainability reports.</>],
       ['With EcobServe', <><b>Consistent, documented figures</b> for every event, ready for your ESG team.</>],
     ],
-    checks: ['Impact dashboard across all events', 'Industry benchmarks per attendee', 'Roles and permissions for teams'],
+    checks: ['Impact dashboard across all events', 'Benchmarks per attendee', 'Roles and permissions for teams'],
     visual: <div className="s-visual teal"><DashboardMock /></div>,
   },
   {
@@ -44,9 +44,9 @@ const solutions = [
     text: 'Annual congresses, regional meetings and member events add up. Set targets for the programme and track progress year on year.',
     pains: [
       ['The challenge', <><b>Every event is measured differently</b>, so progress is impossible to show.</>],
-      ['With EcobServe', <><b>One methodology for every event</b>, benchmarked against published averages.</>],
+      ['With EcobServe', <><b>One methodology for every event</b>, compared with EcobServe reference bands.</>],
     ],
-    checks: ['Year-on-year comparison', 'Published benchmark comparisons', 'Enterprise onboarding and API'],
+    checks: ['Year-on-year comparison', 'Benchmark comparisons', 'Enterprise onboarding and API'],
     visual: <div className="s-visual mustard"><div className="s-card"><p style={{ fontSize: 13, fontWeight: 600, marginBottom: 14 }}>kg CO₂e per attendee</p><BenchmarkCompare /></div><div style={{ marginTop: 12 }}><RecommendationsMock /></div></div>,
   },
 ];

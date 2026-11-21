@@ -121,7 +121,7 @@ class EventMonitoringService {
         message: 'Carbon footprint significantly exceeds industry standards',
         details: {
           carbon_per_attendee: carbonPerAttendee,
-          industry_average: 62.5,
+          reference_typical: 53.75,
           excess_percentage: ((carbonPerAttendee - 62.5) / 62.5) * 100,
         },
         created_at: new Date().toISOString(),
@@ -136,10 +136,10 @@ class EventMonitoringService {
         event_id: event.id,
         alert_type: 'above_average_carbon',
         level: 'high',
-        message: 'Carbon footprint is above industry average',
+        message: 'Carbon per attendee is above the EcobServe reference typical value',
         details: {
           carbon_per_attendee: carbonPerAttendee,
-          industry_average: 62.5,
+          reference_typical: 53.75,
         },
         created_at: new Date().toISOString(),
         acknowledged: false,

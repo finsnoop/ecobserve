@@ -331,7 +331,6 @@ Waste (kg) = (Guests × 1.5) + (Swag_Bags × Guests × 0.3) + (Decorations_Facto
 
 **Data Source:**
 - **EPA Municipal Solid Waste Data** - Event waste characterization studies
-- **Event Industry Council** - Waste benchmarking reports (2024)
 - Average event: 2-3 kg waste per attendee (pre-sustainability measures)
 
 ---
@@ -350,7 +349,7 @@ Benchmarks (kg CO₂e per attendee, see §3.2):
 Green_Score (piecewise linear, rounded, clamped 0–100):
   0                    → 100
   ≤ best-in-class      → 100 → 90
-  ≤ industry average   → 90  → 60
+  ≤ reference typical  → 90  → 60
   ≤ poor               → 60  → 20
   > poor               → 20 × poor / Per_Attendee   (decays towards 0)
 ```
@@ -364,19 +363,18 @@ Implemented in `src/lib/carbonData.ts` (`computeGreenScore`) and mirrored in
 
 **Tiers (used in the app, reports and certificates):**
 - **Platinum (90–100)**: best in class for this type of event
-- **Gold (75–89)**: well below the industry average
-- **Silver (60–74)**: at or below the industry average
-- **Bronze (0–59)**: above the industry average, with clear room to improve
+- **Gold (75–89)**: well below the EcobServe reference typical value
+- **Silver (60–74)**: at or below the EcobServe reference typical value
+- **Bronze (0–59)**: above the EcobServe reference typical value, with clear room to improve
 
 **Industry Benchmarks (kg CO₂e per attendee):**
-- **Indoor Conference** (industry average): 45-62.5 kg CO₂e
-- **Outdoor Festival** (industry average): 30-50 kg CO₂e
+- **Indoor Conference** (EcobServe reference typical): 45-62.5 kg CO₂e
+- **Outdoor Festival** (EcobServe reference typical): 30-50 kg CO₂e
 - **Virtual Event**: 0.5-2 kg CO₂e
 - **Best-in-class Sustainable Event**: < 30 kg CO₂e per attendee
 
 **Data Source:**
 - **ISO 20121** - Event Sustainability Management System Standard
-- **Event Industry Council (EIC)** - Sustainability Report 2024
 - **GMIC (Green Meeting Industry Council)** - Carbon benchmarking studies
 
 ---
@@ -455,7 +453,6 @@ Actual_Savings = Max_Potential_Savings × Sustainability_Multiplier × Category_
 - `comprehensive` (1.0× multiplier): Industry-leading implementation
 
 **Data Source:**
-- **Event Industry Council (EIC)** - Sustainability Report 2024
 - **GMIC (Green Meeting Industry Council)** - Implementation maturity models
 
 ---
@@ -885,17 +882,16 @@ IRR ≈ ((15,000 / 2,800) - 1) × 100 = (5.36 - 1) × 100 = 436%
 - Peer-reviewed studies: Poore & Nemecek (2018) Science journal
 
 **Event Industry Benchmarks:**
-- **Event Industry Council** - Sustainability Report 2024
 - **ISO 20121:2024** - Event Sustainability Management Systems
 - **GMIC (Green Meeting Industry Council)** - Best practices database
 - **MeetGreen** - Industry carbon benchmarking studies
 
 ---
 
-### 3.2 Industry Average Benchmarks
+### 3.2 EcobServe Reference Bands (not an industry dataset)
 
 **Carbon per Attendee (kg CO₂e):**
-| Event Type | Industry Average | Best-in-Class | Poor Performance |
+| Event Type | Reference typical | Reference low | Reference high |
 |---|---|---|---|
 | Indoor Conference | 45-62.5 | < 30 | > 100 |
 | Outdoor Festival | 30-50 | < 20 | > 80 |
@@ -903,19 +899,11 @@ IRR ≈ ((15,000 / 2,800) - 1) × 100 = (5.36 - 1) × 100 = 436%
 | Corporate Meeting | 35-50 | < 25 | > 75 |
 | Virtual Event | 0.5-2 | < 0.5 | > 5 |
 
-**Water per Attendee:**
-- Average: 120-180 liters
-- Best-in-class: < 80 liters
-
-**Waste per Attendee:**
-- Average: 2.0-3.0 kg
-- Best-in-class: < 1.0 kg
-- Zero-waste certified: < 0.2 kg
-
-**Source:**
-- Event Industry Council Benchmarking Report 2024
-- IMEX Frankfurt Sustainability Research 2024
-- MPI (Meeting Professionals International) Sustainability Index
+**Status:** these bands were set by EcobServe for scoring. An earlier version of this document attributed them to EIC, IMEX and MPI
+research; no such published dataset could be found (Nov 2026 review), so the attribution was removed. For context, isla reports that UK
+events emit about two tonnes of CO₂e per person on average once all travel is included (PCMA, 2025:
+https://www.pcma.org/new-sustainability-report-event-carbon-emissions/). From the 2026-11 release, comparisons use the median of
+EcobServe events of the same type once at least 10 exist (`backend/src/services/benchmark.service.ts`, public table at `/benchmarks`).
 
 ---
 
@@ -1015,7 +1003,7 @@ See §1.8 for the full formula. Worked examples (indoor conference):
 | 0 | 100 | Platinum |
 | 30 (best in class) | 90 | Platinum |
 | 50.2 | 64 | Silver |
-| 53.75 (industry average) | 60 | Silver |
+| 53.75 (reference typical) | 60 | Silver |
 | 100 (poor) | 20 | Bronze |
 | 200 | 10 | Bronze |
 
@@ -1408,7 +1396,7 @@ ROI = (R26,081 / R4,018) × 100 = 649%
 
 ### 8.1 Calculator Limitations
 
-1. **Simplified Models**: Calculations use industry averages, not site-specific data
+1. **Simplified Models**: Calculations use average emission factors unless site-specific data is entered
 2. **Scope 3 Emissions**: Includes attendee travel but not full supply chain
 3. **Regional Variation**: Emission factors vary by local grids and infrastructure
 4. **Behavior Assumptions**: Actual attendee behavior may differ from model assumptions
@@ -1451,7 +1439,6 @@ For **Impact Leader** and **Enterprise Custom** users, EcobServe offers:
 
 2. IPCC (2021). *Climate Change 2021: The Physical Science Basis*. Contribution of Working Group I to the Sixth Assessment Report.
 
-3. Event Industry Council (2024). *Sustainability in the Event Industry Report 2024*.
 
 4. US EPA (2024). *Greenhouse Gas Equivalencies Calculator - Methodology Document*.
 

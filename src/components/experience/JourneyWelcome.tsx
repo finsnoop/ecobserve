@@ -113,7 +113,7 @@ export default function JourneyWelcome({ onNavigate, hasCalculated, result, prog
             ) : (
               <>
                 <div className="experience-kicker"><Check size={14} /> JOURNEY COMPLETE</div>
-                <h2>Measured, improved and certified.</h2>
+                <h2>Measured, improved and ready to report.</h2>
                 <p>Your event is done. Start the next one, or compare it with others in My Events.</p>
                 <button className="experience-button" onClick={onNewEvent}>Start a new event<ArrowRight size={17} /></button>
               </>

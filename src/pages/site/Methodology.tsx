@@ -82,12 +82,12 @@ const Methodology: React.FC = () => (
         <div data-reveal>
           <span className="s-kicker">Benchmarks</span>
           <h2 className="s-h2" style={{ marginTop: 18 }}>How does your event <span className="s-serif" style={{ color: 'var(--teal-700)' }}>compare?</span></h2>
-          <p className="s-lede" style={{ marginTop: 18 }}>Per-attendee results are compared with published industry averages so you can see where an event sits, and what best in class looks like.</p>
-          <p className="s-body" style={{ marginTop: 18 }}>Water: 120–180 L per attendee on average, under 80 L best in class. Waste: 2–3 kg per attendee on average, under 1 kg best in class.</p>
+          <p className="s-lede" style={{ marginTop: 18 }}>Per-attendee results are compared with EcobServe reference bands. These bands were set by EcobServe for scoring and are not a published industry dataset. Once enough events are measured, comparisons use the median of EcobServe events of the same type instead.</p>
+          <p className="s-body" style={{ marginTop: 18 }}>Published data shows how much travel matters: isla reports that UK events emit about two tonnes of CO₂e per person on average once all travel is included (<a href="https://www.pcma.org/new-sustainability-report-event-carbon-emissions/" target="_blank" rel="noopener" style={{ textDecoration: 'underline' }}>PCMA, 2025</a>), far above these bands. Measure travel properly before comparing.</p>
         </div>
         <div className="s-table-wrap" data-reveal>
           <table className="s-table">
-            <thead><tr><th>Event type</th><th>Average</th><th>Best in class</th><th>Poor</th></tr></thead>
+            <thead><tr><th>Event type</th><th>Reference typical</th><th>Reference low</th><th>Reference high</th></tr></thead>
             <tbody>
               <tr><td>Indoor conference</td><td className="num">45–62.5</td><td className="num best">&lt; 30</td><td className="num">&gt; 100</td></tr>
               <tr><td>Trade show / expo</td><td className="num">55–75</td><td className="num best">&lt; 35</td><td className="num">&gt; 120</td></tr>
@@ -96,7 +96,7 @@ const Methodology: React.FC = () => (
               <tr><td>Virtual event</td><td className="num">0.5–2</td><td className="num best">&lt; 0.5</td><td className="num">&gt; 5</td></tr>
             </tbody>
           </table>
-          <p className="s-table-note">kg CO₂e per attendee. Event Industry Council, IMEX Frankfurt and MPI research (2024).</p>
+          <p className="s-table-note">kg CO₂e per attendee. EcobServe reference bands (not an industry dataset). Platform medians: <a href="/benchmarks" style={{ textDecoration: 'underline' }}>Benchmarks</a>.</p>
         </div>
       </div>
     </section>
@@ -106,18 +106,18 @@ const Methodology: React.FC = () => (
         <div data-reveal>
           <span className="s-kicker">Green score</span>
           <h2 className="s-h2" style={{ marginTop: 18 }}>A score that means <span className="s-serif" style={{ color: 'var(--teal-700)' }}>something.</span></h2>
-          <p className="s-lede" style={{ marginTop: 18 }}>The 0–100 green score compares your event's carbon per attendee with published benchmarks for its type: indoor conference, outdoor event or virtual.</p>
-          <p className="s-body" style={{ marginTop: 16 }}>Best in class scores 90, the industry average scores 60, and a poor result scores 20, with straight-line steps in between. Every saved result is recalculated by EcobServe from your inputs, so the score on a certificate always matches the method.</p>
+          <p className="s-lede" style={{ marginTop: 18 }}>The 0–100 green score compares your event's carbon per attendee with EcobServe's reference bands for its type: indoor conference, outdoor event or virtual.</p>
+          <p className="s-body" style={{ marginTop: 16 }}>The reference low value scores 90, the reference typical value scores 60, and the reference high value scores 20, with straight-line steps in between. Every saved result is recalculated by EcobServe from your inputs, so the score on a certificate always matches the method.</p>
         </div>
         <div data-reveal>
           <div className="s-table-wrap">
             <table className="s-table">
               <thead><tr><th>Tier</th><th>Score</th><th>What it means</th></tr></thead>
               <tbody>
-                <tr><td><b>Platinum</b></td><td className="num">90–100</td><td>Best in class for this type of event</td></tr>
-                <tr><td><b>Gold</b></td><td className="num">75–89</td><td>Well below the industry average</td></tr>
-                <tr><td><b>Silver</b></td><td className="num">60–74</td><td>At or below the industry average</td></tr>
-                <tr><td><b>Bronze</b></td><td className="num">0–59</td><td>Above the industry average</td></tr>
+                <tr><td><b>Platinum</b></td><td className="num">90–100</td><td>At or below the reference low value</td></tr>
+                <tr><td><b>Gold</b></td><td className="num">75–89</td><td>Well below the reference typical value</td></tr>
+                <tr><td><b>Silver</b></td><td className="num">60–74</td><td>At or below the reference typical value</td></tr>
+                <tr><td><b>Bronze</b></td><td className="num">0–59</td><td>Above the reference typical value</td></tr>
               </tbody>
             </table>
             <p className="s-table-note">Example: an indoor conference at 50.2 kg CO₂e per attendee scores 64 (Silver).</p>
@@ -150,7 +150,7 @@ const Methodology: React.FC = () => (
         <div className="s-sources-grid">
           <div className="s-source" data-reveal><h4>Emission factors</h4><ul><li>UK DESNZ/DEFRA GHG conversion factors (2024)</li><li>Ember electricity data: grid intensity by country</li><li>US EPA GHG Equivalencies, CBECS and WARM model</li><li>IPCC AR6 global warming potentials</li><li>Eskom grid intensity for South Africa (0.95 kg CO₂e/kWh)</li></ul></div>
           <div className="s-source" data-reveal><h4>Food & materials</h4><ul><li>Our World in Data: environmental impacts of food</li><li>Poore & Nemecek (2018), Science</li><li>WRI Protein Scorecard and Carbon Trust standards</li><li>Water Footprint Network and FAO</li></ul></div>
-          <div className="s-source" data-reveal><h4>Events & offsets</h4><ul><li>ISO 20121 event sustainability management</li><li>Event Industry Council, IMEX and MPI benchmarks</li><li>Gold Standard and Verra (VCS) offset standards</li><li>South African National Carbon Registry</li></ul></div>
+          <div className="s-source" data-reveal><h4>Events & offsets</h4><ul><li>ISO 20121 event sustainability management</li><li>Net Zero Carbon Events measurement categories</li><li>Gold Standard and Verra (VCS) offset standards</li><li>South African National Carbon Registry</li></ul></div>
         </div>
         <div className="s-note" style={{ marginTop: 24 }} data-reveal>
           <Info aria-hidden="true" />

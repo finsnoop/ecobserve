@@ -14,144 +14,144 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Getting Started',
     question: 'What is EcobServe and how does it work?',
-    answer: 'EcobServe is a comprehensive sustainability platform for event planners. It helps you measure, reduce, and offset the environmental impact of your events. The platform provides carbon footprint calculations, cost-benefit analysis, sustainable recommendations, impact tracking, and certification support. Simply input your event details, and we\'ll provide actionable insights to make your event more sustainable while potentially saving costs.'
+    answer: 'EcobServe helps event organisers measure, reduce and report the environmental impact of events. You enter details about the venue, travel, catering and materials; EcobServe calculates carbon, water and waste, ranks the changes that cut emissions most, and produces certificates and reports. On paid plans you can plan and measure events in detail, collect attendee travel through an anonymous survey, and request data from suppliers.'
   },
   {
     category: 'Getting Started',
     question: 'Do I need to create an account to use EcobServe?',
-    answer: 'No! You can explore our Carbon Calculator, view Success Stories, and access Resources without an account. However, creating a free account unlocks premium features like saving multiple events, tracking progress over time, accessing the full Impact Dashboard, receiving personalized recommendations, and exporting detailed reports.'
+    answer: 'You can try the calculator and read the methodology, guides and FAQ without an account. A free account lets you save your calculation and download a certificate. Saving more events, detailed measurement, exports and team features need a paid plan.'
   },
   {
     category: 'Getting Started',
     question: 'What types of events can I calculate?',
-    answer: 'EcobServe supports all event types including conferences, corporate meetings, trade shows, workshops, galas, product launches, training sessions, networking events, and more. Events can be in-person, virtual, or hybrid. Our calculator adapts to events of any size, from small 10-person meetings to mega events with thousands of attendees.'
+    answer: 'Conferences, meetings, exhibitions, festivals, galas, workshops and other in-person, hybrid or virtual events, of any size. The quick calculator covers indoor, outdoor, hybrid and virtual venues; detailed measurement adds country-specific grid electricity, generator fuel, per-mode travel, hotels, freight, waste streams, water and streaming.'
   },
   {
     category: 'Getting Started',
     question: 'How long does it take to calculate my event\'s footprint?',
-    answer: 'The basic carbon footprint calculation takes just 3-5 minutes. You\'ll go through 4 simple steps: Venue details, Food & Beverage choices, Transportation patterns, and Materials usage. Results are displayed in real-time as you input data, and you can save your progress at any time.'
+    answer: 'The quick calculator takes a few minutes: venue, food and drink, travel and materials, with results updating as you type. A detailed measurement takes longer because it uses real data, such as meter readings from the venue and the attendee travel survey.'
   },
 
   // Carbon Calculator
   {
     category: 'Carbon Calculator',
     question: 'How accurate are the carbon footprint calculations?',
-    answer: 'EcobServe produces planning-grade estimates. Each emission factor comes from a published source (DEFRA/DESNZ conversion factors, US EPA, IPCC AR6 and national grid data) and is listed with its source and version on your report. The grid factor for venue electricity depends on the country you choose, and every result shows a data-quality score: results built on metered or invoiced data are more precise than results built on defaults. EcobServe results are not a third-party verification or audit.'
+    answer: 'EcobServe produces planning-grade estimates. Each emission factor comes from a published source (DESNZ/DEFRA conversion factors, US EPA, IPCC AR6 and national grid data) and is listed with its source and version on your report. The grid factor for venue electricity depends on the country you choose, and every detailed result shows a data-quality score and an uncertainty range: results built on metered or invoiced data are more precise than results built on defaults. EcobServe results are not a third-party verification or audit.'
   },
   {
     category: 'Carbon Calculator',
     question: 'What is included in the carbon footprint calculation?',
-    answer: 'We calculate emissions across four main categories: 1) Venue (energy for heating, cooling, lighting based on venue type, size, and energy source), 2) Food & Beverage (production, processing, and transport of meals and drinks), 3) Transportation (attendee travel to/from the event including flights, cars, and public transit), and 4) Materials (printed materials, decorations, swag bags, and waste). This covers Scope 1, 2, and 3 emissions.'
+    answer: 'The quick calculator covers venue energy, food and drink, attendee travel and materials. Detailed measurement covers nine categories in line with the Net Zero Carbon Events methodology: venue energy, travel, accommodation, food and drink, materials and stands, freight, waste, water, and digital streaming. Each line is mapped to GHG Protocol Scope 1, 2 or 3, and categories you have not measured are shown as "not measured" rather than zero.'
   },
   {
     category: 'Carbon Calculator',
     question: 'What is a "good" carbon footprint for my event?',
-    answer: 'It depends on your event type and size. Industry benchmarks: Small workshops (0.1-0.5 tonnes CO2e per attendee), Corporate meetings (0.2-0.8 tonnes), Conferences (0.4-1.8 tonnes), Trade shows (0.8-2.5 tonnes). Our Green Score rates your event from 0-100: Bronze (0-49), Silver (50-69), Gold (70-84), Platinum (85-100). We compare your event against similar events in your industry to show where you stand.'
+    answer: 'It depends heavily on travel. The green score compares carbon per attendee with EcobServe reference bands for the event type: Platinum 90–100, Gold 75–89, Silver 60–74, Bronze 0–59. The bands were set by EcobServe for scoring and are not a published industry dataset. Once enough events are measured on the platform, comparisons use the median of EcobServe events of the same type instead (see Benchmarks). For context, isla reports that UK events emit about two tonnes of CO2e per person on average once all travel is included.'
   },
   {
     category: 'Carbon Calculator',
     question: 'Can I calculate virtual or hybrid events?',
-    answer: 'Yes! Virtual events have significantly lower emissions (typically 94% less than in-person), primarily from streaming data and device energy use. Hybrid events combine both in-person and virtual components. Our calculator accounts for streaming hours, platform type, number of virtual vs. in-person attendees, and recording storage to provide accurate hybrid event calculations.'
+    answer: 'Yes. Choose a virtual or hybrid venue in the calculator, and in detailed measurement enter streaming viewer-hours. Research published in Nature Communications (Tao et al., 2021) found that moving a conference fully online cut its carbon footprint by about 94%, and that hybrid formats also reduce it substantially, mainly because travel falls.'
   },
   {
     category: 'Carbon Calculator',
     question: 'What is CO2 equivalent (CO2e)?',
-    answer: 'CO2e is a standardized unit that expresses the impact of all greenhouse gases in terms of the amount of CO2 that would have the same global warming potential. For example, methane has 25 times the warming potential of CO2, so 1 kg of methane = 25 kg CO2e. This allows us to combine different gases (CO2, methane, nitrous oxide) into a single, comparable metric.'
+    answer: 'CO2e expresses the warming effect of all greenhouse gases as the amount of CO2 with the same effect over 100 years. Using IPCC AR6 values, 1 kg of fossil methane is about 29.8 kg CO2e and 1 kg of nitrous oxide about 273 kg CO2e. This lets different gases be added into one figure.'
   },
 
   // Cost & Savings
   {
     category: 'Cost & Savings',
     question: 'How can sustainable events save money?',
-    answer: 'Sustainable practices often reduce costs through: 1) Energy efficiency (LED lighting, smart HVAC saves 20-40% on energy), 2) Waste reduction (digital materials instead of printing saves 60-80%), 3) Local sourcing (reduces transport costs by 20-40%), 4) Tax incentives and rebates (varies by region, typically 10-30% of green investments), 5) Reduced waste disposal fees (composting and recycling saves 30-50%), and 6) Long-term brand value and customer loyalty.'
+    answer: 'Common sources of savings are lower venue energy use, printing less, ordering food closer to actual attendance, plant-forward menus, fewer single-use items and lower waste disposal fees. The size of the saving depends on your event and suppliers. The Cost & Savings Calculator (Planner and above) estimates it for your inputs and shows the assumptions it uses; treat the result as a planning estimate.'
   },
   {
     category: 'Cost & Savings',
     question: 'What are the typical cost savings percentages?',
-    answer: 'Based on industry data: Venue costs can be reduced by 15-40% through energy efficiency and renewable energy. Catering costs can decrease by 20-35% with plant-based menus and local sourcing. Transportation costs can drop by 25-55% with shuttle services and virtual options. Materials costs can be cut by 60-80% by going digital. Overall, events implementing comprehensive sustainability measures see 20-45% total cost reduction while improving their environmental impact.'
+    answer: 'We do not publish typical percentages, because we have not found a reliable dataset for events. The calculator uses EcobServe planning assumptions, shown next to each result, which you can adjust. Measure and compare your own events to see real savings.'
   },
   {
     category: 'Cost & Savings',
     question: 'What tax incentives are available for sustainable events?',
-    answer: 'Tax incentives vary by region but commonly include: Federal tax credits for renewable energy use (26-30% in the US), State and local rebates for energy-efficient equipment (10-25%), Green building certifications (LEED venues may qualify for property tax reductions), Carbon offset tax deductions (varies by jurisdiction), and Sustainable business incentives (grants and low-interest loans). Our platform identifies applicable incentives based on your event location.'
+    answer: 'For South African organisations, EcobServe estimates the Section 12L energy-efficiency allowance and the Section 12B renewable energy allowance, and shows the avoided carbon cost at the current carbon tax rate (R308 per tonne from 1 January 2026). Deductions are converted to tax saved at the 27% corporate rate. Section 12L requires a SANEDI-registered measurement and verification report, and the carbon tax applies directly only to registered carbon-tax payers. Always confirm with a registered tax practitioner.'
   },
   {
     category: 'Cost & Savings',
     question: 'How do I calculate ROI for sustainability investments?',
-    answer: 'Our Cost & Savings Calculator provides detailed ROI analysis including: 1) Direct cost savings (energy, materials, waste), 2) Tax incentives and rebates, 3) Carbon credit value, 4) Brand value impact (estimated at 2-5% of event budget for green events), 5) Risk mitigation value (avoiding future carbon taxes and regulations), and 6) Payback period. Most sustainability investments have payback periods of 1-3 years with ongoing savings thereafter.'
+    answer: 'The Cost & Savings Calculator estimates direct savings, applicable South African tax incentives, return on investment and payback period for the changes you choose. It shows the inputs and assumptions behind each figure, so you can replace them with supplier quotes.'
   },
 
-  // Impact Dashboard & Metrics
+  // Impact Dashboard
   {
     category: 'Impact Dashboard',
     question: 'What metrics does the Impact Dashboard track?',
-    answer: 'The dashboard tracks: Carbon emissions (total kg CO2e and per-attendee), Water footprint (liters used), Waste generation (kg produced and % diverted from landfill), Energy consumption (kWh), Green Score (0-100 rating), Industry benchmarking (percentile ranking), UN SDG alignment (which Sustainable Development Goals your event supports), Trend analysis (improvement over time), and Cost savings achieved. All metrics are visualized with interactive charts.'
+    answer: 'Carbon (total and per attendee), water and waste, the breakdown by category, the green score, a comparison with EcobServe reference bands, the UN SDGs that your event\'s choices relate to, and a ranked list of the changes with the biggest effect. Detailed measurement adds data quality, uncertainty, scopes, waste diversion and plan-versus-actual.'
   },
   {
     category: 'Impact Dashboard',
-    question: 'How do I compare my event to industry benchmarks?',
-    answer: 'Our platform automatically compares your event against thousands of similar events in our database. We match by event type, size, format, and industry. You\'ll see your percentile ranking (e.g., "Your event is in the top 25% for sustainability"), specific category comparisons (venue, food, transport, materials), and best-in-class examples. This helps identify where you\'re excelling and where there\'s room for improvement.'
+    question: 'How do I compare my event to benchmarks?',
+    answer: 'Your per-attendee result is compared with EcobServe reference bands for the event type. When at least 10 measured events of the same type exist on the platform, the comparison switches to their median, and you also see the share of those events with higher emissions than yours. Only anonymised aggregates are used, and organisations can opt out of contributing.'
   },
   {
     category: 'Impact Dashboard',
     question: 'What are the UN Sustainable Development Goals (SDGs)?',
-    answer: 'The UN SDGs are 17 global goals adopted by all United Nations members to achieve a better future by 2030. Sustainable events typically align with: SDG 7 (Affordable and Clean Energy), SDG 11 (Sustainable Cities), SDG 12 (Responsible Consumption), SDG 13 (Climate Action), and SDG 15 (Life on Land). Our dashboard shows which SDGs your event supports and how strongly, helping you communicate your impact to stakeholders.'
+    answer: 'The 17 SDGs were adopted by UN member states in 2015 as goals for 2030. EcobServe shows which goals your event\'s choices relate to, for example renewable venue energy (SDG 7), plant-based menus and less printed material (SDG 12), and measuring emissions (SDG 13). This is a description of your choices, not an assessment of impact.'
   },
   {
     category: 'Impact Dashboard',
-    question: 'Can I export reports from the dashboard?',
-    answer: 'Yes! Authenticated users can export comprehensive reports in PDF, Excel, or CSV formats. Reports include: Executive summary with key metrics, Detailed emission breakdown by category, Benchmark comparisons, Cost savings analysis, Recommendations implemented, UN SDG alignment, and Certification-ready documentation. Reports are customizable with your branding and can be shared with stakeholders, sponsors, or used for sustainability reporting.'
+    question: 'Can I export reports?',
+    answer: 'Every saved event can produce a PDF certificate. On Impact Leader and Enterprise you can export all events as CSV or Excel, and download a reporting pack for each event as an Excel workbook: summary, categories, activity data, GHG Protocol scopes, VSME B3, ISO 20121 reporting items, plan versus actual, and every emission factor used with its source.'
   },
 
-  // My Events & Event Management
+  // My Events
   {
     category: 'My Events',
     question: 'How many events can I save?',
-    answer: 'Free accounts can save up to 5 events. Premium accounts have unlimited event storage. Saved events include all input data, calculations, recommendations, and historical snapshots. You can organize events by date, type, or custom tags, and compare multiple events side-by-side to track improvement over time.'
+    answer: 'Explorer (free) includes one event calculation per month. Planner includes 6 event calculations per year. Impact Leader and Enterprise have no event limit.'
   },
   {
     category: 'My Events',
-    question: 'Can I duplicate or template events?',
-    answer: 'Yes! You can save any event as a template and use it as a starting point for future events. This is perfect for recurring events (annual conferences, monthly meetings) or similar event types. Simply duplicate an existing event, update the specific details, and recalculate. This saves time and ensures consistency in your sustainability approach.'
+    question: 'Can I duplicate an event?',
+    answer: 'Not yet. You can load a saved event into the calculator, change the details and save it as a new event. In detailed measurement, each saved calculation keeps its inputs, so you can reopen and adjust one.'
   },
   {
     category: 'My Events',
     question: 'How do I track progress across multiple events?',
-    answer: 'The My Events section provides trend analysis showing: Carbon emissions over time (total and per-attendee), Cost savings accumulated, Green Score progression, Category-specific improvements (venue, food, transport, materials), and Year-over-year comparisons. Visual charts make it easy to demonstrate continuous improvement to stakeholders and identify successful strategies to replicate.'
+    answer: 'My Events lists every saved event with its score and footprint, and lets you compare events side by side. In detailed measurement you can compare a plan with the actual result for each event. Exports let you analyse all events together in a spreadsheet.'
   },
 
-  // Recommendations & Alternatives
+  // Recommendations
   {
     category: 'Recommendations',
     question: 'How are sustainable recommendations generated?',
-    answer: 'Our AI-powered recommendation engine analyzes your event inputs and identifies opportunities for improvement. Recommendations are prioritized by: 1) Carbon reduction potential (kg CO2e saved), 2) Cost impact (savings or additional cost), 3) Implementation difficulty (easy, medium, hard), and 4) Relevance to your event type. Each recommendation includes specific actions, expected savings, and implementation steps.'
+    answer: 'Basic recommendations are rule-based: they come from your inputs and the emission factors, and show the estimated reduction for each change. On Planner and above, AI-assisted recommendations add more tailored suggestions. AI suggestions are labelled as such; check figures against your calculation before using them in reports.'
   },
   {
     category: 'Recommendations',
     question: 'What types of recommendations will I receive?',
-    answer: 'Recommendations span all categories: Venue (switch to renewable energy, use natural ventilation, choose LEED-certified venues), Food & Beverage (plant-based menus, local sourcing, eliminate single-use plastics), Transportation (shuttle services, virtual attendance options, carbon offsets for flights), Materials (digital alternatives, recycled materials, reusable decorations), and Waste (composting programs, donation partnerships, zero-waste goals).'
+    answer: 'Suggestions cover venue energy (for example certified renewable electricity), food and drink (plant-forward menus, ordering to actual attendance), travel (shuttles from transit hubs, rail instead of short flights, a hybrid option), materials (digital instead of print, reusable signage) and waste (separation, composting, food donation).'
   },
   {
     category: 'Recommendations',
     question: 'Can I apply recommendations with one click?',
-    answer: 'Yes! For many recommendations, you can click "Apply" to automatically update your event configuration and see the new impact calculations. This lets you experiment with different scenarios and see real-time results. Some recommendations require manual implementation (like contacting vendors), and we provide detailed guidance and resources for those.'
+    answer: 'For many alternatives you can click Apply to update your inputs and see the new result immediately. Others, such as changing a supplier, need you to act outside EcobServe.'
   },
   {
     category: 'Recommendations',
-    question: 'How do I know which recommendations to prioritize?',
-    answer: 'We provide a priority score based on: Impact (high-impact changes that significantly reduce emissions), Cost (recommendations that save money are prioritized), Ease (quick wins that are easy to implement), and Relevance (specific to your event type and current configuration). Start with "Quick Wins" - high-impact, low-cost, easy-to-implement changes - then move to more comprehensive strategies.'
+    question: 'How do I know which recommendations to prioritise?',
+    answer: 'Recommendations are ranked by the reduction they achieve for your event and also show effort and cost direction. Start with the changes that cut the most emissions for the least effort; for most events that means travel first.'
   },
 
-  // Carbon Offsetting & Certification
+  // Carbon Offsetting
   {
     category: 'Carbon Offsetting',
     question: 'What is carbon offsetting and should I do it?',
-    answer: 'Carbon offsetting means compensating for unavoidable emissions by funding projects that reduce or remove CO2 from the atmosphere (reforestation, renewable energy, methane capture). Best practice: First reduce emissions as much as possible through sustainable practices, then offset remaining emissions. We recommend offsetting only after achieving at least 50% reduction from baseline. Quality offsets are verified by Gold Standard or Verified Carbon Standard (VCS).'
+    answer: 'Buying carbon credits funds projects that reduce or remove emissions elsewhere. Reduce your own emissions first. If you buy credits, treat them as a contribution to climate action rather than as cancelling your footprint, choose credits retired on a recognised registry such as Verra or Gold Standard, and report the measured footprint alongside them.'
   },
   {
     category: 'Carbon Offsetting',
-    question: 'How much do carbon offsets cost?',
-    answer: 'Carbon offset prices vary by project type and quality: Basic offsets: $10-20 per tonne CO2e, Standard verified offsets: $25-40 per tonne, Premium Gold Standard offsets: $40-60 per tonne, High-impact projects (direct air capture): $100-300 per tonne. For a typical 100-person conference with 5 tonnes CO2e, offsetting costs $125-300. Our platform calculates exact offset costs based on your event footprint and preferred offset type.'
+    question: 'Can I buy carbon credits through EcobServe?',
+    answer: 'Not yet. Credit purchasing will open once each purchase can be paid for and retired on a registry, with the retirement serial shown on your report. Until then, EcobServe does not quote credit prices.'
   },
   {
     category: 'Carbon Offsetting',
@@ -168,46 +168,46 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Technical',
     question: 'How is my data stored and protected?',
-    answer: 'All data is encrypted in transit (TLS 1.3) and at rest (AES-256). We use secure cloud infrastructure with regular backups, multi-factor authentication, and role-based access control. We never sell your data to third parties. Event data is private by default - you control what you share. We comply with GDPR, CCPA, and other data protection regulations. See our Privacy Policy for full details.'
+    answer: 'Data is sent over encrypted connections (TLS). Passwords are stored only as salted bcrypt hashes, two-factor authentication is available, and access is controlled by organisation roles. Each organisation can see only its own data, and security-relevant actions are recorded in an activity log. We do not sell your data. You can download your data or delete your account under Settings, Privacy. EcobServe does not yet hold ISO 27001 or SOC 2 certification and is working towards GDPR and POPIA compliance; see the Privacy Policy and Certifications page.'
   },
   {
     category: 'Technical',
     question: 'Can I integrate EcobServe with other tools?',
-    answer: 'Yes! We offer API access for Premium and Enterprise accounts. Integrate with: Event management platforms (Cvent, Eventbrite), Project management tools (Asana, Monday.com), Sustainability reporting platforms (Watershed, Persefoni), and Accounting software (QuickBooks, Xero). Our API provides programmatic access to calculations, recommendations, and reporting. Contact us for API documentation.'
+    answer: 'Enterprise organisations can create API keys to read and write events, detailed calculations and exports from their own systems. Any plan with detailed measurement can import attendee travel from a CSV export of your ticketing platform. Direct integrations with specific ticketing or event platforms are not available yet.'
   },
   {
     category: 'Technical',
     question: 'What currencies and units does EcobServe support?',
-    answer: 'We support 100+ currencies with real-time exchange rates and both metric and imperial units. You can set your preferences in Settings: Distance (km/miles), Weight (kg/lbs), Volume (liters/gallons), Temperature (°C/°F), and Currency (USD, EUR, GBP, CAD, AUD, and 95+ others). All calculations and reports automatically use your preferred units.'
+    answer: 'You can choose from about 60 currencies, with exchange rates refreshed from a public exchange-rate service, and metric, imperial or UK units for distance, weight, volume and temperature. Set your preferences in Settings.'
   },
 
-  // Pricing & Plans
+  // Pricing
   {
     category: 'Pricing',
     question: 'Is EcobServe free to use?',
-    answer: 'Yes! Our Free tier includes: Carbon Calculator access, Basic Impact Dashboard, Up to 5 saved events, Success Stories and Resources, and Community support. Premium features ($29/month or $290/year) include: Unlimited events, Advanced analytics and trends, Custom branding on reports, Priority support, API access, and Team collaboration. Enterprise plans offer custom pricing for organizations with advanced needs.'
+    answer: 'Explorer is free and includes the calculator with one event calculation per month. Planner costs R499 per month and Impact Leader R1,999 per month; Enterprise is priced on request. See the Pricing page for what each plan includes.'
   },
   {
     category: 'Pricing',
     question: 'What payment methods do you accept?',
-    answer: 'We accept all major credit cards (Visa, Mastercard, American Express, Discover), PayPal, and bank transfers for Enterprise accounts. All payments are processed securely through Stripe. You can upgrade, downgrade, or cancel anytime - no long-term contracts required. Annual plans receive a 17% discount compared to monthly billing.'
+    answer: 'Payments are processed by Paystack, which supports cards and other methods depending on your country. EcobServe never sees or stores your card details. Plans are billed monthly, and you can downgrade or cancel from the Pricing page.'
   },
 
-  // Support & Resources
+  // Support
   {
     category: 'Support',
     question: 'What support options are available?',
-    answer: 'Free users: Email support (48-hour response), Knowledge base, Video tutorials, and Community forum. Premium users: Priority email support (24-hour response), Live chat during business hours, and Monthly webinars. Enterprise users: Dedicated account manager, Phone support, Custom training sessions, and On-site consultation. All users can access our comprehensive Resource Library with guides, templates, and best practices.'
+    answer: 'Email support@ecobserve.com or use the Contact page, Monday to Friday, 9:00–17:00 SAST. Paid plans receive priority email support. Enterprise contracts can include dedicated onboarding.'
   },
   {
     category: 'Support',
     question: 'Do you offer training or consulting services?',
-    answer: 'Yes! We offer: 1) Free webinars (monthly, covering platform features and sustainability best practices), 2) Custom training sessions for teams (Premium/Enterprise), 3) Sustainability consulting (event audits, strategy development, certification support), and 4) On-site support for large events. Contact our team to discuss your specific needs and pricing.'
+    answer: 'Enterprise plans include dedicated onboarding and training. We do not currently offer sustainability consulting or on-site event support.'
   },
   {
     category: 'Support',
     question: 'Where can I learn more about event sustainability?',
-    answer: 'Our Resource Library includes: Comprehensive guides (carbon calculation methodology, sustainable catering, green venues), Templates (sustainability policies, vendor questionnaires, attendee communications), Case studies (real-world success stories), Industry reports (latest research and trends), Checklists (pre-event, during-event, post-event sustainability actions), and Video tutorials. All resources are free and regularly updated.'
+    answer: 'The Resource Library has guides on zero-waste events, sustainable catering, green venues and carbon credits, and the Glossary explains common terms. The Methodology page explains exactly how EcobServe calculates results.'
   },
 ];
 

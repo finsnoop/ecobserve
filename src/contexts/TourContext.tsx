@@ -151,7 +151,7 @@ const tourSteps: Step[] = [
           <li><LuxuryTrendingUp aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Impact Dashboard</strong> - Visualize environmental metrics</li>
           <li><LuxuryLightbulb aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Smart Recommendations</strong> - Get sustainable alternatives</li>
           <li><LuxuryFolderOpen aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>My Events</strong> - Save and compare your events</li>
-          <li><LuxuryAward aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Success Stories</strong> - Learn from real examples</li>
+          <li><LuxuryAward aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Event Portfolio</strong> - See all your measured events in one place</li>
         </ul>
         <p className="text-xs text-gray-500 mt-2">
           <LuxuryLockKeyhole aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Log in to save events and access all premium features!

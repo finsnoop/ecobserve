@@ -151,6 +151,7 @@ export async function purgeExpiredData(): Promise<Record<string, number>> {
     auditLogs: `DELETE FROM audit_logs WHERE created_at < NOW() - INTERVAL '${RETENTION_DAYS.auditLogs} days'`,
     expiredRefreshTokens: `DELETE FROM refresh_tokens WHERE expires_at < NOW() - INTERVAL '7 days'`,
     expiredVerificationTokens: `DELETE FROM email_verification_tokens WHERE expires_at < NOW() - INTERVAL '7 days'`,
+    contactMessages: `DELETE FROM contact_messages WHERE created_at < NOW() - INTERVAL '730 days'`,
     expiredResetTokens: `DELETE FROM password_reset_tokens WHERE expires_at < NOW() - INTERVAL '7 days'`,
   };
   const results: Record<string, number> = {};
