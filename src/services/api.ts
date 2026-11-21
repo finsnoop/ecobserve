@@ -412,6 +412,13 @@ export const publicApi = {
   submitSupplierRequest: (token: string, body: unknown) => apiFetch<{ success: boolean }>(`/public/supplier-requests/${encodeURIComponent(token)}`, { method: 'POST', body: JSON.stringify(body) }),
 };
 
+// Enterprise API keys
+export const apiKeysApi = {
+  list: () => apiFetch<{ keys: any[] }>('/settings/api-keys'),
+  create: (name: string, scopes: string[]) => apiFetch<{ key: any; secret: string }>('/settings/api-keys', { method: 'POST', body: JSON.stringify({ name, scopes }) }),
+  revoke: (id: string) => apiFetch<{ success: boolean }>(`/settings/api-keys/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
 /** Download an authenticated file (CSV/Excel exports) and save it in the browser. */
 export async function downloadAuthenticated(endpoint: string, fallbackName: string): Promise<string | null> {
   const doFetch = () => {

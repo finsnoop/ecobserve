@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getScoreTier } from '@/lib/carbonData';
-import { eventsApi, isAuthenticated } from '@/services/api';
+import { eventsApi, isAuthenticated, downloadAuthenticated } from '@/services/api';
 import { EventInputs, FootprintResult, calculateFootprint } from '@/lib/carbonData';
 import {
   FolderOpen, Trash2, Upload, BarChart3, Calendar, Leaf, Award,
@@ -149,6 +149,18 @@ const MyEvents: React.FC<MyEventsProps> = ({ onLoadEvent, onNavigate }) => {
                 Compare ({compareIds.length})
               </button>
             )}
+            {events.length > 0 && (['csv', 'xlsx'] as const).map((fmt) => (
+              <button
+                key={fmt}
+                onClick={async () => {
+                  const err = await downloadAuthenticated(`/exports/events.${fmt}`, `ecobserve-events.${fmt}`);
+                  if (err) setError(/tier/i.test(err) ? 'Exports are available on Impact Leader and Enterprise plans.' : err);
+                }}
+                className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors border border-gray-200"
+              >
+                Export {fmt === 'csv' ? 'CSV' : 'Excel'}
+              </button>
+            ))}
             <button
               onClick={fetchEvents}
               className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors border border-gray-200"

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { aiBudget } from '../middleware/ai-budget';
 import * as impactLeaderController from '../controllers/impact-leader.controller';
 import * as chatbotController from '../controllers/chatbot.controller';
 import { authenticate } from '../middleware/auth';
@@ -24,7 +25,7 @@ router.get('/dashboard', impactLeaderController.getDashboard);
  * @desc    Generate AI-powered industry research and benchmarking
  * @access  Impact Leader tier
  */
-router.post('/research', impactLeaderController.generateResearch);
+router.post('/research', aiBudget, impactLeaderController.generateResearch);
 
 /**
  * @route   GET /api/impact-leader/chat/history
@@ -38,7 +39,7 @@ router.get('/chat/history', chatbotController.getConversationHistory);
  * @desc    Send message to AI chatbot
  * @access  Impact Leader tier
  */
-router.post('/chat', chatbotController.sendMessage);
+router.post('/chat', aiBudget, chatbotController.sendMessage);
 
 /**
  * @route   DELETE /api/impact-leader/chat
@@ -66,7 +67,7 @@ router.get('/monitor/:eventId', impactLeaderController.monitorEvent);
  * @desc    Generate executive report for board meetings
  * @access  Impact Leader tier
  */
-router.post('/reports/generate', impactLeaderController.generateReport);
+router.post('/reports/generate', aiBudget, impactLeaderController.generateReport);
 
 /**
  * @route   POST /api/impact-leader/badge/generate

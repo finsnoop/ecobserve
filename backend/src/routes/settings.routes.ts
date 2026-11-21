@@ -29,5 +29,11 @@ router.delete('/account', privacyController.deleteMyAccount);
 // Organisation activity log (Impact Leader and above; owners and admins)
 router.get('/audit-log', requireSubscription('impact'), requireRole('org_owner', 'org_admin'), privacyController.getAuditLog);
 
+// Organisation API keys (Enterprise; owners and admins)
+const keyAdmin = [requireSubscription('enterprise'), requireRole('org_owner', 'org_admin')];
+router.get('/api-keys', ...keyAdmin, privacyController.getApiKeys);
+router.post('/api-keys', ...keyAdmin, privacyController.postApiKey);
+router.delete('/api-keys/:id', ...keyAdmin, privacyController.deleteApiKey);
+
 export default router;
 

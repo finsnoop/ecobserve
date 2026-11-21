@@ -20,6 +20,7 @@ import enterpriseRoutes from './enterprise.routes';
 import swaggerRoutes from './swagger.routes';
 import measurementRoutes from './measurement.routes';
 import publicRoutes from './public.routes';
+import exportRoutes from './export.routes';
 
 const router = Router();
 
@@ -57,6 +58,7 @@ router.use('/impact-leader', impactLeaderRoutes);
 router.use('/enterprise', enterpriseRoutes);
 router.use('/measurement', measurementRoutes);
 router.use('/public', publicRoutes);
+router.use('/exports', exportRoutes);
 
 export default router;
 

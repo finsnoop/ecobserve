@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import { exportUserData, deleteAccount, AccountDeletionError } from '../services/privacy.service';
 import { audit, getOrganizationAuditLog } from '../utils/audit';
 import { logger } from '../utils/logger';
+import { createApiKey, listApiKeys, revokeApiKey, ApiKeyError } from '../services/api-key.service';
+import { isUuid } from '../utils/ownership';
 
 /** GET /api/settings/export — download all personal data as JSON. */
 export async function exportMyData(req: Request, res: Response) {
@@ -46,5 +48,41 @@ export async function getAuditLog(req: Request, res: Response) {
   } catch (error) {
     logger.error('Audit log read failed:', error);
     return res.status(500).json({ error: 'Failed to load activity log' });
+  }
+}
+
+// ---------------------------------------------------------------- API keys (Enterprise)
+
+export async function getApiKeys(req: Request, res: Response) {
+  try {
+    return res.json({ keys: await listApiKeys(req.organizationId!) });
+  } catch (error) {
+    logger.error('List API keys failed:', error);
+    return res.status(500).json({ error: 'Failed to load API keys' });
+  }
+}
+
+export async function postApiKey(req: Request, res: Response) {
+  try {
+    const key = await createApiKey(req.organizationId!, req.user!.userId, req.body?.name, req.body?.scopes);
+    await audit(req, 'api_key.created', 'api_key', key.id, { after: { name: key.name, scopes: key.scopes } });
+    return res.status(201).json({ key: { id: key.id, name: key.name, prefix: key.key_prefix, scopes: key.scopes, createdAt: key.created_at }, secret: key.key });
+  } catch (error) {
+    if (error instanceof ApiKeyError) return res.status(error.status).json({ error: error.message });
+    logger.error('Create API key failed:', error);
+    return res.status(500).json({ error: 'Failed to create API key' });
+  }
+}
+
+export async function deleteApiKey(req: Request, res: Response) {
+  try {
+    if (!isUuid(req.params.id)) return res.status(404).json({ error: 'Key not found' });
+    await revokeApiKey(req.organizationId!, req.params.id);
+    await audit(req, 'api_key.revoked', 'api_key', req.params.id);
+    return res.json({ success: true });
+  } catch (error) {
+    if (error instanceof ApiKeyError) return res.status(error.status).json({ error: error.message });
+    logger.error('Revoke API key failed:', error);
+    return res.status(500).json({ error: 'Failed to revoke API key' });
   }
 }

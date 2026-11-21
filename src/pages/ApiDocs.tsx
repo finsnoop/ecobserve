@@ -5,6 +5,7 @@ import { Code, Lock, Key, Book, Zap, Shield, Copy, Check, ExternalLink } from 'l
 import Navbar from '../components/ecobserve/Navbar';
 import Footer from '../components/ecobserve/Footer';
 import { useAuth } from '../contexts/AuthContext';
+import ApiKeyManager from '../components/features/ApiKeyManager';
 
 const ApiDocs: React.FC = () => {
   const navigate = useNavigate();
@@ -32,6 +33,15 @@ const ApiDocs: React.FC = () => {
         { method: 'POST', path: '/api/measurement/events/:eventId/survey/import', description: 'Import travel rows from CSV (e.g. a ticketing export)', auth: 'JWT or API key', tier: 'Planner+' },
         { method: 'POST', path: '/api/measurement/events/:eventId/supplier-requests', description: 'Create a secure data request link for a supplier', auth: 'JWT or API key', tier: 'Planner+' },
         { method: 'GET', path: '/api/measurement/events/:eventId/supplier-requests', description: 'List supplier requests and submitted data', auth: 'JWT or API key', tier: 'Planner+' },
+      ]
+    },
+    {
+      category: 'Exports & Reporting',
+      description: 'CSV and Excel exports, and the per-event reporting pack (GHG Protocol, VSME B3, ISO 20121). API keys allowed.',
+      endpoints: [
+        { method: 'GET', path: '/api/exports/events.csv', description: 'All events with planned and measured totals (CSV)', auth: 'JWT or API key', tier: 'Impact Leader+' },
+        { method: 'GET', path: '/api/exports/events.xlsx', description: 'All events with planned and measured totals (Excel)', auth: 'JWT or API key', tier: 'Impact Leader+' },
+        { method: 'GET', path: '/api/exports/events/:eventId/report.xlsx', description: 'Reporting pack workbook for one event', auth: 'JWT or API key', tier: 'Impact Leader+' },
       ]
     },
     {
@@ -648,7 +658,7 @@ const ApiDocs: React.FC = () => {
                     Integrations authenticate with an organisation API key in the Authorization header. Keep keys secure, never commit them to version control, and revoke any key you no longer use.
                   </p>
 
-                  <p className="text-sm text-gray-700">API keys are being rolled out to Enterprise organisations. <a href="/contact" className="underline">Contact us</a> for access.</p>
+                  <ApiKeyManager />
                 </div>
               </div>
 

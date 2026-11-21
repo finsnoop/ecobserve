@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { aiBudget } from '../middleware/ai-budget';
 import { authenticate } from '../middleware/auth';
 import { requireSubscription } from '../middleware/subscription';
 import {
@@ -26,7 +27,7 @@ router.use(authenticate);
 router.use(requireSubscription('planner'));
 
 // AI Recommendations
-router.post('/ai-recommendations', generateAIRecommendationsController);
+router.post('/ai-recommendations', aiBudget, generateAIRecommendationsController);
 
 // Green Score Card Certificates
 router.post('/certificate', generateCertificateController);
