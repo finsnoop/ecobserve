@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { getScoreTier } from '@/lib/carbonData';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar, AreaChart, Area, LineChart, Line } from 'recharts';
 import {
   TrendingDown, TrendingUp, Award, Target, BarChart3, Share2, Download, TreePine, Car, Home, Plane,
@@ -105,9 +106,8 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
       // Create event first
       const eventResult = await eventsApi.create({
         name: eventName.trim(),
-        event_type: 'general',
-        attendee_count: inputs.fnb.guests,
-        green_score: result.greenScore,
+        eventType: 'general',
+        attendeeCount: Math.max(inputs.fnb.guests || 0, inputs.transport.attendees || 0),
       });
 
       if (eventResult.error) {
@@ -722,7 +722,7 @@ const DashboardMetrics: React.FC<DashboardMetricsProps> = ({ result, inputs, onS
               </div>
               <div className="text-center -mt-10">
                 <div className="text-5xl font-black">{maskValue(Math.round(animatedScore))}</div>
-                <div className="text-emerald-200 text-sm mt-1 font-medium">out of 100 • {result.greenScore >= 80 ? 'Excellent' : result.greenScore >= 60 ? 'Good' : 'Fair'}</div>
+                <div className="text-emerald-200 text-sm mt-1 font-medium">out of 100 • {getScoreTier(result.greenScore).name} tier</div>
               </div>
             </div>
           </div>

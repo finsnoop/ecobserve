@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { getScoreTier } from '@/lib/carbonData';
 import {
   Building2, UtensilsCrossed, Car, Package, ChevronRight, ChevronLeft,
   Zap, TreePine, Droplets, Trash2, Check, TrendingDown, TrendingUp,
@@ -493,36 +494,19 @@ const CarbonCalculator: React.FC<CarbonCalculatorProps> = ({ onComplete, inputs,
         <div className={`text-center mb-12 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-700 rounded-full text-sm font-medium mb-4 shadow-sm">
             <Sparkles className="w-4 h-4 animate-pulse" />
-            Real-time Business Intelligence Calculator
+            01 / Measure your event
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            Calculate Your Event's{' '}
-            <span className="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-              Carbon Footprint
-            </span>
+            Bring your event into focus.
           </h2>
           <p className="text-gray-600 max-w-3xl mx-auto text-lg">
-            Get instant environmental impact metrics, cost estimates, industry benchmarks, and actionable reduction strategies — all updating in real-time as you configure your event.
+            Four steps to a clearer picture. Add your venue, catering, transport and materials — your footprint updates as you go.
           </p>
           <div className="mt-4 flex justify-center">
             <GlossaryButton variant="inline" initialFilter="calculator" />
           </div>
 
-          {/* Quick Stats Banner */}
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-gray-100">
-              <Target className="w-4 h-4 text-emerald-500" />
-              <span className="text-sm text-gray-600">Industry Benchmarking</span>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-gray-100">
-              <DollarSign className="w-4 h-4 text-emerald-500" />
-              <span className="text-sm text-gray-600">Offset Cost Estimation</span>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-gray-100">
-              <Lightbulb className="w-4 h-4 text-emerald-500" />
-              <span className="text-sm text-gray-600">Smart Recommendations</span>
-            </div>
-          </div>
+
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
@@ -699,10 +683,10 @@ const CarbonCalculator: React.FC<CarbonCalculatorProps> = ({ onComplete, inputs,
                 </div>
                 <div className="flex-1">
                   <div className="text-lg font-semibold">
-                    {result.greenScore >= 80 ? '🏆 Excellent' : result.greenScore >= 60 ? '✅ Good' : result.greenScore >= 40 ? '⚠️ Fair' : '🔴 Needs Work'}
+                    {getScoreTier(result.greenScore).name} tier
                   </div>
                   <div className="text-emerald-200 text-sm mb-2">
-                    {result.greenScore >= 80 ? 'Top 10% sustainable events' : result.greenScore >= 60 ? 'Above industry average' : 'Room for improvement'}
+                    {getScoreTier(result.greenScore).summary}
                   </div>
                   {totalPotentialSavings > 0 && (
                     <div className="text-xs bg-white/20 rounded-full px-3 py-1 inline-flex items-center gap-1">

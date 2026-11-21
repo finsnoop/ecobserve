@@ -60,7 +60,7 @@ const TierFeatureCard: React.FC<TierFeatureCardProps> = ({
 
   return (
     <div
-      className={`relative bg-white rounded-2xl border-2 ${
+      className={`mk-tier-card relative bg-white rounded-2xl border-2 ${
         hasAccess ? config.borderColor : 'border-gray-200'
       } p-6 transition-all hover:shadow-lg ${!hasAccess ? 'opacity-75' : ''}`}
     >
@@ -78,7 +78,7 @@ const TierFeatureCard: React.FC<TierFeatureCardProps> = ({
       )}
 
       {/* Feature Icon */}
-      <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${config.color} flex items-center justify-center mb-4 ${!hasAccess ? 'mt-8' : ''}`}>
+      <div className={`mk-tier-icon w-14 h-14 rounded-xl bg-gradient-to-br ${config.color} flex items-center justify-center mb-4 ${!hasAccess ? 'mt-8' : ''}`}>
         <FeatureIcon className="w-7 h-7 text-white" />
       </div>
 
@@ -104,7 +104,7 @@ const TierFeatureCard: React.FC<TierFeatureCardProps> = ({
       {!hasAccess && (
         <button
           onClick={() => navigate('/pricing')}
-          className={`w-full mt-4 px-4 py-2.5 bg-gradient-to-r ${config.color} text-white rounded-lg font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2`}
+          className={`mk-tier-cta w-full mt-4 px-4 py-2.5 bg-gradient-to-r ${config.color} text-white rounded-lg font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2`}
         >
           <Crown className="w-4 h-4" />
           Upgrade to {config.name}

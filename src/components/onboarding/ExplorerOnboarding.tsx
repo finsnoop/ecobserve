@@ -1,3 +1,4 @@
+import { ArrowUpRight as LuxuryArrowUpRight, Check as LuxuryCheck, Lightbulb as LuxuryLightbulb, Sprout as LuxurySprout } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
 import { useAuth } from '../../contexts/AuthContext';
@@ -5,7 +6,7 @@ import { subscriptionApi } from '../../lib/api/subscription';
 
 /**
  * Simplified onboarding tour for Explorer (Free) tier users
- * Focuses on: Calculator, Resources, and Upgrade path
+ * Focuses on: Calculator and upgrade path
  */
 export const ExplorerOnboarding: React.FC = () => {
   const { isAuthenticated } = useAuth();
@@ -38,7 +39,7 @@ export const ExplorerOnboarding: React.FC = () => {
       content: (
         <div className="text-center">
           <h3 className="text-xl font-bold text-emerald-700 mb-2">
-            Welcome to EcobServe Explorer! 🌱
+            Welcome to EcobServe Explorer! <LuxurySprout aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" />
           </h3>
           <p className="text-gray-600 mb-3">
             You're on the <strong>free Explorer plan</strong>. Let's show you what you can do!
@@ -46,11 +47,10 @@ export const ExplorerOnboarding: React.FC = () => {
           <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-left">
             <p className="font-semibold text-green-800 mb-1">Your Explorer Plan includes:</p>
             <ul className="text-green-700 space-y-1 text-xs">
-              <li>✅ 1 event per month</li>
-              <li>✅ Carbon footprint calculator</li>
-              <li>✅ Sustainability scoring</li>
-              <li>✅ Basic recommendations</li>
-              <li>✅ Resource library access</li>
+              <li><LuxuryCheck aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> 1 event per month</li>
+              <li><LuxuryCheck aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Carbon footprint calculator</li>
+              <li><LuxuryCheck aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Sustainability scoring</li>
+              <li><LuxuryCheck aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Basic recommendations</li>
             </ul>
           </div>
         </div>
@@ -89,21 +89,6 @@ export const ExplorerOnboarding: React.FC = () => {
       placement: 'top',
     },
     {
-      target: '[data-tour="resources"]',
-      content: (
-        <div>
-          <h4 className="font-semibold text-emerald-700 mb-2">Resource Library</h4>
-          <p className="text-sm text-gray-600 mb-2">
-            Access guides, templates, and best practices for sustainable events.
-          </p>
-          <p className="text-xs text-gray-500">
-            Learn from industry experts and get actionable tips.
-          </p>
-        </div>
-      ),
-      placement: 'bottom',
-    },
-    {
       target: '[data-tour="faq"]',
       content: (
         <div>
@@ -120,13 +105,13 @@ export const ExplorerOnboarding: React.FC = () => {
       content: (
         <div className="text-center">
           <h3 className="text-xl font-bold text-emerald-700 mb-2">
-            Ready to Get Started! 🚀
+            Ready to Get Started! <LuxuryArrowUpRight aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" />
           </h3>
           <p className="text-gray-600 mb-3">
             You can create <strong>1 event per month</strong> with your Explorer plan.
           </p>
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm">
-            <p className="font-semibold text-blue-800 mb-1">💡 Want more?</p>
+            <p className="font-semibold text-blue-800 mb-1"><LuxuryLightbulb aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Want more?</p>
             <p className="text-blue-700 text-xs">
               Upgrade to <strong>Planner</strong> for unlimited events, cost savings calculator, 
               AI recommendations, and more!

@@ -1,3 +1,4 @@
+import { calculateFootprint } from '../utils/footprint';
 import { query, transaction } from '../config/database';
 import { invalidateCachePattern, getCache, setCache } from '../config/redis';
 import { logger } from '../utils/logger';
@@ -155,16 +156,14 @@ export async function saveCarbonData(eventId: string, data: CarbonDataInput) {
   const transport = data.transport_inputs || data.transport;
   const materials = data.materials_inputs || data.materials;
 
-  // Handle results - can be nested or flat
-  const carbonKg = data.carbon_kg ?? data.results?.carbonKg ?? 0;
-  const waterLiters = data.water_liters ?? data.results?.waterLiters ?? 0;
-  const wasteKg = data.waste_kg ?? data.results?.wasteKg ?? 0;
-  const greenScore = data.green_score ?? data.results?.greenScore ?? 0;
-  const breakdown = data.breakdown ?? data.results?.breakdown ?? { venue: 0, fnb: 0, transport: 0, materials: 0 };
-
   if (!venue || !fnb || !transport || !materials) {
     throw new Error('Missing required carbon data inputs');
   }
+
+  // Results are always recomputed on the server from the inputs; client-supplied
+  // totals and scores are ignored so stored figures (and certificates) can be trusted.
+  const computed = calculateFootprint({ venue, fnb, transport, materials });
+  const { carbonKg, waterLiters, wasteKg, greenScore, breakdown } = computed;
 
   await query(
     `INSERT INTO event_carbon_data (event_id, venue_type, venue_size, venue_duration, venue_energy_source,

@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Newspaper, Download, Mail, ExternalLink, TrendingUp, Calendar, Globe } from 'lucide-react';
-import Navbar from '../components/ecobserve/Navbar';
-import Footer from '../components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 interface NewsItem {
   title: string;
@@ -80,8 +79,8 @@ const Press: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-purple-50">
-      <Navbar onNavigate={(section) => navigate(`/#${section}`)} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-gradient-to-br from-gray-50 to-purple-50">
+      <SiteHeader />
 
       <div className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -208,7 +207,7 @@ const Press: React.FC = () => {
         </div>
       </div>
 
-      <Footer onNavigate={(section) => navigate(`/#${section}`)} />
+      <SiteFooter />
     </div>
   );
 };

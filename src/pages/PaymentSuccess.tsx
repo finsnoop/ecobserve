@@ -1,3 +1,4 @@
+import { CircleCheck as LuxuryCircleCheck } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, ArrowRight, Download, Share2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -75,7 +76,7 @@ const PaymentSuccess: React.FC = () => {
 
             {/* Title */}
             <h1 className="text-4xl font-bold mb-4">
-              Payment Successful! 🎉
+              Payment Successful! <LuxuryCircleCheck aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" />
             </h1>
 
             <p className="text-xl text-gray-600 mb-8">

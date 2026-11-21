@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Leaf, Menu, X, User, FolderOpen, DollarSign, LogOut, LayoutDashboard, Sparkles, Award, Calculator, HelpCircle, RotateCcw, Settings as SettingsIcon, CreditCard, Crown, ChevronDown, BookOpen, TrendingUp, Info, Building2, MessageSquarePlus, Code } from 'lucide-react';
+import { Menu, X, User, FolderOpen, DollarSign, LogOut, LayoutDashboard, Sparkles, Award, Calculator, HelpCircle, RotateCcw, Settings as SettingsIcon, CreditCard, Crown, ChevronDown, TrendingUp, Info, Building2, MessageSquarePlus, Code } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTour } from '@/contexts/TourContext';
 import BrandLogo from './BrandLogo';
@@ -40,7 +40,6 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
 
   const infoLinks = [
     { id: 'portfolio', label: 'Success Stories', icon: Award },
-    { id: 'resources', label: 'Resources', icon: BookOpen },
     { id: 'faq', label: 'FAQs', icon: HelpCircle, isRoute: true },
   ];
 
@@ -102,7 +101,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-emerald-100 shadow-sm">
+      <nav className="eco-nav fixed top-0 left-0 right-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
@@ -111,10 +110,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
               className="flex items-center gap-2 group"
               data-tour="navbar-logo"
             >
-              <div className="w-9 h-9 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-200 group-hover:shadow-emerald-300 transition-shadow">
-                <Leaf className="w-5 h-5 text-white" />
-              </div>
-              <BrandLogo size="md" variant="gradient" />
+              <BrandLogo size="md" variant="white" showMark />
             </button>
 
             {/* Desktop links */}
@@ -128,7 +124,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
                     : 'text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/50'
                 }`}
               >
-                Home
+                {isAuthenticated ? 'Workspace' : 'Home'}
               </button>
 
               {/* Calculators Dropdown - only show when authenticated */}
@@ -526,15 +522,25 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
                   </div>
                 </>
               ) : (
+                <div className="hidden sm:flex items-center gap-3">
+                <button
+                  onClick={() => navigate('/register')}
+                  className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl text-sm font-semibold hover:from-emerald-700 hover:to-teal-700 transition-all shadow-md shadow-emerald-200 whitespace-nowrap"
+                >
+                  Start Free Demo
+                </button>
                 <button
                   onClick={() => navigate('/login')}
-                  className="hidden sm:flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl text-sm font-semibold hover:from-emerald-700 hover:to-teal-700 transition-all shadow-md shadow-emerald-200 hover:shadow-lg hover:shadow-emerald-300"
+                  className="flex items-center gap-2 px-4 py-2 text-emerald-700 rounded-xl text-sm font-semibold hover:bg-emerald-50 transition-all whitespace-nowrap"
                 >
                   <User className="w-4 h-4" />
                   Sign In
                 </button>
+                </div>
               )}
               <button
+                aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
+                aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-emerald-50"
               >
@@ -557,7 +563,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
                     : 'text-gray-600 hover:bg-emerald-50'
                 }`}
               >
-                Home
+                {isAuthenticated ? 'Workspace' : 'Home'}
               </button>
 
               {/* Calculators Section - only show when authenticated */}
@@ -832,12 +838,20 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
                   </button>
                 </div>
               ) : (
+                <div className="flex items-center gap-2 mt-2">
+                <button
+                  onClick={() => { navigate('/register'); setMobileOpen(false); }}
+                  className="flex-1 px-3 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl text-sm font-semibold"
+                >
+                  Start Free Demo
+                </button>
                 <button
                   onClick={() => { navigate('/login'); setMobileOpen(false); }}
-                  className="w-full mt-2 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl text-sm font-semibold"
+                  className="flex-1 px-3 py-2.5 text-emerald-700 rounded-xl text-sm font-semibold hover:bg-emerald-50"
                 >
                   Sign In
                 </button>
+                </div>
               )}
             </div>
           </div>

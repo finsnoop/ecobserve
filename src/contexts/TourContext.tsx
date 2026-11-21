@@ -1,3 +1,4 @@
+import { Award as LuxuryAward, ChartNoAxesCombined as LuxuryChartNoAxesCombined, CircleCheck as LuxuryCircleCheck, FolderOpen as LuxuryFolderOpen, HeartHandshake as LuxuryHeartHandshake, Leaf as LuxuryLeaf, Lightbulb as LuxuryLightbulb, LockKeyhole as LuxuryLockKeyhole, Sprout as LuxurySprout, TrendingUp as LuxuryTrendingUp, Wallet as LuxuryWallet } from 'lucide-react';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import Joyride, { Step, CallBackProps, STATUS, EVENTS, ACTIONS } from 'react-joyride';
 import { useAuth } from './AuthContext';
@@ -68,15 +69,15 @@ const tourSteps: Step[] = [
     target: 'body',
     content: (
       <div className="text-center">
-        <h3 className="text-xl font-bold text-emerald-700 mb-2">Welcome to Eco<span className="italic font-light text-blue-400">b</span>Serve! 🌿</h3>
+        <h3 className="text-xl font-bold text-emerald-700 mb-2">Welcome to Eco<span className="italic font-light text-blue-400">b</span>Serve! <LuxuryLeaf aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></h3>
         <p className="text-gray-600 mb-3">
           Let us show you how to measure and reduce your event's environmental impact.
           This comprehensive tour will guide you through all our features.
         </p>
         <div className="flex justify-center gap-2 text-xs">
-          <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full">🌱 Eco-Friendly</span>
-          <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full">📊 Observability</span>
-          <span className="px-2 py-1 bg-teal-100 text-teal-700 rounded-full">💚 Service</span>
+          <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full"><LuxurySprout aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Eco-Friendly</span>
+          <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full"><LuxuryChartNoAxesCombined aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Observability</span>
+          <span className="px-2 py-1 bg-teal-100 text-teal-700 rounded-full"><LuxuryHeartHandshake aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Service</span>
         </div>
         <p className="text-xs text-gray-500 mt-3">You can skip or stop the tour at any time</p>
       </div>
@@ -118,7 +119,7 @@ const tourSteps: Step[] = [
       <div>
         <h4 className="font-semibold text-emerald-700 mb-1">Platform Features</h4>
         <p className="text-sm text-gray-600 mb-2">
-          Scroll down to explore our six main features:
+          Scroll down to explore our core features:
         </p>
         <ul className="text-xs text-gray-600 space-y-1 list-disc list-inside">
           <li><strong>Carbon Calculator</strong> - Measure event footprint</li>
@@ -126,7 +127,6 @@ const tourSteps: Step[] = [
           <li><strong>Smart Alternatives</strong> - Get sustainable recommendations</li>
           <li><strong>Cost & Savings</strong> - Calculate financial benefits</li>
           <li><strong>My Events</strong> - Save and compare events</li>
-          <li><strong>Resources</strong> - Learn best practices</li>
         </ul>
       </div>
     ),
@@ -138,24 +138,23 @@ const tourSteps: Step[] = [
     target: '[data-tour="tour-button"]',
     content: (
       <div className="text-center">
-        <h4 className="font-semibold text-emerald-700 mb-1">Tour Complete! 🎉</h4>
+        <h4 className="font-semibold text-emerald-700 mb-1">Tour Complete! <LuxuryCircleCheck aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></h4>
         <p className="text-sm text-gray-600 mb-3">
           You can restart this tour anytime by clicking this button in the navigation bar.
         </p>
         <p className="text-xs text-gray-500 mb-2">
-          💡 <strong>Explore More Features:</strong> Scroll down the page to discover:
+          <LuxuryLightbulb aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Explore More Features:</strong> Scroll down the page to discover:
         </p>
         <ul className="text-xs text-gray-500 space-y-1 text-left">
-          <li>📊 <strong>Event Footprint Calculator</strong> - Measure carbon, water & waste</li>
-          <li>💰 <strong>Cost & Savings</strong> - Calculate ROI and tax incentives</li>
-          <li>📈 <strong>Impact Dashboard</strong> - Visualize environmental metrics</li>
-          <li>💡 <strong>Smart Recommendations</strong> - Get sustainable alternatives</li>
-          <li>📁 <strong>My Events</strong> - Save and compare your events</li>
-          <li>🏆 <strong>Success Stories</strong> - Learn from real examples</li>
-          <li>📚 <strong>Resources</strong> - Access guides and best practices</li>
+          <li><LuxuryChartNoAxesCombined aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Event Footprint Calculator</strong> - Measure carbon, water & waste</li>
+          <li><LuxuryWallet aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Cost & Savings</strong> - Calculate ROI and tax incentives</li>
+          <li><LuxuryTrendingUp aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Impact Dashboard</strong> - Visualize environmental metrics</li>
+          <li><LuxuryLightbulb aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Smart Recommendations</strong> - Get sustainable alternatives</li>
+          <li><LuxuryFolderOpen aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>My Events</strong> - Save and compare your events</li>
+          <li><LuxuryAward aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> <strong>Success Stories</strong> - Learn from real examples</li>
         </ul>
         <p className="text-xs text-gray-500 mt-2">
-          🔐 Log in to save events and access all premium features!
+          <LuxuryLockKeyhole aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Log in to save events and access all premium features!
         </p>
       </div>
     ),
@@ -166,7 +165,7 @@ const tourSteps: Step[] = [
 // Custom tooltip styles
 const tourStyles = {
   options: {
-    primaryColor: '#10b981',
+    primaryColor: '#a28c5c',
     zIndex: 10000,
     arrowColor: '#fff',
     backgroundColor: '#fff',
@@ -178,7 +177,7 @@ const tourStyles = {
     padding: 20,
   },
   buttonNext: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#596b59',
     borderRadius: 8,
     padding: '8px 16px',
   },
@@ -200,7 +199,6 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   const [preferences, setPreferences] = useState<TourPreferences | null>(null);
   const [hasLoadedPreferences, setHasLoadedPreferences] = useState(false);
   const tourStartTime = useRef<number>(0);
-  const hasShownAutoTour = useRef(false);
 
   // Load preferences on mount or auth change - only once per auth session
   useEffect(() => {
@@ -243,21 +241,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
     loadPreferences();
   }, [userIsAuthenticated, hasLoadedPreferences]);
 
-  // Auto-start tour for new users (only once per session)
-  useEffect(() => {
-    if (!hasCompletedTour && tourEnabled && !hasShownAutoTour.current && !isRunning) {
-      // Delay auto-start to let the page fully render
-      const timer = setTimeout(() => {
-        if (!hasShownAutoTour.current) {
-          hasShownAutoTour.current = true;
-          setIsRunning(true);
-          tourStartTime.current = Date.now();
-        }
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [hasCompletedTour, tourEnabled, isRunning]);
-
+  // The product guide starts only when a visitor requests it.
   const startTour = useCallback(() => {
     setIsRunning(true);
     setCurrentStep(0);

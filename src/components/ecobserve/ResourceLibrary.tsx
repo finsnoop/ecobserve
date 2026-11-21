@@ -1,3 +1,4 @@
+import { ChartNoAxesCombined as LuxuryChartNoAxesCombined, HeartHandshake as LuxuryHeartHandshake, Leaf as LuxuryLeaf } from 'lucide-react';
 import React, { useState } from 'react';
 import { BookOpen, Clock, ArrowRight, Search, Download, ExternalLink, X } from 'lucide-react';
 import { defaultResources, Resource } from '@/lib/carbonData';
@@ -110,7 +111,7 @@ const ResourceLibrary: React.FC = () => {
         )}
 
         {/* Newsletter CTA */}
-        <div className="mt-16 bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 rounded-3xl p-8 sm:p-12 text-white">
+        <div className="eco-newsletter mt-16 p-8 sm:p-12 text-white">
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div>
               <h3 className="text-2xl font-bold mb-3">Stay Updated</h3>
@@ -118,9 +119,9 @@ const ResourceLibrary: React.FC = () => {
                 Get the latest sustainability guides, industry reports, and Eco<span className="italic font-light text-blue-300">b</span>Serve updates delivered to your inbox.
               </p>
               <div className="flex flex-wrap gap-2 text-xs">
-                <span className="px-2 py-1 bg-white/20 rounded-full">🌿 Eco-Friendly Tips</span>
-                <span className="px-2 py-1 bg-white/20 rounded-full">📊 Impact Insights</span>
-                <span className="px-2 py-1 bg-white/20 rounded-full">💚 Personalized Guides</span>
+                <span className="px-2 py-1 bg-white/20 rounded-full"><LuxuryLeaf aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Eco-Friendly Tips</span>
+                <span className="px-2 py-1 bg-white/20 rounded-full"><LuxuryChartNoAxesCombined aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Impact Insights</span>
+                <span className="px-2 py-1 bg-white/20 rounded-full"><LuxuryHeartHandshake aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Personalized Guides</span>
               </div>
             </div>
             <form

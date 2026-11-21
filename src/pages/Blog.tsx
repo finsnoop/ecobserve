@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Leaf, TrendingUp, Calendar, User, ExternalLink, Zap, Wind, Sun, Droplets, Factory, Car, Recycle, Utensils, Bot, Music } from 'lucide-react';
-import Navbar from '../components/ecobserve/Navbar';
-import Footer from '../components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 interface BlogPost {
   id: string;
@@ -181,8 +180,8 @@ const Blog: React.FC = () => {
     : posts.filter(post => post.category === selectedCategory);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-emerald-50">
-      <Navbar onNavigate={(section) => navigate(`/#${section}`)} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-gradient-to-br from-gray-50 to-emerald-50">
+      <SiteHeader />
 
       <div className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -327,7 +326,7 @@ const Blog: React.FC = () => {
         </div>
       </div>
 
-      <Footer onNavigate={(section) => navigate(`/#${section}`)} />
+      <SiteFooter />
     </div>
   );
 };

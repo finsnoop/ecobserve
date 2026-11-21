@@ -1,29 +1,60 @@
 import React, { useState, useRef } from 'react';
-import { Share2, Download, Copy, Check, Leaf, Award, Twitter, Linkedin, Mail, X } from 'lucide-react';
-import { FootprintResult } from '@/lib/carbonData';
+import { Share2, Download, Copy, Check, Leaf, Award, Twitter, Linkedin, Mail, X, ShieldCheck, Loader2 } from 'lucide-react';
+import { certificatesApi } from '@/services/api';
+import '@/components/journey/journey.css';
+import { FootprintResult, EventInputs, getScoreTier } from '@/lib/carbonData';
+import { downloadCertificatePdf, CERT_COLORS } from '@/lib/certificatePdf';
 import BrandLogo, { getBrandName, getBrandNameForFile } from './BrandLogo';
 import { useSettings } from '@/contexts/SettingsContext';
 
 interface GreenScoreCardProps {
   result: FootprintResult;
+  /** Used for per-attendee figures on the certificate. */
+  inputs?: EventInputs;
+  /** When the current calculation has been saved, a verifiable certificate can be issued for it. */
+  savedEvent?: { id: string; name: string };
+  onCertified?: () => void;
+  onNavigate?: (section: string) => void;
 }
 
-const GreenScoreCard: React.FC<GreenScoreCardProps> = ({ result }) => {
+const GreenScoreCard: React.FC<GreenScoreCardProps> = ({ result, inputs, savedEvent, onCertified, onNavigate }) => {
   const { convertValue, getUnit, maskValue } = useSettings();
   const [showShareModal, setShowShareModal] = useState(false);
   const [copied, setCopied] = useState(false);
   const [eventName, setEventName] = useState('My Sustainable Event');
   const [organizerName, setOrganizerName] = useState('');
   const cardRef = useRef<HTMLDivElement>(null);
+  const [issuing, setIssuing] = useState(false);
+  const [issueError, setIssueError] = useState<string | null>(null);
+  const [issued, setIssued] = useState<{ number: string; verifyUrl: string } | null>(null);
 
-  const getScoreLabel = (score: number) => {
-    if (score >= 90) return { label: 'Platinum', color: 'from-emerald-400 to-teal-300' };
-    if (score >= 75) return { label: 'Gold', color: 'from-yellow-400 to-amber-300' };
-    if (score >= 60) return { label: 'Silver', color: 'from-gray-300 to-gray-200' };
-    return { label: 'Bronze', color: 'from-amber-600 to-amber-500' };
+  const handleIssue = async () => {
+    if (!savedEvent) return;
+    setIssuing(true);
+    setIssueError(null);
+    const res = await certificatesApi.issue(savedEvent.id);
+    const cert = res.data?.data?.certificate;
+    if (!cert) { setIssuing(false); setIssueError(res.error || 'The certificate could not be issued. Please try again.'); return; }
+    const pdf = await certificatesApi.downloadPdf(savedEvent.id);
+    setIssuing(false);
+    setIssued({ number: cert.certificateNumber, verifyUrl: cert.verifyUrl });
+    if (pdf) {
+      const url = URL.createObjectURL(pdf);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${getBrandNameForFile()}-certificate-${cert.certificateNumber}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    onCertified?.();
   };
 
-  const scoreInfo = getScoreLabel(result.greenScore);
+  const tier = getScoreTier(result.greenScore);
+  const tierColors: Record<string, string> = {
+    Platinum: 'from-emerald-400 to-teal-300', Gold: 'from-yellow-400 to-amber-300',
+    Silver: 'from-gray-300 to-gray-200', Bronze: 'from-amber-600 to-amber-500',
+  };
+  const scoreInfo = { label: tier.name, color: tierColors[tier.name] };
 
   const shareText = `${eventName} achieved a Green Score of ${maskValue(result.greenScore)}/100 on EcobServe! Carbon: ${maskValue(Math.round(convertValue(result.carbonKg, 'weight')))}${getUnit('weight')} CO₂ | Water: ${maskValue(Math.round(convertValue(result.waterLiters, 'volume')))}${getUnit('volume')} | Waste: ${maskValue(Math.round(convertValue(result.wasteKg, 'weight')))}${getUnit('weight')} #SustainableEvents #EcobServe`;
 
@@ -34,37 +65,35 @@ const GreenScoreCard: React.FC<GreenScoreCardProps> = ({ result }) => {
   };
 
   const handleDownload = () => {
-    const carbonConverted = maskValue(Math.round(convertValue(result.carbonKg, 'weight')));
-    const waterConverted = maskValue(Math.round(convertValue(result.waterLiters, 'volume')));
-    const wasteConverted = maskValue(Math.round(convertValue(result.wasteKg, 'weight')));
-    const certificate = `
-╔══════════════════════════════════════════════╗
-║                                              ║
-║           🌿 EcobServe Certificate 🌿        ║
-║                                              ║
-║   ${scoreInfo.label.toUpperCase()} GREEN SCORE: ${maskValue(result.greenScore)}/100${' '.repeat(Math.max(0, 20 - scoreInfo.label.length - String(maskValue(result.greenScore)).length))}║
-║                                              ║
-║   Event: ${eventName}${' '.repeat(Math.max(0, 35 - eventName.length))}║
-║   ${organizerName ? `Organized by: ${organizerName}` : ''}${' '.repeat(Math.max(0, organizerName ? 35 - organizerName.length - 14 : 44))}║
-║   Date: ${new Date().toLocaleDateString()}${' '.repeat(Math.max(0, 35 - new Date().toLocaleDateString().length))}║
-║                                              ║
-║   Environmental Impact:                      ║
-║   • Carbon: ${carbonConverted} ${getUnit('weight')} CO₂${' '.repeat(Math.max(0, 30 - String(carbonConverted).length - getUnit('weight').length))}║
-║   • Water: ${waterConverted} ${getUnit('volume')}${' '.repeat(Math.max(0, 30 - String(waterConverted).length - getUnit('volume').length))}║
-║   • Waste: ${wasteConverted} ${getUnit('weight')}${' '.repeat(Math.max(0, 30 - String(wasteConverted).length - getUnit('weight').length))}║
-║                                              ║
-║   Verified by EcobServe Platform             ║
-║                                              ║
-╚══════════════════════════════════════════════╝
-    `.trim();
-
-    const blob = new Blob([certificate], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${getBrandNameForFile()}-certificate-${eventName.toLowerCase().replace(/\s+/g, '-')}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+    // Certificates always show real values (the on-screen privacy mask does not apply to a document).
+    const attendees = inputs ? Math.max(inputs.fnb.guests || 0, inputs.transport.attendees || 0) : 0;
+    const weightUnit = getUnit('weight');
+    const fmt = (n: number, digits = 0) => n.toLocaleString(undefined, { maximumFractionDigits: digits });
+    const carbon = convertValue(result.carbonKg, 'weight');
+    const carbonValue = weightUnit === 'kg' && result.carbonKg >= 1000 ? `${fmt(result.carbonKg / 1000, 1)} t` : `${fmt(carbon)} ${weightUnit}`;
+    const per = (v: number, unit: string) => (attendees > 0 ? `${fmt(v / attendees, 1)} ${unit} per attendee` : '');
+    const b = result.breakdown;
+    downloadCertificatePdf({
+      eventName,
+      organisation: organizerName.trim() || undefined,
+      detailLine: attendees > 0 ? `${attendees.toLocaleString()} attendees` : undefined,
+      issued: new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }),
+      score: result.greenScore,
+      tier: tier.name,
+      tierSummary: tier.summary,
+      metrics: [
+        { label: 'Carbon', value: carbonValue, sub: ['CO2e', per(carbon, weightUnit)].filter(Boolean).join(' · '), color: CERT_COLORS.olive500 },
+        { label: 'Water', value: `${fmt(convertValue(result.waterLiters, 'volume'))} ${getUnit('volume')}`, sub: per(convertValue(result.waterLiters, 'volume'), getUnit('volume')), color: CERT_COLORS.teal500 },
+        { label: 'Waste', value: `${fmt(convertValue(result.wasteKg, 'weight'))} ${weightUnit}`, sub: per(convertValue(result.wasteKg, 'weight'), weightUnit), color: CERT_COLORS.mustard500 },
+      ],
+      breakdown: [
+        { label: 'Travel', share: b.transport, color: CERT_COLORS.teal500 },
+        { label: 'Catering', share: b.fnb, color: CERT_COLORS.mustard500 },
+        { label: 'Venue energy', share: b.venue, color: CERT_COLORS.olive500 },
+        { label: 'Materials', share: b.materials, color: CERT_COLORS.teal300 },
+      ],
+    }, `${getBrandNameForFile()}-certificate-${eventName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'event'}.pdf`);
+    onCertified?.();
   };
 
   return (
@@ -180,7 +209,7 @@ const GreenScoreCard: React.FC<GreenScoreCardProps> = ({ result }) => {
 
                   {/* Footer */}
                   <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                    <span className="text-gray-500 text-xs">Verified {new Date().toLocaleDateString()}</span>
+                    <span className="text-gray-500 text-xs">Calculated {new Date().toLocaleDateString()}</span>
                     <span className="text-gray-500 text-xs">{getBrandNameForFile()}.app</span>
                   </div>
                 </div>
@@ -230,8 +259,34 @@ const GreenScoreCard: React.FC<GreenScoreCardProps> = ({ result }) => {
                 className="flex items-center justify-center gap-2 px-6 py-4 bg-white text-gray-700 rounded-2xl font-semibold border-2 border-gray-200 hover:border-emerald-300 hover:text-emerald-700 transition-all"
               >
                 <Download className="w-5 h-5" />
-                Certificate
+                {savedEvent ? 'Self-assessed PDF' : 'Certificate PDF'}
               </button>
+            </div>
+
+            {/* Verifiable certificate (saved events, Planner and above) */}
+            <div className="jr-verify-box">
+              {savedEvent ? (
+                <>
+                  <div className="jr-verify-head"><ShieldCheck size={18} aria-hidden="true" /><b>Verifiable certificate for “{savedEvent.name}”</b></div>
+                  <p>EcobServe recalculates the figures from your saved inputs and gives the certificate a number anyone can check online.</p>
+                  {issued ? (
+                    <p className="jr-verify-done" role="status">
+                      Issued <b>{issued.number}</b>. <a href={issued.verifyUrl} target="_blank" rel="noreferrer">View verification page</a>
+                    </p>
+                  ) : (
+                    <button type="button" className="jr-btn" onClick={handleIssue} disabled={issuing}>
+                      {issuing ? <><Loader2 size={16} className="jr-spin" aria-hidden="true" /> Issuing…</> : <><ShieldCheck size={16} aria-hidden="true" /> Issue verifiable certificate</>}
+                    </button>
+                  )}
+                  {issueError && <p className="jr-error" role="alert">{issueError}</p>}
+                </>
+              ) : (
+                <>
+                  <div className="jr-verify-head"><ShieldCheck size={18} aria-hidden="true" /><b>Want a certificate anyone can verify?</b></div>
+                  <p>The PDF above is self-assessed. Save this event first to get a certificate with a number that can be checked online.</p>
+                  {onNavigate && <button type="button" className="jr-link" onClick={() => onNavigate('save')}>Save this event first</button>}
+                </>
+              )}
             </div>
 
             {/* Score explanation */}

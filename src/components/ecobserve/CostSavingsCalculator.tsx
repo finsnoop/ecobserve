@@ -357,10 +357,10 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
                           onChange={(e) => setCostInputs(prev => ({ ...prev, sustainabilityLevel: e.target.value as any }))}
                           className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-semibold"
                         >
-                          <option value="basic">🌱 Basic</option>
-                          <option value="moderate">🌿 Moderate</option>
-                          <option value="advanced">🌳 Advanced</option>
-                          <option value="comprehensive">🏆 Comprehensive</option>
+                          <option value="basic"> Basic</option>
+                          <option value="moderate"> Moderate</option>
+                          <option value="advanced"> Advanced</option>
+                          <option value="comprehensive"> Comprehensive</option>
                         </select>
                       </div>
                     </div>
@@ -605,7 +605,7 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
                       Based on your event's green score of <span className="font-bold text-white">{carbonResult.greenScore}/100</span>
                     </p>
                     <p className="text-emerald-200 text-xs mt-1">
-                      💡 Higher sustainability measures = higher incentives!
+                       Higher sustainability measures = higher incentives!
                     </p>
                   </div>
                 </div>
@@ -812,7 +812,7 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
                 {/* Call to Action */}
                 <div className="mt-6 pt-6 border-t border-white/20 text-center">
                   <p className="text-emerald-100 mb-3">
-                    🌱 Going sustainable saves you <span className="font-bold text-white">{maskValue(formatCurrency(savingsResult.totalSavings))}</span> per event
+                     Going sustainable saves you <span className="font-bold text-white">{maskValue(formatCurrency(savingsResult.totalSavings))}</span> per event
                   </p>
                   <button
                     onClick={() => setActiveTab('calculator')}

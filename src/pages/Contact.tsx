@@ -1,7 +1,7 @@
+import { MapPin as LuxuryMapPin } from 'lucide-react';
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Clock, Send, MessageSquare, Briefcase, Users, Globe } from 'lucide-react';
-import Navbar from '@/components/ecobserve/Navbar';
-import Footer from '@/components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -37,8 +37,8 @@ const Contact: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar onNavigate={() => {}} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-white">
+      <SiteHeader />
       <div className="bg-gradient-to-br from-gray-50 to-blue-50 pt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Header */}
@@ -280,7 +280,7 @@ const Contact: React.FC = () => {
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 mt-1" />
                   <div>
-                    <h3 className="font-semibold mb-1">🇿🇦 Cape Town Office</h3>
+                    <h3 className="font-semibold mb-1"><LuxuryMapPin aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Cape Town Office</h3>
                     <p className="text-emerald-50">3 Church Road, Retreat</p>
                     <p className="text-emerald-50">Cape Town, 7965</p>
                     <p className="text-emerald-50">South Africa</p>
@@ -300,7 +300,7 @@ const Contact: React.FC = () => {
         </div>
         </div>
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 };

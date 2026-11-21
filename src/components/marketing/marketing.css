@@ -1,0 +1,254 @@
+/* Public marketing pages. Self-contained `mk-` classes so the global eco-site
+   utility overrides never change these components. */
+.mk-root, .eco-site {
+  --mk-forest: #1f2a2b;
+  --mk-forest-2: #344243;
+  --mk-olive: #1f2a2b;
+  --mk-moss: #2d6e6a;
+  --mk-lime: #efd17c;
+  --mk-sage: #bfe3df;
+  --mk-paper: #faf7f0;
+  --mk-card: rgba(255,255,255,.55);
+  --mk-ink: #1f2a2b;
+  --mk-body: #5f6b6b;
+  --mk-line: rgba(31,42,43,.12);
+  --mk-clay: #896447;
+  --mk-radius: 16px;
+}
+
+.mk-container { max-width: 1200px; margin-inline: auto; padding-inline: 24px; }
+@media (min-width: 1024px) { .mk-container { padding-inline: 32px; } }
+
+.mk-eyebrow { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--mk-moss); margin-bottom: 14px; }
+.eco-site .mk-h2, .mk-h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; font-weight: 600; letter-spacing: -.035em; color: var(--mk-ink); }
+.mk-lede { font-size: 17px; line-height: 1.7; color: var(--mk-body); margin-top: 16px; max-width: 620px; }
+.mk-lede a, .mk-faq a { color: var(--mk-olive); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.mk-center { display: flex; justify-content: center; margin-top: 40px; }
+
+.mk-section { padding-block: 96px; }
+.mk-section-tint { background: #eceee3; }
+.mk-section-head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
+.mk-section-head .mk-lede { margin-inline: auto; }
+.mk-section-head-left { text-align: left; margin-inline: 0; }
+
+/* Buttons */
+.mk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 600; transition: background-color .2s, color .2s, border-color .2s, transform .2s; }
+.mk-btn svg { transition: transform .2s; }
+.mk-btn:hover svg { transform: translateX(3px); }
+.mk-btn-primary { background: var(--mk-olive); color: #fff; }
+.mk-btn-primary:hover { background: #3a4f3b; }
+.mk-btn-ghost { border: 1px solid var(--mk-olive); color: var(--mk-olive); }
+.mk-btn-ghost:hover { background: var(--mk-olive); color: #fff; }
+.mk-btn-light { background: var(--mk-lime); color: var(--mk-forest); }
+.mk-btn-light:hover { background: #cbd9a0; }
+.mk-btn-outline-light { border: 1px solid #ffffff40; color: #f0f1e5; }
+.mk-btn-outline-light:hover { border-color: #ffffffa0; }
+
+/* Methodology strip */
+.mk-strip { border-block: 1px solid var(--mk-line); background: var(--mk-paper); }
+.mk-strip-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px; padding-block: 26px; }
+.mk-strip p { font-size: 13px; color: var(--mk-body); }
+.mk-strip ul { display: flex; flex-wrap: wrap; gap: 12px 36px; }
+.mk-strip li { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: #7b8570; }
+
+/* Split layout */
+.mk-split { display: grid; gap: 56px; align-items: center; }
+@media (min-width: 960px) { .mk-split { grid-template-columns: 1fr 1.05fr; gap: 80px; } }
+.mk-checks { display: grid; gap: 12px; margin: 28px 0 36px; }
+.mk-checks li { display: flex; gap: 10px; align-items: center; font-size: 15px; color: var(--mk-ink); }
+.mk-checks svg { color: var(--mk-moss); flex-shrink: 0; }
+
+/* Report mock */
+.mk-report { background: var(--mk-card); border: 1px solid var(--mk-line); border-radius: 20px; padding: 28px; box-shadow: 0 30px 60px -30px #1b302640, 0 2px 6px #1b30260d; }
+.mk-report-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.mk-report-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mk-clay); background: #efe6da; border-radius: 999px; padding: 4px 10px; margin-bottom: 12px; }
+.eco-site .mk-report h4, .mk-report h4 { font-size: 20px; font-weight: 600; color: var(--mk-ink); letter-spacing: -.02em; }
+.mk-report-head p { font-size: 13px; color: var(--mk-body); margin-top: 4px; }
+.mk-score { text-align: center; background: var(--mk-forest); color: #eef1e2; border-radius: 14px; padding: 10px 16px; }
+.mk-score span { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #b7c4a1; }
+.mk-score strong { font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--mk-lime); }
+.mk-report-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 28px 0 22px; padding-bottom: 22px; border-bottom: 1px solid var(--mk-line); }
+.mk-report-total strong { font-size: 48px; font-weight: 600; letter-spacing: -.04em; color: var(--mk-ink); line-height: 1; }
+.mk-report-total span { font-size: 15px; color: var(--mk-body); }
+.mk-report-total em { font-style: normal; margin-left: auto; font-size: 13px; color: var(--mk-moss); font-weight: 500; }
+.mk-bars { display: grid; gap: 16px; }
+.mk-bar-label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mk-ink); margin-bottom: 7px; }
+.mk-bar-label svg { color: var(--mk-moss); }
+.mk-bar-label span { margin-left: auto; color: var(--mk-body); font-variant-numeric: tabular-nums; }
+.mk-bar { height: 8px; border-radius: 999px; background: #e6e8dc; overflow: hidden; }
+.mk-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--mk-olive), var(--mk-moss)); }
+.mk-report-tip { display: flex; gap: 12px; margin-top: 24px; padding: 14px 16px; border-radius: 12px; background: #e8eddc; }
+.mk-report-tip svg { color: var(--mk-olive); flex-shrink: 0; margin-top: 2px; }
+.mk-report-tip p { font-size: 13px; line-height: 1.6; color: var(--mk-ink); }
+
+/* Feature grid */
+.mk-features { display: grid; gap: 20px; }
+@media (min-width: 700px) { .mk-features { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .mk-features { grid-template-columns: repeat(3, 1fr); } }
+.mk-feature { background: var(--mk-card); border: 1px solid var(--mk-line); border-radius: var(--mk-radius); padding: 28px; transition: transform .25s, box-shadow .25s, border-color .25s; }
+.mk-feature:hover { transform: translateY(-3px); border-color: #b7c0a5; box-shadow: 0 20px 40px -24px #1b302640; }
+.mk-feature-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--mk-sage); color: var(--mk-olive); margin-bottom: 20px; }
+.eco-site .mk-feature h3, .mk-feature h3 { font-size: 18px; font-weight: 600; color: var(--mk-ink); letter-spacing: -.015em; margin-bottom: 8px; }
+.mk-feature p { font-size: 15px; line-height: 1.65; color: var(--mk-body); }
+
+/* Audiences */
+.mk-audiences { display: grid; gap: 0; border-top: 1px solid var(--mk-line); }
+@media (min-width: 700px) { .mk-audiences { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .mk-audiences { grid-template-columns: repeat(4, 1fr); } }
+.mk-audiences article { padding: 32px 28px 8px 0; }
+.mk-audiences svg { color: var(--mk-clay); margin-bottom: 18px; }
+.eco-site .mk-audiences h3, .mk-audiences h3 { font-size: 17px; font-weight: 600; color: var(--mk-ink); margin-bottom: 8px; }
+.mk-audiences p { font-size: 15px; line-height: 1.65; color: var(--mk-body); }
+
+/* Plans */
+.mk-plans { display: grid; gap: 20px; max-width: 1000px; margin-inline: auto; }
+@media (min-width: 860px) { .mk-plans { grid-template-columns: repeat(3, 1fr); align-items: stretch; } }
+.mk-plan { background: var(--mk-card); border: 1px solid var(--mk-line); border-radius: var(--mk-radius); padding: 28px; }
+.mk-plan.is-featured { background: var(--mk-forest); border-color: var(--mk-forest); color: #eef1e2; box-shadow: 0 30px 60px -30px #1b302680; }
+.mk-plan-note { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mk-moss); }
+.mk-plan.is-featured .mk-plan-note { color: var(--mk-lime); }
+.eco-site .mk-plan h3, .mk-plan h3 { font-size: 20px; font-weight: 600; margin-top: 10px; color: var(--mk-ink); }
+.eco-site .mk-plan.is-featured h3, .mk-plan.is-featured h3 { color: #fff; }
+.mk-plan-price { margin: 14px 0 22px; padding-bottom: 22px; border-bottom: 1px solid var(--mk-line); }
+.mk-plan.is-featured .mk-plan-price { border-color: #ffffff22; }
+.mk-plan-price strong { font-size: 36px; font-weight: 600; letter-spacing: -.03em; color: var(--mk-ink); }
+.mk-plan.is-featured .mk-plan-price strong { color: #fff; }
+.mk-plan-price span { font-size: 14px; color: var(--mk-body); margin-left: 4px; }
+.mk-plan.is-featured .mk-plan-price span { color: #b7c4a1; }
+.mk-plan ul { display: grid; gap: 10px; }
+.mk-plan li { display: flex; gap: 10px; font-size: 14px; color: var(--mk-body); }
+.mk-plan.is-featured li { color: #d9dfcc; }
+.mk-plan li svg { color: var(--mk-moss); flex-shrink: 0; margin-top: 3px; }
+.mk-plan.is-featured li svg { color: var(--mk-lime); }
+
+/* FAQ */
+.mk-faq-wrap { display: grid; gap: 48px; }
+@media (min-width: 960px) { .mk-faq-wrap { grid-template-columns: .8fr 1.2fr; gap: 80px; } }
+.mk-faq { border-top: 1px solid var(--mk-line); }
+.mk-faq-item { border-bottom: 1px solid var(--mk-line); }
+.mk-faq-item button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; padding: 22px 0; font-size: 17px; font-weight: 500; color: var(--mk-ink); }
+.mk-faq-item button svg { flex-shrink: 0; color: var(--mk-moss); transition: transform .25s; }
+.mk-faq-item.is-open button svg { transform: rotate(180deg); }
+.mk-faq-item p { font-size: 15px; line-height: 1.7; color: var(--mk-body); padding: 0 40px 24px 0; }
+
+/* CTA band */
+.mk-cta { background: var(--mk-forest); position: relative; overflow: hidden; isolation: isolate; }
+.mk-cta::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .16; background: url('/images/original-earth-festival.jpg') center/cover; }
+.mk-cta::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--mk-forest) 30%, #1b3026b0); }
+.mk-cta-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; padding-block: 80px; }
+.eco-site .mk-cta h2, .mk-cta h2 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; font-weight: 600; letter-spacing: -.035em; color: #f3f4ea; max-width: 620px; }
+.mk-cta p { font-size: 17px; color: #b8c4b0; margin-top: 12px; }
+.mk-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Secondary page hero */
+.mk-page-hero { padding: 136px 0 64px; border-bottom: 1px solid var(--mk-line); background: radial-gradient(ellipse at 85% 0%, #dfe4d3, transparent 60%), var(--mk-paper); }
+.eco-site .mk-page-hero h1, .mk-page-hero h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.05; font-weight: 600; letter-spacing: -.045em; color: var(--mk-ink); max-width: 860px; }
+.mk-page-hero .mk-lede { font-size: 19px; }
+
+@media (max-width: 639px) {
+  .mk-section { padding-block: 64px; }
+  .mk-section-head { margin-bottom: 40px; }
+  .mk-report { padding: 20px; }
+  .mk-report-total strong { font-size: 40px; }
+  .mk-report-total em { margin-left: 0; width: 100%; }
+  .mk-cta-inner { padding-block: 56px; }
+  .mk-page-hero { padding: 112px 0 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-btn, .mk-btn svg, .mk-feature, .mk-faq-item button svg { transition: none; }
+}
+
+/* Landing hero now sits directly under the fixed 64px nav (announcement bar removed). */
+.eco-site .eco-public-studio { padding-top: 64px; }
+.eco-site .eco-public-studio .eco-hero-scene { height: 704px; }
+@media (max-width: 1023px) { .eco-site .eco-public-studio .eco-hero-scene { height: 824px; } }
+@media (max-width: 639px) { .eco-site .eco-public-studio .eco-hero-scene { height: 764px; } }
+
+/* ------------------------------------------------------------------ */
+/* Secondary public pages (About, Contact, FAQ, Pricing, legal, ...).   */
+/* Calms the older per-page styling into one consistent system.        */
+/* ------------------------------------------------------------------ */
+.eco-site .mk-content-page { background: var(--mk-paper); }
+.eco-site .mk-content-page h1 { font-size: clamp(38px, 5vw, 58px); line-height: 1.05; font-weight: 600; letter-spacing: -.045em; color: var(--mk-ink); }
+.eco-site .mk-content-page h2 { color: var(--mk-ink); }
+.eco-site .mk-content-page h1 + p { color: var(--mk-body); font-size: 19px; line-height: 1.6; }
+
+/* Cards: one radius, hairline border, no heavy drop shadows. */
+.eco-site .mk-content-page :is(div, section, article, form)[class*="rounded-3xl"],
+.eco-site .mk-content-page :is(div, section, article, form)[class*="rounded-2xl"][class*="shadow-"] {
+  border-radius: 20px;
+  border: 1px solid var(--mk-line);
+  background-color: var(--mk-card);
+  box-shadow: none;
+}
+.eco-site .mk-content-page :is(div, section, article)[class*="rounded-2xl"][class*="hover:shadow"]:hover {
+  box-shadow: 0 20px 40px -24px #1b302640;
+  border-color: #b7c0a5;
+}
+
+/* Decorative gradient icon tiles become quiet sage tiles. */
+.eco-site .mk-content-page div[class*="bg-gradient-to-"][class*="from-"][class*="-500"],
+.eco-site .mk-content-page div[class*="bg-gradient-to-"][class*="from-"][class*="-600"] {
+  background-image: none;
+  background-color: var(--mk-sage);
+  color: var(--mk-olive);
+  box-shadow: none;
+}
+.eco-site .mk-content-page div[class*="bg-gradient-to-"][class*="from-"][class*="-500"] svg,
+.eco-site .mk-content-page div[class*="bg-gradient-to-"][class*="from-"][class*="-600"] svg { color: var(--mk-olive); }
+
+/* Gradient call-to-action buttons become the brand's solid olive. */
+.eco-site .mk-content-page :is(a, button)[class*="bg-gradient-to-"] {
+  background-image: none;
+  background-color: var(--mk-olive);
+  color: #fff;
+  border-radius: 999px;
+}
+.eco-site .mk-content-page :is(a, button)[class*="bg-gradient-to-"]:hover { background-color: #3a4f3b; }
+.eco-site .mk-content-page :is(a, button)[class*="bg-gradient-to-"] :is(svg, span) { color: inherit; }
+
+/* Stray bright accent colours fold into the palette. */
+.eco-site .mk-content-page :is([class~="text-teal-500"], [class~="text-teal-600"], [class~="text-green-500"], [class~="text-green-600"], [class~="text-emerald-500"], [class~="text-pink-600"], [class~="text-purple-500"], [class~="text-blue-500"]) { color: var(--mk-moss); }
+
+/* Pricing: feature-by-tier cards */
+.eco-site .mk-tier-card { border-width: 1px; border-radius: var(--mk-radius); background: var(--mk-card); box-shadow: none; }
+.eco-site .mk-tier-card:hover { box-shadow: 0 20px 40px -24px #1b302640; }
+.eco-site .mk-tier-icon { background-image: none; background-color: var(--mk-sage); width: 44px; height: 44px; border-radius: 12px; }
+.eco-site .mk-tier-icon svg { color: var(--mk-olive); width: 22px; height: 22px; }
+.eco-site .mk-tier-cta { background-image: none; background-color: var(--mk-olive); color: #fff; border-radius: 999px; min-height: 44px; }
+.eco-site .mk-tier-cta:hover { background-color: #3a4f3b; box-shadow: none; }
+.eco-site .mk-tier-card [class~="text-emerald-500"] { color: var(--mk-moss); }
+
+/* Pale page-wash gradients (from-gray-50 to-blue-50 etc.) become the paper ground. */
+.eco-site .mk-content-page :is(div, section)[class*="bg-gradient-to-"][class*="from-"][class*="-50"]:not([class*="-500"]):not([class*="-600"]) { background-image: none; background-color: transparent; }
+
+/* Large gradient panels (not icon tiles) become deep forest with light text. */
+.eco-site .mk-content-page div[class*="bg-gradient-to-"][class*="from-"]:is([class*="-500"], [class*="-600"]):not([class*="justify-center"]) {
+  background-color: var(--mk-forest);
+  border-color: var(--mk-forest);
+  color: #e6eadb;
+}
+.eco-site .mk-content-page div[class*="bg-gradient-to-"][class*="from-"]:is([class*="-500"], [class*="-600"]):not([class*="justify-center"]) :is(h2, h3, h4, strong) { color: #f3f4ea; }
+.eco-site .mk-content-page div[class*="bg-gradient-to-"][class*="from-"]:is([class*="-500"], [class*="-600"]):not([class*="justify-center"]) :is(p, span, li, a, div) { color: #cdd5c3; }
+.eco-site .mk-content-page div[class*="bg-gradient-to-"][class*="from-"]:is([class*="-500"], [class*="-600"]):not([class*="justify-center"]) svg { color: var(--mk-lime); }
+.eco-site .mk-content-page div[class*="bg-gradient-to-"][class*="from-"]:is([class*="-500"], [class*="-600"]):not([class*="justify-center"]) [class*="border-"] { border-color: #ffffff22; }
+
+/* Heading scale inside content pages: cards get calmer headings. */
+.eco-site .mk-content-page :is(div, section, form)[class*="rounded-"] h2 { font-size: clamp(24px, 2.4vw, 30px); line-height: 1.2; }
+.eco-site .mk-content-page h3 { font-size: 19px; line-height: 1.3; letter-spacing: -.015em; }
+.eco-site .mk-content-page [id^="plan-"] h3 { font-size: 28px; }
+.eco-site .mk-content-page [id^="plan-"] :is(button, a) { border-radius: 999px; }
+.eco-site .mk-content-page :is([class~="text-blue-400"], [class~="text-blue-500"]) { color: var(--mk-clay); }
+
+/* Pastel refresh for older content pages: warm cream ground with soft pastel light. */
+.eco-site .mk-content-page { background: radial-gradient(60% 40% at 0% 0%, #bfe3df80, transparent 70%), radial-gradient(50% 40% at 100% 10%, #f5e1a380, transparent 70%), radial-gradient(60% 50% at 50% 100%, #dadcb580, transparent 70%), #faf7f0 !important; }
+.eco-site .mk-content-page :is(div, section, article, form)[class*="rounded-3xl"],
+.eco-site .mk-content-page :is(div, section, article, form)[class*="rounded-2xl"][class*="shadow-"],
+.eco-site .mk-tier-card { background-color: rgba(255,255,255,.55); border-color: rgba(255,255,255,.8); backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); box-shadow: 0 30px 70px -45px rgba(31,42,43,.35); }
+.eco-site .mk-content-page [id^="plan-"] { background: rgba(255,255,255,.55); border-color: rgba(255,255,255,.85); backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); box-shadow: 0 30px 70px -45px rgba(31,42,43,.35); }
+.eco-site .mk-content-page #plan-planner { background: linear-gradient(180deg, rgba(245,225,163,.7), rgba(245,225,163,.2)); }
+.eco-site .mk-content-page [id^="plan-"] :is(button, a) { background-color: #1f2a2b; color: #fdfcf8; }
+.eco-site .mk-content-page .text-emerald-700, .eco-site .mk-content-page [class~="text-emerald-600"] { color: #2d6e6a; }
+.eco-site .mk-content-page [id^="plan-"] :is(button, a)[class] { background-color: #1f2a2b !important; background-image: none !important; color: #fdfcf8 !important; border-radius: 999px; }
+.eco-site .mk-content-page :is(h1, h2, h3) { color: #1f2a2b; }

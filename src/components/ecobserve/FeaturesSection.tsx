@@ -4,6 +4,7 @@ import {
   Zap, Globe, Users, Leaf, Eye, Heart
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
+import { useNavigate } from 'react-router-dom';
 import { getPlatformStatistics, PlatformStatistics } from '@/lib/api/statistics';
 
 interface FeaturesSectionProps {
@@ -57,11 +58,12 @@ const features = [
     description: 'Earn sustainability certifications and badges to showcase your commitment to green event planning.',
     color: 'from-indigo-500 to-blue-500',
     bg: 'bg-indigo-50',
-    section: 'resources',
+    section: 'certifications',
   },
 ];
 
 const FeaturesSection: React.FC<FeaturesSectionProps> = ({ onNavigate }) => {
+  const navigate = useNavigate();
   const [stats, setStats] = useState<PlatformStatistics>({
     eventsTracked: 0,
     co2OffsetKg: 0,
@@ -84,7 +86,7 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ onNavigate }) => {
     { icon: Zap, value: stats.co2OffsetKg > 0 ? `${(stats.co2OffsetKg / 1000000).toFixed(1)}M` : '0', label: 'kg CO₂ Tracked' },
   ];
   return (
-    <section className="py-24 bg-white" data-tour="features-section">
+    <section className="eco-features py-20" data-tour="features-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-16">
@@ -104,14 +106,14 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ onNavigate }) => {
         </div>
 
         {/* Features grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
           {features.map((feature, i) => {
             const Icon = feature.icon;
             return (
               <button
                 key={i}
-                onClick={() => onNavigate(feature.section)}
-                className="group text-left bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-xl hover:border-emerald-200 transition-all duration-300"
+                onClick={() => feature.section === 'certifications' ? navigate('/certifications') : onNavigate(feature.section)}
+                className="eco-feature-card group text-left p-7 transition-all duration-300"
               >
                 <div className={`w-12 h-12 ${feature.bg} rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                   <Icon className={`w-6 h-6 bg-gradient-to-r ${feature.color} bg-clip-text`} style={{ color: feature.color.includes('emerald') ? '#10b981' : feature.color.includes('blue') ? '#3b82f6' : feature.color.includes('amber') ? '#f59e0b' : feature.color.includes('purple') ? '#8b5cf6' : feature.color.includes('green') ? '#22c55e' : '#6366f1' }} />
@@ -125,34 +127,6 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ onNavigate }) => {
               </button>
             );
           })}
-        </div>
-
-        {/* How it works */}
-        <div className="bg-gradient-to-br from-gray-50 to-emerald-50/30 rounded-3xl p-8 sm:p-12">
-          <div className="text-center mb-12">
-            <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">How It Works</h3>
-            <p className="text-gray-600">Four simple steps to a sustainable event</p>
-          </div>
-
-          <div className="grid md:grid-cols-4 gap-6">
-            {[
-              { step: '01', title: 'Input Details', desc: 'Enter your venue, catering, transport, and material choices', color: 'bg-emerald-500' },
-              { step: '02', title: 'Get Insights', desc: 'See real-time carbon, water, and waste footprint calculations', color: 'bg-blue-500' },
-              { step: '03', title: 'Apply Changes', desc: 'Choose from personalized sustainable alternatives', color: 'bg-amber-500' },
-              { step: '04', title: 'Share & Certify', desc: 'Generate shareable green score cards and certificates', color: 'bg-purple-500' },
-            ].map((item, i) => (
-              <div key={i} className="relative text-center">
-                {i < 3 && (
-                  <div className="hidden md:block absolute top-8 left-[60%] w-[80%] h-0.5 bg-gradient-to-r from-gray-300 to-transparent" />
-                )}
-                <div className={`w-16 h-16 ${item.color} rounded-2xl flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg shadow-lg`}>
-                  {item.step}
-                </div>
-                <h4 className="font-bold text-gray-900 mb-2">{item.title}</h4>
-                <p className="text-sm text-gray-500">{item.desc}</p>
-              </div>
-            ))}
-          </div>
         </div>
 
         {/* Stats */}
@@ -172,7 +146,7 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ onNavigate }) => {
         )}
 
         {/* Core Values Banner */}
-        <div className="mt-20 bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 rounded-3xl p-8 md:p-12 text-white">
+        <div className="eco-values mt-16 p-8 md:p-12 text-white">
           <div className="text-center mb-8">
             <h3 className="text-2xl md:text-3xl font-bold mb-3">
               Our Core Values: The <BrandLogo size="lg" variant="white" /> Promise

@@ -148,13 +148,16 @@ export async function paymentCallback(req: Request, res: Response) {
  */
 export async function paystackWebhook(req: Request, res: Response) {
   try {
-    // Verify webhook signature
-    const hash = crypto
-      .createHmac('sha512', config.paystack.secretKey)
-      .update(JSON.stringify(req.body))
-      .digest('hex');
-
-    if (hash !== req.headers['x-paystack-signature']) {
+    // Verify webhook signature over the exact bytes Paystack signed, in constant time.
+    const signature = req.headers['x-paystack-signature'];
+    const rawBody: Buffer | undefined = (req as any).rawBody;
+    if (!config.paystack.secretKey || typeof signature !== 'string' || !rawBody) {
+      logger.warn('Webhook rejected: missing secret, signature or body');
+      return res.status(401).json({ error: 'Invalid signature' });
+    }
+    const expected = Buffer.from(crypto.createHmac('sha512', config.paystack.secretKey).update(rawBody).digest('hex'), 'utf8');
+    const received = Buffer.from(signature, 'utf8');
+    if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) {
       logger.warn('Invalid webhook signature');
       return res.status(401).json({ error: 'Invalid signature' });
     }
