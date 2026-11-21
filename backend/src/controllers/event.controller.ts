@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { validationResult, body, param, query as queryValidator } from 'express-validator';
 import * as eventService from '../services/event.service';
 import { logger } from '../utils/logger';
+import { audit } from '../utils/audit';
 
 export const createEventValidation = [
   body('name').trim().isLength({ min: 1, max: 255 }).withMessage('Event name required'),
@@ -73,6 +74,7 @@ export async function createEvent(req: Request, res: Response) {
       req.body
     );
 
+    await audit(req, 'event.create', 'event', event?.id, { after: { name: event?.name } });
     return res.status(201).json({ event });
   } catch (error) {
     logger.error('Create event error:', error);
@@ -101,6 +103,7 @@ export async function updateEvent(req: Request, res: Response) {
       return res.status(404).json({ error: 'Event not found' });
     }
 
+    await audit(req, 'event.update', 'event', req.params.id, { after: req.body });
     return res.json({ event });
   } catch (error) {
     logger.error('Update event error:', error);
@@ -120,6 +123,7 @@ export async function deleteEvent(req: Request, res: Response) {
       return res.status(404).json({ error: 'Event not found' });
     }
 
+    await audit(req, 'event.delete', 'event', req.params.id);
     return res.json({ message: 'Event deleted successfully' });
   } catch (error) {
     logger.error('Delete event error:', error);
@@ -140,6 +144,7 @@ export async function saveCarbonData(req: Request, res: Response) {
     }
 
     await eventService.saveCarbonData(req.params.id, req.body);
+    await audit(req, 'event.calculation_saved', 'event', req.params.id);
     return res.json({ message: 'Carbon data saved successfully' });
   } catch (error) {
     logger.error('Save carbon data error:', error);

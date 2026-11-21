@@ -75,7 +75,7 @@ export interface TaxIncentive {
 // These values should match the database defaults in migration 014.
 
 const CARBON_PRICES: Record<string, number> = {
-  za: 0.159,    // R159/ton (South Africa Carbon Tax 2026)
+  za: 0.308,    // R308/t SA carbon tax from 1 Jan 2026. Server source of truth: carbon_price_schedule (migration 018)
   us: 0.025,    // $25/tonne (voluntary market average)
   eu: 0.085,    // €85/tonne (EU ETS)
   uk: 0.075,    // £75/tonne (UK ETS)
@@ -169,7 +169,7 @@ export function calculateCostSavings(
 ): CostSavingsResult {
   const region = costInputs.region || 'us';
   const sustainabilityMultiplier = SUSTAINABILITY_MULTIPLIERS[costInputs.sustainabilityLevel || 'moderate'];
-  const attendees = costInputs.attendeeCount || carbonInputs.venue.attendees || 100;
+  const attendees = costInputs.attendeeCount || carbonInputs.fnb.guests || carbonInputs.transport.attendees || 100;
   const duration = costInputs.eventDurationHours || (carbonInputs.venue.duration * 8) || 8;
 
   // Calculate total traditional costs
@@ -360,8 +360,9 @@ export function calculateCostSavings(
   const waterCost = WATER_COSTS[region] || WATER_COSTS.us;
   const wasteCost = WASTE_COSTS[region] || WASTE_COSTS.us;
 
-  // Carbon value includes social cost of carbon ($51/tonne EPA) + market price
-  const socialCostOfCarbon = 0.051; // $51/tonne
+  // Carbon value = market price, plus the US EPA social cost of carbon ($51/t) only where
+  // prices are in USD. Adding a USD figure to ZAR, EUR or other prices would mix currencies.
+  const socialCostOfCarbon = region === 'us' ? 0.051 : 0;
   const carbonValueSaved = Math.round(carbonResult.carbonKg * (carbonPrice + socialCostOfCarbon));
   const waterValueSaved = Math.round(carbonResult.waterLiters * waterCost);
   const wasteValueSaved = Math.round(carbonResult.wasteKg * wasteCost);

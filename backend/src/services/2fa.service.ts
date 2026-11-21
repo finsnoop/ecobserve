@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { query, transaction } from '../config/database';
 import { generate2FASecret, generateQRCode, verify2FAToken } from '../utils/2fa';
 import { generateBackupCodes, hashBackupCodes, verifyBackupCode } from '../utils/tokens';
@@ -124,7 +125,6 @@ export async function disable2FA(userId: string, password: string): Promise<void
       throw new Error('User not found');
     }
 
-    const bcrypt = require('bcryptjs');
     const isValidPassword = await bcrypt.compare(password, userResult.rows[0].password_hash);
     
     if (!isValidPassword) {

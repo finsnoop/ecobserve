@@ -1,9 +1,10 @@
+import { getAccessToken } from '@/services/api';
+import { getPlanIcon } from '@/lib/planIcons';
 import React, { useState, useEffect } from 'react';
-import { Check, Sparkles, Crown, Rocket, Zap, ArrowRight, Loader2, TrendingDown, TrendingUp } from 'lucide-react';
+import { Check, ArrowRight, Loader2, TrendingDown, TrendingUp, ArrowUpRight, Compass } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '@/components/ecobserve/Navbar';
-import Footer from '@/components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 import DowngradeModal from '@/components/ecobserve/DowngradeModal';
 import AllFeaturesShowcase from '@/components/features/AllFeaturesShowcase';
 import { forceVersionCheck } from '@/utils/versionCheck';
@@ -112,8 +113,8 @@ const Pricing: React.FC = () => {
           'Smart AI-powered recommendations (GPT)',
           'Green Score Card certificates',
           'Tax Incentive Calculator (SA)',
-          'Carbon Offset Marketplace',
-          'Supplier Carbon Tracking',
+          'Carbon offset partners (coming soon)',
+          'Sustainable supplier directory',
           'Benchmark Comparison',
           'Priority email support',
         ],
@@ -136,11 +137,10 @@ const Pricing: React.FC = () => {
           'Portfolio sustainability tracking',
           'UN SDG alignment reporting',
           'Unlimited team members',
-          'Custom branded reports',
-          'Advanced data export (CSV, Excel)',
+          'AI-assisted executive reports',
+          'Data export (CSV, Excel)',
           'Priority support',
-          'Multi-location tracking',
-          'Custom event categories',
+          'Activity (audit) log',
         ],
       },
       // 4. Enterprise Custom - Contact sales
@@ -156,12 +156,10 @@ const Pricing: React.FC = () => {
         maxUsers: -1,
         features: [
           'Everything in Impact Leader',
-          'API integrations',
+          'REST API access with API keys',
           'Dedicated onboarding & training',
           'Custom feature development',
-          'SLA guarantees (99.9% uptime)',
-          'On-premise deployment option',
-          'Compliance certifications',
+          'Uptime SLA available by contract',
           'Quarterly business reviews',
           'Contact for pricing',
         ],
@@ -171,7 +169,7 @@ const Pricing: React.FC = () => {
 
   const handleSelectPlan = async (planCode: string) => {
     if (!isAuthenticated) {
-      navigate('/login?redirect=/pricing');
+      navigate(planCode === 'explorer' ? '/register' : '/login?redirect=/pricing');
       return;
     }
 
@@ -209,7 +207,7 @@ const Pricing: React.FC = () => {
     setProcessingPlan(planCode);
 
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       const API_URL = import.meta.env.VITE_API_URL || '/api';
 
       console.log('🔵 Initializing payment:', { planCode, email: user?.email });
@@ -275,49 +273,34 @@ const Pricing: React.FC = () => {
   const handleDowngrade = async (reason: string) => {
     if (!downgradeModal.plan) return;
 
-    try {
-      const token = localStorage.getItem('accessToken');
-      const API_URL = import.meta.env.VITE_API_URL || '/api';
+    // Errors propagate to the DowngradeModal, which shows them to the user.
+    const token = getAccessToken();
+    const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-      const response = await fetch(`${API_URL}/payments/subscription/downgrade`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          planCode: downgradeModal.plan.code,
-          reason,
-        }),
-      });
+    const response = await fetch(`${API_URL}/payments/subscription/downgrade`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        planCode: downgradeModal.plan.code,
+        reason,
+      }),
+    });
 
-      const data = await response.json();
+    const data = await response.json();
 
-      if (data.success) {
-        alert('Subscription downgraded successfully!');
-        await refreshSubscription();
-        setDowngradeModal({ isOpen: false, plan: null });
-      } else {
-        throw new Error(data.error || 'Failed to downgrade subscription');
-      }
-    } catch (error: any) {
-      throw error;
+    if (data.success) {
+      alert('Subscription downgraded successfully!');
+      await refreshSubscription();
+      setDowngradeModal({ isOpen: false, plan: null });
+    } else {
+      throw new Error(data.error || 'Failed to downgrade subscription');
     }
   };
 
-  const getPlanIcon = (code: string) => {
-    if (code.includes('explorer')) return Sparkles;
-    if (code.includes('planner')) return Zap;
-    if (code.includes('impact')) return Crown;
-    return Rocket;
-  };
-
-  const getPlanColor = (code: string) => {
-    if (code.includes('explorer')) return 'from-gray-500 to-gray-600';
-    if (code.includes('planner')) return 'from-emerald-500 to-teal-500';
-    if (code.includes('impact')) return 'from-purple-500 to-pink-500';
-    return 'from-blue-500 to-cyan-500';
-  };
+  const CurrentPlanIcon = getPlanIcon(subscriptionTier);
 
   const isCurrentPlan = (code: string) => {
     if (code === 'explorer' && subscriptionTier === 'explorer') return true;
@@ -332,32 +315,28 @@ const Pricing: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-blue-50">
-        <Navbar onNavigate={(section) => navigate(`/#${section}`)} />
+      <div className="mk-content-page eco-pricing min-h-screen bg-gradient-to-br from-emerald-50 via-white to-blue-50">
+        <SiteHeader />
         <div className="min-h-screen flex flex-col items-center justify-center">
           <Loader2 className="w-12 h-12 animate-spin text-emerald-500 mb-4" />
           <p className="text-gray-600 text-lg">Loading pricing plans...</p>
         </div>
-        <Footer onNavigate={(section) => navigate(`/#${section}`)} />
+        <SiteFooter />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-blue-50">
-      <Navbar onNavigate={(section) => navigate(`/#${section}`)} />
+    <div className="mk-content-page eco-pricing min-h-screen bg-gradient-to-br from-emerald-50 via-white to-blue-50">
+      <SiteHeader />
       
-      <div className="pt-24 pb-20 px-4">
+      <div className="eco-pricing-main pt-24 pb-20 px-4">
         <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className="text-5xl font-bold mb-4">
-              Choose Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-blue-600">Sustainability</span> Plan
-            </h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Start free, upgrade as you grow. All plans include our core carbon calculator.
-            </p>
-          </div>
+          <header className="eco-pricing-heading">
+            <div><div className="experience-kicker"><span /> ROOM TO GROW</div><h1>Your next level<br />of <em>impact.</em></h1></div>
+            <div className="eco-pricing-intro"><p>Start with one event. Build the confidence to do more. Choose the tools that move your organisation forward.</p><div><Compass size={16} /><span>Discover. Measure. Evolve.</span></div></div>
+          </header>
+          <div className="eco-pricing-guidance"><span>YOUR JOURNEY, AT YOUR PACE</span><p>A one-event demo to begin. More possibilities as you grow.</p></div>
 
           {/* Current Subscription Banner */}
           {isAuthenticated && (
@@ -373,10 +352,7 @@ const Pricing: React.FC = () => {
                         {subscriptionTier === 'impact' && 'Impact Leader'}
                         {subscriptionTier === 'enterprise' && 'Enterprise'}
                       </h3>
-                      {subscriptionTier === 'explorer' && <Sparkles className="w-6 h-6" />}
-                      {subscriptionTier === 'planner' && <Zap className="w-6 h-6" />}
-                      {subscriptionTier === 'impact' && <Crown className="w-6 h-6" />}
-                      {subscriptionTier === 'enterprise' && <Rocket className="w-6 h-6" />}
+                      <CurrentPlanIcon className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />
                     </div>
                   </div>
                   {subscriptionTier !== 'enterprise' && (
@@ -398,25 +374,25 @@ const Pricing: React.FC = () => {
           )}
 
           {/* Pricing Cards */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="eco-plan-grid grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {filteredPlans.map((plan) => {
               const Icon = getPlanIcon(plan.code);
               const isPopular = plan.code.includes('planner');
-              const isCurrent = isCurrentPlan(plan.code);
+              const isCurrent = isAuthenticated && isCurrentPlan(plan.code);
               const isProcessing = processingPlan === plan.code;
 
               return (
                 <div
                   key={plan.id}
                   id={`plan-${plan.code}`}
-                  className={`relative bg-white rounded-2xl shadow-lg border-2 transition-all hover:shadow-2xl ${
+                  className={`eco-plan-card relative bg-white rounded-2xl shadow-lg border-2 transition-all hover:shadow-2xl ${
                     isPopular ? 'border-emerald-500 scale-105' : 'border-gray-200'
                   }`}
                 >
                   {isPopular && (
                     <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                       <span className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
-                        Most Popular
+                        Recommended
                       </span>
                     </div>
                   )}
@@ -431,13 +407,18 @@ const Pricing: React.FC = () => {
 
                   <div className="p-6">
                     {/* Icon */}
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${getPlanColor(plan.code)} flex items-center justify-center mb-4`}>
-                      <Icon className="w-6 h-6 text-white" />
+                    <div className="eco-plan-icon mb-4">
+                      <Icon className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />
                     </div>
 
                     {/* Plan Name */}
                     <h3 className="text-2xl font-bold mb-2">{plan.name}</h3>
-                    <p className="text-gray-600 text-sm mb-4">{plan.description}</p>
+                    <p className="text-gray-600 text-sm mb-4">{{
+                      explorer: 'Discover your event’s footprint with a one-event demo.',
+                      planner: 'Plan with more confidence, from cost insights to recommendations and reporting.',
+                      impact_leader: 'Bring your team, portfolio and impact reporting into one view.',
+                      enterprise: 'An impact platform shaped around your organisation.',
+                    }[plan.code] || plan.description}</p>
 
                     {/* Price */}
                     <div className="mb-6">
@@ -507,7 +488,7 @@ const Pricing: React.FC = () => {
                             </>
                           ) : (
                             <>
-                              {plan.amount === 0 ? 'Get Started' : 'Upgrade Now'}
+                              {plan.amount === 0 ? 'Try your first event' : isAuthenticated ? 'Upgrade Now' : `Choose ${plan.name}`}
                               <ArrowRight className="w-4 h-4" />
                             </>
                           );
@@ -534,7 +515,7 @@ const Pricing: React.FC = () => {
               );
             })}
           </div>
-
+          <div className="eco-pricing-help"><span>A bigger vision for your events?</span><a href="mailto:sales@ecobserve.com?subject=Enterprise Plan Inquiry">Let’s talk Enterprise <ArrowUpRight size={15} /></a></div>
         </div>
       </div>
 
@@ -558,7 +539,7 @@ const Pricing: React.FC = () => {
         </div>
       </div>
 
-      <Footer />
+      <SiteFooter />
 
       {/* Downgrade Modal */}
       {downgradeModal.plan && (

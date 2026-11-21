@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { pool } from '../config/database';
+import { redis } from '../config/redis';
 import authRoutes from './auth.routes';
 import eventRoutes from './event.routes';
 import costRoutes from './cost.routes';
@@ -12,6 +14,7 @@ import subscriptionRoutes from './subscription.routes';
 import analyticsRoutes from './analytics.routes';
 import recommendationsRoutes from './recommendations.routes';
 import plannerRoutes from './planner.routes';
+import certificateRoutes from './certificate.routes';
 import impactLeaderRoutes from './impact-leader.routes';
 import enterpriseRoutes from './enterprise.routes';
 import swaggerRoutes from './swagger.routes';
@@ -19,8 +22,15 @@ import swaggerRoutes from './swagger.routes';
 const router = Router();
 
 // Health check
-router.get('/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+// Health check: reports 503 if the database or Redis is unreachable, so uptime
+// monitors and the container HEALTHCHECK see real failures.
+router.get('/health', async (req, res) => {
+  const withTimeout = <T,>(p: Promise<T>) =>
+    Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))]);
+  const [db, cache] = await Promise.allSettled([withTimeout(pool.query('SELECT 1')), withTimeout(redis.ping())]);
+  const checks = { database: db.status === 'fulfilled' ? 'ok' : 'down', redis: cache.status === 'fulfilled' ? 'ok' : 'down' };
+  const healthy = checks.database === 'ok' && checks.redis === 'ok';
+  res.status(healthy ? 200 : 503).json({ status: healthy ? 'ok' : 'degraded', checks, timestamp: new Date().toISOString() });
 });
 
 // API Documentation (Swagger)
@@ -40,6 +50,7 @@ router.use('/subscription', subscriptionRoutes);
 router.use('/analytics', analyticsRoutes);
 router.use('/recommendations', recommendationsRoutes);
 router.use('/planner', plannerRoutes);
+router.use('/certificates', certificateRoutes);
 router.use('/impact-leader', impactLeaderRoutes);
 router.use('/enterprise', enterpriseRoutes);
 

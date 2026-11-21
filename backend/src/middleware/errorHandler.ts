@@ -2,6 +2,19 @@ import { Request, Response, NextFunction } from 'express';
 import { logger } from '../utils/logger';
 import { config } from '../config';
 
+const SECRET_KEYS = /pass(word)?|token|secret|otp|code|authorization|card|cvv/i;
+
+/** Copy of a request body with secret-looking fields removed, safe for logs. */
+export function redact(body: unknown, depth = 0): unknown {
+  if (!body || typeof body !== 'object' || depth > 4) return body;
+  if (Array.isArray(body)) return body.slice(0, 20).map((v) => redact(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(body as Record<string, unknown>)) {
+    out[k] = SECRET_KEYS.test(k) ? '[redacted]' : redact(v, depth + 1);
+  }
+  return out;
+}
+
 export interface AppError extends Error {
   statusCode?: number;
   code?: string;
@@ -24,7 +37,8 @@ export function errorHandler(
     statusCode,
     url: req.url,
     method: req.method,
-    body: req.body,
+    body: redact(req.body),
+    requestId: (req as any).id,
     user: req.user?.userId,
   });
 
@@ -53,7 +67,7 @@ export function notFoundHandler(req: Request, res: Response) {
 }
 
 // Async wrapper for route handlers
-export function asyncHandler(fn: Function) {
+export function asyncHandler(fn: (req: Request, res: Response, next: NextFunction) => unknown) {
   return (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(fn(req, res, next)).catch(next);
   };

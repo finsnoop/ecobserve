@@ -134,7 +134,7 @@ ${context.recent_events?.map(e =>
    */
   private stripMarkdown(text: string): string {
     // Remove bold/italic markers but keep the text
-    let cleaned = text
+    const cleaned = text
       .replace(/\*\*\*(.+?)\*\*\*/g, '$1') // Remove bold+italic ***text***
       .replace(/\*\*(.+?)\*\*/g, '$1')     // Remove bold **text**
       .replace(/\*(.+?)\*/g, '$1')         // Remove italic *text*

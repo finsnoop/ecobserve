@@ -78,10 +78,18 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     id: 'net-zero',
     term: 'Net Zero',
-    definition: 'Achieving a balance between the amount of greenhouse gas emissions produced and the amount removed from the atmosphere. This is accomplished by reducing emissions as much as possible and offsetting remaining emissions.',
+    definition: 'A state in which an organisation has cut its emissions as deeply as possible (typically 90% or more, in line with the SBTi Net-Zero Standard) and neutralises only the small residual amount with permanent carbon removals. Buying offsets for a single event does not make that event "net zero". In the EU, offset-based "carbon neutral" claims about products and services are banned from 27 September 2026 (Directive (EU) 2024/825).',
     category: 'recommendation',
-    relatedTerms: ['carbon-offsetting', 'carbon-neutral'],
-    example: 'A net-zero event reduces emissions by 80% through sustainable practices and offsets the remaining 20%.'
+    relatedTerms: ['carbon-offsetting', 'contribution-claim'],
+    example: 'Instead of "this event was carbon neutral", say "this event emitted 42 t CO2e, 30% less than our 2025 baseline, and we funded the retirement of 42 verified carbon credits (registry serial …)".'
+  },
+  {
+    id: 'contribution-claim',
+    term: 'Contribution Claim',
+    definition: 'A way of describing the purchase of carbon credits as funding climate action beyond your own footprint, without claiming the credits cancel out your emissions. It is the approach recommended for events, alongside reporting the measured footprint and reductions.',
+    category: 'recommendation',
+    relatedTerms: ['carbon-credits', 'net-zero'],
+    example: 'We measured 42 t CO2e and contributed to a verified reforestation project by retiring 42 credits.'
   },
   {
     id: 'benchmarking',

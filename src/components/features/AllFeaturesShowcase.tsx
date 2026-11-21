@@ -1,3 +1,4 @@
+import { getPlanIcon } from '@/lib/planIcons';
 import React from 'react';
 import { 
   Calculator, 
@@ -19,6 +20,11 @@ import {
   Shield
 } from 'lucide-react';
 import TierFeatureCard from './TierFeatureCard';
+
+const ExplorerIcon = getPlanIcon('explorer');
+const PlannerIcon = getPlanIcon('planner');
+const ImpactIcon = getPlanIcon('impact');
+const EnterpriseIcon = getPlanIcon('enterprise');
 
 const AllFeaturesShowcase: React.FC = () => {
   const explorerFeatures = [
@@ -128,10 +134,10 @@ const AllFeaturesShowcase: React.FC = () => {
       features: ['Custom development', 'Priority roadmap', 'Dedicated support'],
     },
     {
-      title: 'SLA Guarantees',
-      description: '99.9% uptime guarantee with priority support and dedicated account manager.',
+      title: 'Service Agreements',
+      description: 'Enterprise contracts can include an uptime SLA, support hours and a named account contact.',
       icon: Shield,
-      features: ['99.9% uptime SLA', '24/7 support', 'Dedicated account manager'],
+      features: ['Uptime SLA by contract', 'Agreed support hours', 'Named account contact'],
     },
   ];
 
@@ -152,7 +158,7 @@ const AllFeaturesShowcase: React.FC = () => {
         <div className="mb-16">
           <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
             <span className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
-              <Zap className="w-5 h-5 text-gray-600" />
+              <ExplorerIcon className="w-5 h-5 text-gray-600" strokeWidth={1.5} aria-hidden="true" />
             </span>
             Explorer Tier (Free)
           </h3>
@@ -167,7 +173,7 @@ const AllFeaturesShowcase: React.FC = () => {
         <div className="mb-16">
           <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
             <span className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
-              <Zap className="w-5 h-5 text-emerald-600" />
+              <PlannerIcon className="w-5 h-5 text-emerald-600" strokeWidth={1.5} aria-hidden="true" />
             </span>
             Planner Tier (R499/month)
           </h3>
@@ -182,7 +188,7 @@ const AllFeaturesShowcase: React.FC = () => {
         <div className="mb-16">
           <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
             <span className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-              <Crown className="w-5 h-5 text-purple-600" />
+              <ImpactIcon className="w-5 h-5 text-purple-600" strokeWidth={1.5} aria-hidden="true" />
             </span>
             Impact Leader Tier (R1,999/month)
           </h3>
@@ -197,7 +203,7 @@ const AllFeaturesShowcase: React.FC = () => {
         <div>
           <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
             <span className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Rocket className="w-5 h-5 text-blue-600" />
+              <EnterpriseIcon className="w-5 h-5 text-blue-600" strokeWidth={1.5} aria-hidden="true" />
             </span>
             Enterprise Tier (Custom Pricing)
           </h3>

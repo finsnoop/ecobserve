@@ -1,3 +1,5 @@
+import { hasAnalyticsConsent } from '@/lib/consent';
+import { getAccessToken } from '@/services/api';
 export const analyticsApi = {
   /**
    * Track when user clicks upgrade button
@@ -6,12 +8,13 @@ export const analyticsApi = {
     fromPlan: string,
     reason: 'limit_reached' | 'approaching_limit' | 'feature_locked'
   ): Promise<{ success: boolean; error?: string }> {
+    if (!hasAnalyticsConsent()) return { success: true };
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/analytics/track`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+          'Authorization': `Bearer ${getAccessToken()}`,
         },
         body: JSON.stringify({
           eventType: 'upgrade_clicked',

@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { generateAIRecommendations } from '../services/ai-recommendations.service';
-import { generateCertificate, getCertificateByEventId } from '../services/certificate.service';
+import { generateCertificate, getCertificateByEventId, renderCertificatePdf, verifyUrlFor, CertificateError } from '../services/certificate.service';
 import { calculateTaxIncentives, getTaxIncentiveByEventId } from '../services/tax-incentive.service';
 import {
   getAvailableOffsets,
@@ -16,6 +16,10 @@ import {
 } from '../services/supplier.service';
 import { compareWithBenchmarks } from '../services/benchmark.service';
 import { logger } from '../utils/logger';
+import { audit } from '../utils/audit';
+import { eventBelongsToOrg } from '../utils/ownership';
+
+const notFound = (res: Response) => res.status(404).json({ success: false, error: 'Event not found' });
 
 /**
  * Generate AI-powered recommendations
@@ -31,9 +35,11 @@ export async function generateAIRecommendationsController(req: Request, res: Res
       return;
     }
 
+    if (eventId && !(await eventBelongsToOrg(eventId, organizationId))) { notFound(res); return; }
+
     const recommendations = await generateAIRecommendations(
-      eventId,
-      parseInt(organizationId),
+      eventId || null,
+      organizationId,
       inputs,
       carbonFootprint
     );
@@ -50,50 +56,57 @@ export async function generateAIRecommendationsController(req: Request, res: Res
 }
 
 /**
- * Generate Green Score Card Certificate
- * POST /api/planner/certificate
+ * Issue a Green Score Certificate for a saved event
+ * POST /api/planner/certificate   body: { eventId }
  */
 export async function generateCertificateController(req: Request, res: Response): Promise<void> {
   try {
-    const certificateData = req.body;
     const organizationId = req.organizationId;
+    if (!organizationId) { res.status(400).json({ success: false, error: 'Organization context required' }); return; }
 
-    if (!organizationId) {
-      res.status(401).json({ success: false, error: 'Organization ID required' });
-      return;
-    }
-
-    certificateData.organizationId = parseInt(organizationId);
-    const certificateNumber = await generateCertificate(certificateData);
-
-    res.json({
-      success: true,
-      data: { certificateNumber }
-    });
-
-  } catch (error) {
+    const certificate = await generateCertificate(req.body?.eventId, organizationId);
+    await audit(req, 'certificate.issued', 'event', req.body?.eventId, { after: { certificateNumber: (certificate as any)?.certificateNumber ?? (certificate as any)?.certificate_number } });
+    res.status(201).json({ success: true, data: { certificate } });
+  } catch (error: any) {
+    if (error instanceof CertificateError) { res.status(error.status).json({ success: false, error: error.message }); return; }
     logger.error('Certificate generation error:', error);
     res.status(500).json({ success: false, error: 'Failed to generate certificate' });
   }
 }
 
 /**
- * Get certificate by event ID
+ * Latest certificate for an event
  * GET /api/planner/certificate/:eventId
  */
 export async function getCertificateController(req: Request, res: Response): Promise<void> {
   try {
-    const { eventId } = req.params;
-    const certificate = await getCertificateByEventId(parseInt(eventId));
-
-    res.json({
-      success: true,
-      data: { certificate }
-    });
-
+    const organizationId = req.organizationId;
+    if (!organizationId) { res.status(400).json({ success: false, error: 'Organization context required' }); return; }
+    const certificate = await getCertificateByEventId(req.params.eventId, organizationId);
+    res.json({ success: true, data: { certificate: certificate ? { ...certificate, verifyUrl: verifyUrlFor(certificate.certificateNumber) } : null } });
   } catch (error) {
     logger.error('Get certificate error:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch certificate' });
+  }
+}
+
+/**
+ * Download the latest certificate for an event as PDF
+ * GET /api/planner/certificate/:eventId/pdf
+ */
+export async function downloadCertificateController(req: Request, res: Response): Promise<void> {
+  try {
+    const organizationId = req.organizationId;
+    if (!organizationId) { res.status(400).json({ success: false, error: 'Organization context required' }); return; }
+    const certificate = await getCertificateByEventId(req.params.eventId, organizationId);
+    if (!certificate) { res.status(404).json({ success: false, error: 'Certificate not found' }); return; }
+    const pdf = renderCertificatePdf(certificate);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="ecobserve-certificate-${certificate.certificateNumber}.pdf"`);
+    res.send(pdf);
+  } catch (error) {
+    logger.error('Download certificate error:', error);
+    res.status(500).json({ success: false, error: 'Failed to download certificate' });
   }
 }
 
@@ -111,7 +124,8 @@ export async function calculateTaxIncentivesController(req: Request, res: Respon
       return;
     }
 
-    input.organizationId = parseInt(organizationId);
+    if (!(await eventBelongsToOrg(input.eventId, organizationId))) { notFound(res); return; }
+    input.organizationId = organizationId;
     const result = await calculateTaxIncentives(input);
 
     res.json({
@@ -132,7 +146,9 @@ export async function calculateTaxIncentivesController(req: Request, res: Respon
 export async function getTaxIncentiveController(req: Request, res: Response): Promise<void> {
   try {
     const { eventId } = req.params;
-    const taxIncentive = await getTaxIncentiveByEventId(parseInt(eventId));
+    const organizationId = req.organizationId;
+    if (!organizationId || !(await eventBelongsToOrg(eventId, organizationId))) { notFound(res); return; }
+    const taxIncentive = await getTaxIncentiveByEventId(eventId, organizationId);
 
     res.json({
       success: true,
@@ -186,7 +202,8 @@ export async function purchaseOffsetController(req: Request, res: Response): Pro
       return;
     }
 
-    purchase.organizationId = parseInt(organizationId);
+    if (!(await eventBelongsToOrg(purchase.eventId, organizationId))) { notFound(res); return; }
+    purchase.organizationId = organizationId;
     const purchaseId = await purchaseOffset(purchase);
 
     res.json({
@@ -207,7 +224,9 @@ export async function purchaseOffsetController(req: Request, res: Response): Pro
 export async function getEventOffsetPurchasesController(req: Request, res: Response): Promise<void> {
   try {
     const { eventId } = req.params;
-    const purchases = await getEventOffsetPurchases(parseInt(eventId));
+    const organizationId = req.organizationId;
+    if (!organizationId || !(await eventBelongsToOrg(eventId, organizationId))) { notFound(res); return; }
+    const purchases = await getEventOffsetPurchases(eventId, organizationId);
 
     res.json({
       success: true,
@@ -233,7 +252,7 @@ export async function getOrganizationOffsetPurchasesController(req: Request, res
       return;
     }
 
-    const purchases = await getOrganizationOffsetPurchases(parseInt(organizationId));
+    const purchases = await getOrganizationOffsetPurchases(organizationId);
 
     res.json({
       success: true,
@@ -304,6 +323,8 @@ export async function searchSuppliersController(req: Request, res: Response): Pr
 export async function addSupplierToEventController(req: Request, res: Response): Promise<void> {
   try {
     const { eventId, supplierId, category, costZar, carbonImpactKg } = req.body;
+    const organizationId = req.organizationId;
+    if (!organizationId || !(await eventBelongsToOrg(eventId, organizationId))) { notFound(res); return; }
 
     await addSupplierToEvent(eventId, supplierId, category, costZar, carbonImpactKg);
 
@@ -325,7 +346,9 @@ export async function addSupplierToEventController(req: Request, res: Response):
 export async function getEventSuppliersController(req: Request, res: Response): Promise<void> {
   try {
     const { eventId } = req.params;
-    const suppliers = await getEventSuppliers(parseInt(eventId));
+    const organizationId = req.organizationId;
+    if (!organizationId || !(await eventBelongsToOrg(eventId, organizationId))) { notFound(res); return; }
+    const suppliers = await getEventSuppliers(eventId, organizationId);
 
     res.json({
       success: true,

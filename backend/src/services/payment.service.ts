@@ -1,9 +1,10 @@
 import { Pool } from 'pg';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'crypto';
 import { config } from '../config';
 import { logger } from '../utils/logger';
+import { audit } from '../utils/audit';
 
-const paystack = require('paystack')(config.paystack.secretKey);
+import { paystack } from '../utils/paystack';
 
 export interface InitializePaymentParams {
   organizationId: string;
@@ -130,6 +131,24 @@ export async function initializePayment(
 }
 
 /**
+ * Map a Paystack verification response to our transaction status. A charge only counts as
+ * successful if Paystack says so AND the amount and currency match what we asked for.
+ * Paystack amounts are in minor units (kobo/cents); ours are stored in major units.
+ */
+export function paymentStatusFromPaystack(
+  data: { status?: string; amount?: number; currency?: string },
+  transaction: { amount: number | string; currency?: string | null }
+): 'success' | 'failed' | 'amount_mismatch' {
+  if (data.status !== 'success') return 'failed';
+  const expectedMinor = Math.round(Number(transaction.amount) * 100);
+  if (Number(data.amount) !== expectedMinor) return 'amount_mismatch';
+  if (transaction.currency && data.currency && transaction.currency.toUpperCase() !== String(data.currency).toUpperCase()) {
+    return 'amount_mismatch';
+  }
+  return 'success';
+}
+
+/**
  * Verify a payment transaction with Paystack
  */
 export async function verifyPayment(
@@ -145,9 +164,26 @@ export async function verifyPayment(
     }
 
     const data = paystackResponse.data;
-    const status = data.status === 'success' ? 'success' : 'failed';
 
-    // Update transaction in database
+    const existing = await pool.query('SELECT * FROM payment_transactions WHERE reference = $1', [params.reference]);
+    if (existing.rows.length === 0) {
+      throw new Error('Transaction not found');
+    }
+    // Idempotent: the callback and webhook (and webhook retries) may all verify the same payment.
+    if (existing.rows[0].status === 'success') {
+      logger.info('Payment already verified', { reference: params.reference });
+      return { success: true, transaction: existing.rows[0] };
+    }
+
+    const status = paymentStatusFromPaystack(data, existing.rows[0]);
+    if (status === 'amount_mismatch') {
+      logger.error('Paystack amount/currency does not match the transaction', {
+        reference: params.reference, expected: existing.rows[0].amount, expectedCurrency: existing.rows[0].currency,
+        receivedMinorUnits: data.amount, receivedCurrency: data.currency,
+      });
+    }
+
+    // Update transaction in database (only if not already successful, to avoid double activation)
     const result = await pool.query(
       `UPDATE payment_transactions 
        SET status = $1, 
@@ -157,7 +193,7 @@ export async function verifyPayment(
            paid_at = $5,
            paystack_response = $6,
            updated_at = CURRENT_TIMESTAMP
-       WHERE reference = $7
+       WHERE reference = $7 AND status <> 'success'
        RETURNING *`,
       [
         status,
@@ -171,7 +207,9 @@ export async function verifyPayment(
     );
 
     if (result.rows.length === 0) {
-      throw new Error('Transaction not found');
+      // A concurrent verification won the race and already activated the subscription.
+      const again = await pool.query('SELECT * FROM payment_transactions WHERE reference = $1', [params.reference]);
+      return { success: again.rows[0]?.status === 'success', transaction: again.rows[0] };
     }
 
     const transaction = result.rows[0];
@@ -309,6 +347,7 @@ async function updateSubscriptionAfterPayment(
 
     await client.query('COMMIT');
     logger.info('Subscription updated after payment', { subscriptionId, organizationId: transaction.organization_id });
+    await audit(null, 'subscription.activated', 'subscription', subscriptionId, { organizationId: transaction.organization_id, after: { plan: plan.code } });
   } catch (error) {
     await client.query('ROLLBACK');
     logger.error('Update subscription error:', error);
@@ -470,6 +509,7 @@ export async function cancelSubscription(
   );
 
   logger.info('Subscription cancelled', { organizationId });
+  await audit(null, 'subscription.cancelled', 'organization', organizationId, { organizationId });
 }
 
 /**
@@ -594,6 +634,7 @@ export async function downgradeSubscription(
     }
 
     await client.query('COMMIT');
+    await audit(null, 'subscription.downgraded', 'organization', organizationId, { userId, organizationId, after: { from: currentTier, to: newTier } });
     logger.info('Subscription downgraded', { organizationId, from: currentTier, to: newTier, reason });
 
     return { success: true };

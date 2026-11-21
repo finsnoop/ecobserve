@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getScoreTier } from '@/lib/carbonData';
 import { eventsApi, isAuthenticated } from '@/services/api';
 import { EventInputs, FootprintResult, calculateFootprint } from '@/lib/carbonData';
 import {
@@ -118,17 +119,12 @@ const MyEvents: React.FC<MyEventsProps> = ({ onLoadEvent, onNavigate }) => {
   const compareEvents = events.filter(e => compareIds.includes(e.id));
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-emerald-600 bg-emerald-50 border-emerald-200';
+    if (score >= 75) return 'text-emerald-600 bg-emerald-50 border-emerald-200';
     if (score >= 60) return 'text-amber-600 bg-amber-50 border-amber-200';
     return 'text-red-600 bg-red-50 border-red-200';
   };
 
-  const getScoreBadge = (score: number) => {
-    if (score >= 90) return 'Platinum';
-    if (score >= 75) return 'Gold';
-    if (score >= 60) return 'Silver';
-    return 'Bronze';
-  };
+  const getScoreBadge = (score: number) => getScoreTier(score).name;
 
   return (
     <section className="py-24 bg-gradient-to-b from-gray-50 to-white" data-tour="my-events-section">

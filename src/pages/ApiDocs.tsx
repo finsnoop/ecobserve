@@ -1,3 +1,4 @@
+import { Building2 as LuxuryBuilding2, LockKeyhole as LuxuryLockKeyhole } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Code, Lock, Key, Book, Zap, Shield, Copy, Check, ExternalLink } from 'lucide-react';
@@ -7,24 +8,14 @@ import { useAuth } from '../contexts/AuthContext';
 
 const ApiDocs: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { subscriptionTier } = useAuth();
   const [copiedEndpoint, setCopiedEndpoint] = useState<string | null>(null);
-  const [apiKey, setApiKey] = useState<string>('');
-  const [showKeyGenerator, setShowKeyGenerator] = useState(false);
-
-  const isEnterprise = user?.organization?.subscriptionTier === 'enterprise';
+  const isEnterprise = subscriptionTier === 'enterprise';
 
   const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedEndpoint(id);
     setTimeout(() => setCopiedEndpoint(null), 2000);
-  };
-
-  const generateApiKey = async () => {
-    // TODO: Call backend API to generate key
-    const mockKey = `ek_live_${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`;
-    setApiKey(mockKey);
-    setShowKeyGenerator(true);
   };
 
   const apiEndpoints = [
@@ -639,58 +630,15 @@ const ApiDocs: React.FC = () => {
                     API Authentication
                   </h2>
                   <p className="text-gray-600 mb-4">
-                    All API requests must include your API key in the Authorization header. Keep your API keys secure and never commit them to version control.
+                    Integrations authenticate with an organisation API key in the Authorization header. Keep keys secure, never commit them to version control, and revoke any key you no longer use.
                   </p>
 
-                  {!showKeyGenerator && !apiKey && (
-                    <button
-                      onClick={generateApiKey}
-                      className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors inline-flex items-center gap-2"
-                    >
-                      <Key className="w-5 h-5" />
-                      Generate API Key
-                    </button>
-                  )}
-
-                  {apiKey && (
-                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-medium text-gray-700">Your API Key:</span>
-                        <button
-                          onClick={() => copyToClipboard(apiKey, 'api-key')}
-                          className="text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1 text-sm"
-                        >
-                          {copiedEndpoint === 'api-key' ? (
-                            <>
-                              <Check className="w-4 h-4" />
-                              Copied!
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-4 h-4" />
-                              Copy
-                            </>
-                          )}
-                        </button>
-                      </div>
-                      <code className="text-sm text-gray-900 font-mono bg-white px-3 py-2 rounded border border-gray-200 block break-all">
-                        {apiKey}
-                      </code>
-                      <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                        <div className="flex items-start gap-2">
-                          <Shield className="w-4 h-4 text-amber-600 mt-0.5" />
-                          <p className="text-xs text-amber-800">
-                            <strong>Important:</strong> Store this key securely. For security reasons, we won't show it again. If you lose it, you'll need to generate a new one.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  <p className="text-sm text-gray-700">API keys are being rolled out to Enterprise organisations. <a href="/contact" className="underline">Contact us</a> for access.</p>
                 </div>
               </div>
 
               <div className="bg-indigo-50 rounded-xl p-4 mb-4">
-                <h3 className="font-semibold text-gray-900 mb-2">🔐 Authentication Flow (OAuth 2.0 / JWT):</h3>
+                <h3 className="font-semibold text-gray-900 mb-2"><LuxuryLockKeyhole aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Authentication Flow (OAuth 2.0 / JWT):</h3>
                 <div className="space-y-2 text-sm text-gray-700">
                   <p><strong>1. Login:</strong> POST to <code className="bg-white px-2 py-0.5 rounded">/api/auth/login</code> with email & password</p>
                   <p><strong>2. Receive:</strong> JWT access token (15min expiry) + refresh token</p>
@@ -701,7 +649,7 @@ const ApiDocs: React.FC = () => {
               </div>
 
               <div className="bg-emerald-50 rounded-xl p-4 mb-4">
-                <h3 className="font-semibold text-gray-900 mb-2">🏢 Multi-Tenancy & Organization Scoping:</h3>
+                <h3 className="font-semibold text-gray-900 mb-2"><LuxuryBuilding2 aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Multi-Tenancy & Organization Scoping:</h3>
                 <div className="space-y-2 text-sm text-gray-700">
                   <p>• All data queries are automatically filtered by <code className="bg-white px-2 py-0.5 rounded">organization_id</code></p>
                   <p>• JWT contains user's organization context</p>

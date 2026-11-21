@@ -1,0 +1,79 @@
+import React from 'react';
+import { BrandMark } from '@/components/ecobserve/BrandLogo';
+
+export interface CertificateViewData {
+  number?: string;
+  issued: string;
+  organisation?: string;
+  eventName: string;
+  meta?: string;
+  score: number;
+  tier: string;
+  metrics: { label: string; value: string; sub: string; color: string }[];
+  breakdown: { label: string; share: number; color: string }[];
+  verifyUrl?: string;
+}
+
+/** On-screen Green Score Certificate (same design as the PDF). */
+export const CertificateView: React.FC<{ data: CertificateViewData; sample?: boolean }> = ({ data, sample }) => {
+  const total = data.breakdown.reduce((s, b) => s + b.share, 0) || 1;
+  return (
+    <div className="s-certdoc" role="img" aria-label={`${sample ? 'Sample g' : 'G'}reen score certificate for ${data.eventName}: score ${data.score} out of 100, ${data.tier} tier.`}>
+      <div className="s-certdoc-inner" aria-hidden="true">
+        {sample && <span className="s-certdoc-watermark">Sample</span>}
+
+        <header className="s-certdoc-top">
+          <div className="s-certdoc-brand"><BrandMark /><span><b>eco</b><i>b</i>serve</span></div>
+          <dl>
+            {data.number && <div><dt>Certificate no.</dt><dd>{data.number}</dd></div>}
+            <div><dt>Issued</dt><dd>{data.issued}</dd></div>
+          </dl>
+        </header>
+
+        <div className="s-certdoc-main">
+          <div>
+            <p className="s-certdoc-kicker">Green Score Certificate</p>
+            <h2 className="s-certdoc-title">{data.eventName}</h2>
+            <p className="s-certdoc-award">
+              Awarded{data.organisation ? <> to <b>{data.organisation}</b></> : null} for measuring, reducing and reporting the environmental impact of this event.
+            </p>
+            {data.meta && <p className="s-certdoc-meta">{data.meta}</p>}
+          </div>
+          <div className="s-certdoc-score">
+            <div className="s-certdoc-ring" style={{ ['--p' as string]: data.score } as React.CSSProperties}>
+              <strong>{data.score}</strong><span>/ 100</span>
+            </div>
+            <p><b>{data.tier}</b> tier</p>
+          </div>
+        </div>
+
+        <div className="s-certdoc-metrics" style={{ gridTemplateColumns: `repeat(${Math.max(data.metrics.length, 1)}, 1fr)` }}>
+          {data.metrics.map((m) => (
+            <div key={m.label}><small><i style={{ background: m.color }} />{m.label}</small><strong>{m.value}</strong><em>{m.sub}</em></div>
+          ))}
+        </div>
+
+        <div className="s-certdoc-breakdown">
+          <div className="s-certdoc-stack">
+            {data.breakdown.map((b) => <i key={b.label} style={{ width: `${(b.share / total) * 100}%`, background: b.color }} />)}
+          </div>
+          <ul>
+            {data.breakdown.map((b) => <li key={b.label}><i style={{ background: b.color }} />{b.label} <b>{Math.round((b.share / total) * 100)}%</b></li>)}
+          </ul>
+        </div>
+
+        <div className="s-certdoc-foot">
+          <p>Calculated with the EcobServe methodology using DESNZ/DEFRA, US EPA and IPCC AR6 emission factors, from data supplied by the organiser. A planning-grade estimate, not a third-party verified audit.</p>
+          <div className="s-certdoc-verify">
+            <span>{data.verifyUrl ? 'Verify this certificate' : 'Self-assessed'}</span>
+            <b>{data.verifyUrl ?? 'Not registered for online verification'}</b>
+          </div>
+          <div className="s-certdoc-sign">
+            <span className="s-certdoc-sigline" />
+            <span>Issued by EcobServe</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

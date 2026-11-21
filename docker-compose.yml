@@ -7,11 +7,11 @@ services:
     environment:
       POSTGRES_DB: ecobserve
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "8055:5432"
+    # No published port: only services on the internal network can reach the database.
+    # For local debugging use: docker compose exec db psql -U postgres ecobserve
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d ecobserve"]
       interval: 10s
@@ -23,13 +23,14 @@ services:
     image: redis:7-alpine
     container_name: ecobserve-redis
     restart: unless-stopped
-    command: redis-server --appendonly yes
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
     volumes:
       - redis_data:/data
-    ports:
-      - "8095:6379"
+    # No published port (internal network only).
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep PONG"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -53,17 +54,18 @@ services:
       DB_PORT: 5432
       DB_NAME: ecobserve
       DB_USER: postgres
-      DB_PASSWORD: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
       DB_SSL: "false"
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_API_ENDPOINT: https://api.openai.com/v1/chat/completions
       OPENAI_MODEL: gpt-4o
       OPENAI_MAX_TOKENS: "4000"
       OPENAI_TEMPERATURE: "0.7"
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-this-in-production-access-secret}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-this-in-production-refresh-secret}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
       JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
       JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8065}
@@ -86,6 +88,8 @@ services:
       EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-no-reply@ecobserve.com}
       RUN_SEEDS: "true"
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OFFSET_PURCHASES_ENABLED: "false"
     ports:
       - "8035:8035"
     volumes:

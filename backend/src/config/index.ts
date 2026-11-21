@@ -104,5 +104,26 @@ export const config = {
   },
 };
 
+/**
+ * Refuse to start in production with missing or placeholder secrets.
+ * Placeholders like "your-super-secret..." would let anyone forge login tokens,
+ * and an empty Paystack key would let anyone forge payment webhooks.
+ */
+export function validateProductionConfig(cfg = config, log: (msg: string) => void = console.warn): void {
+  if (cfg.env !== 'production') return;
+  const problems: string[] = [];
+  const weak = (v: string) => !v || v.length < 32 || /change-in-production|your-|secret-key|changeme/i.test(v);
+  if (weak(cfg.jwt.accessSecret)) problems.push('JWT_ACCESS_SECRET must be a random value of at least 32 characters');
+  if (weak(cfg.jwt.refreshSecret)) problems.push('JWT_REFRESH_SECRET must be a random value of at least 32 characters');
+  if (cfg.jwt.accessSecret && cfg.jwt.accessSecret === cfg.jwt.refreshSecret) problems.push('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must differ');
+  if (!cfg.paystack.secretKey) problems.push('PAYSTACK_SECRET_KEY is required');
+  if (!cfg.database.password || cfg.database.password === 'postgres') problems.push('DB_PASSWORD must be set to a strong value (not empty or "postgres")');
+  if (!cfg.redis.password) problems.push('REDIS_PASSWORD is required');
+  if (problems.length) {
+    throw new Error(`Unsafe production configuration:\n - ${problems.join('\n - ')}`);
+  }
+  if (cfg.paystack.secretKey.startsWith('sk_test_')) log('WARNING: PAYSTACK_SECRET_KEY is a test key; live payments will not be processed.');
+}
+
 export default config;
 

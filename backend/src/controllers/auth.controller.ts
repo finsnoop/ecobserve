@@ -3,6 +3,7 @@ import { validationResult, body } from 'express-validator';
 import * as authService from '../services/auth.service';
 import * as twoFAService from '../services/2fa.service';
 import { logger } from '../utils/logger';
+import { audit } from '../utils/audit';
 import { query } from '../config/database';
 
 export const registerValidation = [
@@ -62,13 +63,12 @@ export async function login(req: Request, res: Response) {
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const result = await authService.login(req.body);
+    const result = await authService.login(req.body, { ip: req.ip, userAgent: req.headers['user-agent'] });
+    await audit(req, 'auth.login', 'user', result.user.id, { userId: result.user.id, organizationId: result.organization?.id ?? null });
 
-    // Track user login with IP, location, and device info
-    const ipAddress = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim()
-      || (req.headers['x-real-ip'] as string)
-      || req.socket.remoteAddress
-      || 'unknown';
+    // Track user login with IP, location, and device info.
+    // req.ip honours 'trust proxy' (one hop), so a client cannot spoof it with X-Forwarded-For.
+    const ipAddress = req.ip || req.socket.remoteAddress || 'unknown';
 
     const userAgent = req.headers['user-agent'] || 'unknown';
     const deviceFingerprint = req.headers['x-device-fingerprint'] as string;
@@ -99,7 +99,11 @@ export async function login(req: Request, res: Response) {
     });
   } catch (error: any) {
     logger.error('Login error:', error);
-    if (error.message === 'Invalid email or password' || error.message === 'Account is deactivated' || error.message === 'No account found with this email. Please sign up first.') {
+    await audit(req, 'auth.login_failed', 'user', null, { after: { email: String(req.body?.email || '').slice(0, 255), reason: error.message } });
+    if (error instanceof authService.LoginLockedError) {
+      return res.status(429).json({ error: error.message });
+    }
+    if (error.message === 'Invalid email or password') {
       return res.status(401).json({ error: error.message });
     }
     return res.status(500).json({ error: 'Login failed' });
@@ -291,6 +295,7 @@ export async function resetPassword(req: Request, res: Response) {
       return res.status(400).json({ error: result.message });
     }
 
+    await audit(req, 'auth.password_reset', 'user', req.user?.userId ?? null);
     return res.json({ message: result.message });
   } catch (error) {
     logger.error('Reset password error:', error);
@@ -348,6 +353,7 @@ export async function enable2FA(req: Request, res: Response) {
 
     await twoFAService.enable2FA(req.user.userId, req.body.token);
 
+    await audit(req, 'auth.2fa_enabled', 'user', req.user?.userId ?? null);
     return res.json({ message: '2FA enabled successfully' });
   } catch (error: any) {
     logger.error('2FA enable error:', error);
@@ -372,6 +378,7 @@ export async function disable2FA(req: Request, res: Response) {
 
     await twoFAService.disable2FA(req.user.userId, req.body.password);
 
+    await audit(req, 'auth.2fa_disabled', 'user', req.user?.userId ?? null);
     return res.json({ message: '2FA disabled successfully' });
   } catch (error: any) {
     logger.error('2FA disable error:', error);

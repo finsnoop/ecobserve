@@ -98,7 +98,7 @@ async function detectSuspiciousLogin(data: LoginTrackingData): Promise<boolean> 
       return false;
     }
 
-    let suspiciousReasons: string[] = [];
+    const suspiciousReasons: string[] = [];
 
     // Check for new country
     const knownCountries = new Set(history.map((h: any) => h.location_country).filter(Boolean));

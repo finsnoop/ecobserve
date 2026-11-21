@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { authApi, setAccessToken, setOrganizationId, getAccessToken, isAuthenticated as checkAuth } from '../services/api';
+import { authApi, setAccessToken, setOrganizationId, getAccessToken, restoreSession, isAuthenticated as checkAuth } from '../services/api';
 
 interface User {
   id: string;
@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const loadUser = useCallback(async () => {
-    if (!getAccessToken()) {
+    if (!(await restoreSession())) {
       setIsLoading(false);
       return;
     }

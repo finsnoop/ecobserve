@@ -224,3 +224,21 @@ chmod +x scripts/*.sh
 - [Migration Best Practices](https://www.postgresql.org/docs/current/ddl-alter.html)
 - [Docker Compose Reference](https://docs.docker.com/compose/)
 
+
+---
+
+## Migration ordering and safety rules
+
+Migrations run in **alphabetical filename order**, and each filename runs once (tracked in the
+`migrations` table). Some early numbers are shared, and they run in this order:
+
+1. `002_auth_enhancements.sql` → `002_payment_subscriptions.sql` → `002_seed_data.sql`
+2. `011_simplify_subscription_plans.sql` → `011_user_tracking.sql`
+
+Do not rename these files in an existing environment: the runner would treat the renamed
+file as new and apply it again. New migrations must use the next free number (019, 020, ...).
+
+**Rules:**
+- Never edit a migration that production has applied, except to remove a destructive statement.
+- Never `TRUNCATE`, `DROP TABLE` or bulk-`DELETE` customer data in a migration.
+- Take a backup (`scripts/backup-db.sh`) before deploying migrations.

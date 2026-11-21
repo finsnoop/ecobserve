@@ -1,0 +1,82 @@
+# Continuous integration (production plan P0-18).
+# Runs on every pull request and on pushes to the main branches.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [test-development, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend – lint, type-check, build, audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run lint
+      - run: npx tsc -p tsconfig.app.json --noEmit
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  backend:
+    name: Backend – type-check, unit + integration tests, audit
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ecobserve_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: ecobserve_test
+      DB_USER: postgres
+      DB_PASSWORD: ci-password
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      RATE_LIMIT_AUTH_MAX: 1000
+      JWT_ACCESS_SECRET: ci-access-secret-ci-access-secret-0001
+      JWT_REFRESH_SECRET: ci-refresh-secret-ci-refresh-secret-0002
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - name: Apply all migrations to a fresh database
+        run: npm run migrate:dev
+      - name: Integration tests (real Postgres + Redis)
+        run: npm run test:integration
+      - name: No destructive statements in migrations
+        run: |
+          if grep -nEi '^\s*(TRUNCATE|DROP TABLE [a-z_]+;|DELETE FROM (events|users|organizations))' src/migrations/*.sql; then
+            echo "Destructive statement found in a migration"; exit 1
+          fi
+      - run: npm audit --omit=dev --audit-level=high

@@ -1,3 +1,4 @@
+import { getAccessToken } from '@/services/api';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Users, Target, Settings, Calendar, Mail, Phone, CheckCircle } from 'lucide-react';
@@ -96,7 +97,7 @@ const EnterpriseOnboarding: React.FC = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+          Authorization: `Bearer ${getAccessToken()}`,
         },
         body: JSON.stringify({
           ...formData,

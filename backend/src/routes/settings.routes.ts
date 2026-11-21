@@ -1,6 +1,9 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/auth';
 import * as settingsController from '../controllers/settings.controller';
+import * as privacyController from '../controllers/privacy.controller';
+import { requireRole } from '../middleware/rbac';
+import { requireSubscription } from '../middleware/subscription';
 
 const router = Router();
 
@@ -18,6 +21,13 @@ router.get('/', settingsController.getSettings);
 
 // Update current user's settings
 router.put('/', settingsController.updateSettings);
+
+// Data subject rights (POPIA / GDPR)
+router.get('/export', privacyController.exportMyData);
+router.delete('/account', privacyController.deleteMyAccount);
+
+// Organisation activity log (Impact Leader and above; owners and admins)
+router.get('/audit-log', requireSubscription('impact'), requireRole('org_owner', 'org_admin'), privacyController.getAuditLog);
 
 export default router;
 

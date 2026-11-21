@@ -1,3 +1,5 @@
+import './components/experience/experience.css';
+import './components/marketing/marketing.css';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,6 +12,8 @@ import { SettingsProvider } from "@/contexts/SettingsContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
+import AuthCallback from "./pages/AuthCallback";
+import ConsentBanner from "./components/privacy/ConsentBanner";
 import Register from "./pages/Register";
 import VerifyEmail from "./pages/VerifyEmail";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -32,6 +36,12 @@ import Certifications from "./pages/Certifications";
 import EnterpriseOnboarding from "./pages/EnterpriseOnboarding";
 import FeatureRequestsBugs from "./pages/FeatureRequestsBugs";
 import NotFound from "./pages/NotFound";
+import Product from "./pages/site/Product";
+import Solutions from "./pages/site/Solutions";
+import Methodology from "./pages/site/Methodology";
+import SampleCertificate from "./pages/site/SampleCertificate";
+import Verify from "./pages/site/Verify";
+import HowItWorks from "./pages/site/HowItWorks";
 
 const queryClient = new QueryClient();
 
@@ -46,9 +56,19 @@ const App = () => (
                 <Toaster />
                 <Sonner />
                 <BrowserRouter>
+                  <ConsentBanner />
+                  <div className="eco-site eco-route-shell min-h-screen">
                   <Routes>
                     <Route path="/" element={<Index />} />
+                    <Route path="/how-it-works" element={<HowItWorks />} />
+                    <Route path="/product" element={<Product />} />
+                    <Route path="/solutions" element={<Solutions />} />
+                    <Route path="/methodology" element={<Methodology />} />
+                    <Route path="/sample-certificate" element={<SampleCertificate />} />
+                    <Route path="/verify" element={<Verify />} />
+                    <Route path="/verify/:number" element={<Verify />} />
                     <Route path="/login" element={<Login />} />
+                    <Route path="/auth/callback" element={<AuthCallback />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/verify-email" element={<VerifyEmail />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -72,6 +92,7 @@ const App = () => (
                     <Route path="/feature-requests" element={<FeatureRequestsBugs />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
+                  </div>
                 </BrowserRouter>
               </TooltipProvider>
             </TourProvider>

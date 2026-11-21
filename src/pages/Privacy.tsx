@@ -1,12 +1,11 @@
 import React from 'react';
 import { Shield, Lock, Eye, Database, Globe, UserCheck, FileText, Mail } from 'lucide-react';
-import Navbar from '@/components/ecobserve/Navbar';
-import Footer from '@/components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 const Privacy: React.FC = () => {
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar onNavigate={() => {}} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-white">
+      <SiteHeader />
       <div className="bg-gradient-to-br from-gray-50 to-emerald-50 pt-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Header */}
@@ -44,7 +43,7 @@ const Privacy: React.FC = () => {
                 <ul className="list-disc list-inside text-gray-700 space-y-1 ml-4">
                   <li>Name and contact information (email address, phone number)</li>
                   <li>Account credentials (username, password)</li>
-                  <li>Payment information (processed securely through Stripe)</li>
+                  <li>Payment information (processed by Paystack; EcobServe never sees or stores card numbers)</li>
                   <li>Event data and sustainability metrics</li>
                   <li>Profile information and preferences</li>
                 </ul>
@@ -99,7 +98,7 @@ const Privacy: React.FC = () => {
               We may share your information in the following circumstances:
             </p>
             <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
-              <li><strong>Service Providers:</strong> With third-party vendors who perform services on our behalf (e.g., Stripe for payments, AWS for hosting, OpenAI for AI features)</li>
+              <li><strong>Service Providers:</strong> With third-party vendors who perform services on our behalf (Paystack for payments, our cloud hosting provider, our email delivery provider, Sentry for error monitoring, and OpenAI for AI assistant features). Each processes personal information only on our instructions</li>
               <li><strong>Business Transfers:</strong> In connection with any merger, sale of company assets, financing, or acquisition</li>
               <li><strong>Legal Requirements:</strong> When required by law or to protect our rights and safety</li>
               <li><strong>With Your Consent:</strong> When you explicitly agree to share your information</li>
@@ -120,12 +119,12 @@ const Privacy: React.FC = () => {
               We implement appropriate technical and organizational measures to protect your personal information:
             </p>
             <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
-              <li>256-bit SSL encryption for data transmission</li>
-              <li>Encrypted data storage</li>
-              <li>Regular security audits and penetration testing</li>
-              <li>SOC 2 Type II and ISO 27001 certified infrastructure</li>
-              <li>Access controls and authentication requirements</li>
-              <li>Employee training on data protection</li>
+              <li>TLS encryption for all data in transit</li>
+              <li>Passwords stored only as salted bcrypt hashes</li>
+              <li>Optional two-factor authentication</li>
+              <li>Role-based access controls and organisation-level data separation</li>
+              <li>An audit log of security-relevant actions</li>
+              <li>Daily database backups</li>
             </ul>
             <p className="text-gray-700 leading-relaxed mt-3">
               However, no method of transmission over the Internet is 100% secure. While we strive to protect your personal information, we cannot guarantee its absolute security.
@@ -195,7 +194,7 @@ const Privacy: React.FC = () => {
           <section>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Data Retention</h2>
             <p className="text-gray-700 leading-relaxed">
-              We retain your personal information for as long as necessary to provide our services, comply with legal obligations, resolve disputes, and enforce our agreements. When you delete your account, we will delete or anonymize your personal information within 30 days, except where we are required to retain it for legal or regulatory purposes.
+              We keep personal information only as long as we need it. Sign-in location and device records are deleted after 90 days, failed sign-in records after 90 days, security event records after 1 year, product analytics events after 2 years, and the organisation activity log after 7 years. You can download your data or delete your account at any time under Settings → Privacy; deletion takes effect immediately, apart from records we must keep by law (such as payment records for tax purposes). Event results and certificates belong to your organisation and remain verifiable, without being linked to you.
             </p>
           </section>
 
@@ -242,7 +241,7 @@ const Privacy: React.FC = () => {
         </div>
         </div>
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 // API Client for EcobServe Backend
 import { getDeviceFingerprint } from '@/lib/fingerprint';
+import { hasAnalyticsConsent, onConsentChange } from '@/lib/consent';
 
 // Use relative path for production (nginx will proxy), absolute for local dev
 const API_URL = import.meta.env.VITE_API_URL || '/api';
@@ -13,27 +14,31 @@ let accessToken: string | null = null;
 let organizationId: string | null = null;
 let deviceFingerprint: string | null = null;
 
-// Initialize device fingerprint on app load
-getDeviceFingerprint().then(fp => {
-  deviceFingerprint = fp;
-}).catch(err => {
-  console.error('Failed to initialize device fingerprint:', err);
+// Device fingerprinting runs only with analytics consent (POPIA/GDPR).
+function initFingerprintIfConsented() {
+  if (!hasAnalyticsConsent() || deviceFingerprint) return;
+  getDeviceFingerprint().then(fp => {
+    deviceFingerprint = fp;
+  }).catch(err => {
+    console.error('Failed to initialize device fingerprint:', err);
+  });
+}
+initFingerprintIfConsented();
+onConsentChange((c) => {
+  if (c === 'analytics') initFingerprintIfConsented();
+  else deviceFingerprint = null;
 });
 
 // Token management
+// The access token lives in memory only, never in localStorage, so injected scripts or
+// browser extensions cannot read it from storage. The session survives a page reload
+// through the httpOnly refresh-token cookie (see restoreSession).
 export function setAccessToken(token: string | null) {
   accessToken = token;
-  if (token) {
-    localStorage.setItem('accessToken', token);
-  } else {
-    localStorage.removeItem('accessToken');
-  }
+  try { localStorage.removeItem('accessToken'); } catch { /* storage unavailable */ }
 }
 
 export function getAccessToken(): string | null {
-  if (!accessToken) {
-    accessToken = localStorage.getItem('accessToken');
-  }
   return accessToken;
 }
 
@@ -146,21 +151,37 @@ export const authApi = {
   },
 };
 
+// Single-flight: refresh tokens rotate on use, so concurrent refreshes would race.
+let refreshInFlight: Promise<boolean> | null = null;
+
 async function refreshToken(): Promise<boolean> {
-  try {
-    const response = await fetch(`${API_URL}/auth/refresh`, {
-      method: 'POST',
-      credentials: 'include',
-    });
-    if (response.ok) {
-      const data = await response.json();
-      setAccessToken(data.accessToken);
-      return true;
+  if (refreshInFlight) return refreshInFlight;
+  refreshInFlight = (async () => {
+    try {
+      const response = await fetch(`${API_URL}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setAccessToken(data.accessToken);
+        return true;
+      }
+    } catch (error) {
+      console.error('Token refresh failed:', error);
     }
-  } catch (error) {
-    console.error('Token refresh failed:', error);
+    return false;
+  })();
+  try {
+    return await refreshInFlight;
+  } finally {
+    refreshInFlight = null;
   }
-  return false;
+}
+
+/** Obtain an access token from the refresh cookie (page load, OAuth callback). */
+export async function restoreSession(): Promise<boolean> {
+  return getAccessToken() ? true : refreshToken();
 }
 
 function clearAuth() {
@@ -182,6 +203,30 @@ export const eventsApi = {
   delete: (id: string) => apiFetch(`/events/${id}`, { method: 'DELETE' }),
   
   saveCarbonData: (id: string, data: any) => apiFetch(`/events/${id}/carbon`, { method: 'POST', body: JSON.stringify(data) }),
+};
+
+// Certificates API (Planner and above)
+export const certificatesApi = {
+  /** Issue a verifiable certificate for a saved event. Figures are recalculated on the server. */
+  issue: (eventId: string) =>
+    apiFetch<{ success: boolean; data: { certificate: { certificateNumber: string; verifyUrl: string; score: number } } }>(
+      '/planner/certificate', { method: 'POST', body: JSON.stringify({ eventId }) }
+    ),
+
+  /** Download the latest certificate PDF for an event. Returns null if unavailable. */
+  async downloadPdf(eventId: string): Promise<Blob | null> {
+    const headers: Record<string, string> = {};
+    const token = getAccessToken();
+    const orgId = getOrganizationId();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (orgId) headers['X-Organization-Id'] = orgId;
+    try {
+      const res = await fetch(`${API_URL}/planner/certificate/${encodeURIComponent(eventId)}/pdf`, { headers, credentials: 'include' });
+      return res.ok ? await res.blob() : null;
+    } catch {
+      return null;
+    }
+  },
 };
 
 // Costs API
@@ -320,3 +365,23 @@ export const api = {
     method: 'DELETE',
   }),
 };
+
+// Privacy & data rights (POPIA / GDPR) and the organisation activity log
+export const privacyApi = {
+  exportData: () => apiFetch<Record<string, unknown>>('/settings/export'),
+  deleteAccount: (password: string) =>
+    apiFetch<{ success: boolean }>('/settings/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ password, confirm: 'DELETE' }),
+    }),
+  getAuditLog: (limit = 100, offset = 0) =>
+    apiFetch<{ entries: Array<{ id: string; action: string; resource_type: string; user_email: string | null; ip_address: string | null; created_at: string }> }>(
+      `/settings/audit-log?limit=${limit}&offset=${offset}`
+    ),
+};
+
+/** Clear the in-memory session after the account is deleted. */
+export function clearSession() {
+  clearAuth();
+}
+

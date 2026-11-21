@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { query, transaction } from '../config/database';
 import { generateTokens, hashToken, verifyRefreshToken, JwtTokens, TokenPayload } from '../utils/jwt';
 import { config } from '../config';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'crypto';
 import { logger } from '../utils/logger';
 import { emailService } from './email.service';
 import { generateSecureToken } from '../utils/tokens';
@@ -137,29 +137,52 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
   });
 }
 
-export async function login(input: LoginInput): Promise<AuthResult> {
-  // Find user
+export class LoginLockedError extends Error {
+  constructor() { super('Too many failed sign-in attempts. Please wait 15 minutes and try again.'); }
+}
+
+async function recordLoginAttempt(email: string, ip: string | undefined, userAgent: string | undefined, success: boolean, reason?: string) {
+  try {
+    await query(
+      `INSERT INTO login_attempts (email, ip_address, user_agent, success, failure_reason) VALUES ($1, $2, $3, $4, $5)`,
+      [email, (ip || 'unknown').slice(0, 45), userAgent?.slice(0, 500) ?? null, success, reason ?? null]
+    );
+  } catch (error) {
+    logger.error('Failed to record login attempt', error);
+  }
+}
+
+export async function login(input: LoginInput, ctx: { ip?: string; userAgent?: string } = {}): Promise<AuthResult> {
+  const email = String(input.email || '').toLowerCase();
+
+  // Lockout: config.security.maxLoginAttempts failures within lockoutDuration.
+  const windowSeconds = Math.round(config.security.lockoutDuration / 1000);
+  const recent = await query<{ n: number }>(
+    `SELECT COUNT(*)::int AS n FROM login_attempts
+      WHERE email = $1 AND success = false AND created_at > NOW() - ($2 || ' seconds')::interval`,
+    [email, String(windowSeconds)]
+  );
+  if ((recent[0]?.n ?? 0) >= config.security.maxLoginAttempts) {
+    await recordLoginAttempt(email, ctx.ip, ctx.userAgent, false, 'locked');
+    throw new LoginLockedError();
+  }
+
   const users = await query<any>(
     `SELECT id, email, password_hash, first_name, last_name, avatar_url, is_active
      FROM users WHERE email = $1`,
-    [input.email.toLowerCase()]
+    [email]
   );
-
-  if (users.length === 0) {
-    throw new Error('No account found with this email. Please sign up first.');
-  }
-
   const user = users[0];
 
-  if (!user.is_active) {
-    throw new Error('Account is deactivated');
-  }
-
-  // Verify password
-  const isValidPassword = await bcrypt.compare(input.password, user.password_hash);
-  if (!isValidPassword) {
+  // One generic message for unknown email, wrong password, OAuth-only account or
+  // deactivated account, so the response never reveals whether an email is registered.
+  const valid = !!user && !!user.password_hash && user.is_active &&
+    (await bcrypt.compare(String(input.password || ''), user.password_hash));
+  if (!valid) {
+    await recordLoginAttempt(email, ctx.ip, ctx.userAgent, false, !user ? 'unknown_email' : !user.is_active ? 'inactive' : 'bad_password');
     throw new Error('Invalid email or password');
   }
+  await recordLoginAttempt(email, ctx.ip, ctx.userAgent, true);
 
   // Get user's primary organization
   const orgs = await query<any>(

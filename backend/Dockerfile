@@ -1,45 +1,48 @@
 # Build stage
-FROM node:20-alpine AS builder
+FROM node:20.18-alpine AS builder
 
 WORKDIR /app
 
-# Install dependencies
+# Install dependencies exactly as locked
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 # Copy source and build
 COPY . .
 RUN npm run build
 
 # Production stage
-FROM node:20-alpine AS production
+FROM node:20.18-alpine AS production
 
 WORKDIR /app
 
-# Install netcat for wait-for-it
-RUN apk add --no-cache bash netcat-openbsd
+# bash + netcat for wait-for-it, curl for the health check
+RUN apk add --no-cache bash netcat-openbsd curl
 
-# Copy package files and install production deps
+# Production dependencies only
 COPY package*.json ./
-RUN npm install --production
+RUN npm ci --omit=dev && npm cache clean --force
 
-# Copy built files
+# Built files and SQL migrations
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/src/migrations/*.sql ./dist/migrations/
 
-# Copy scripts
+# Scripts
 COPY scripts/ ./scripts/
 RUN chmod +x ./scripts/*.sh
 
-# Create logs directory
-RUN mkdir -p logs
+# Logs directory owned by the unprivileged user
+RUN mkdir -p logs && chown -R node:node /app/logs
 
-# Set environment
 ENV NODE_ENV=production
 ENV PORT=8035
 
+# Run as the unprivileged "node" user that ships with the image
+USER node
+
 EXPOSE 8035
 
-# Use entrypoint script
-ENTRYPOINT ["./scripts/entrypoint.sh"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS "http://localhost:${PORT}/api/health" || exit 1
 
+ENTRYPOINT ["./scripts/entrypoint.sh"]

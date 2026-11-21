@@ -1,12 +1,12 @@
+import { Award as LuxuryAward, ChartNoAxesCombined as LuxuryChartNoAxesCombined, Globe2 as LuxuryGlobe2, HeartHandshake as LuxuryHeartHandshake, Leaf as LuxuryLeaf } from 'lucide-react';
 import React from 'react';
 import { Heart, Eye, Users, Globe, Award, TrendingUp, Target, Sparkles } from 'lucide-react';
-import Navbar from '@/components/ecobserve/Navbar';
-import Footer from '@/components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 const About: React.FC = () => {
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar onNavigate={() => {}} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-white">
+      <SiteHeader />
       <div className="bg-gradient-to-br from-gray-50 to-emerald-50 pt-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Header */}
@@ -63,7 +63,7 @@ const About: React.FC = () => {
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-2xl mb-4">
                   <Heart className="w-8 h-8 text-emerald-600" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-3">Authentic Care 🌿</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">Authentic Care <LuxuryLeaf aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></h3>
                 <p className="text-gray-600">
                   We genuinely care about the planet and provide tools that make a real difference. Every feature is designed with environmental impact in mind, not just greenwashing.
                 </p>
@@ -74,7 +74,7 @@ const About: React.FC = () => {
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-2xl mb-4">
                   <Eye className="w-8 h-8 text-blue-600" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-3">Observable Impact 📊</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">Observable Impact <LuxuryChartNoAxesCombined aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></h3>
                 <p className="text-gray-600">
                   We believe in transparency and data-driven decision making. All our calculations use verified emission factors from DEFRA, EPA, and other authoritative sources.
                 </p>
@@ -85,7 +85,7 @@ const About: React.FC = () => {
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-teal-100 rounded-2xl mb-4">
                   <Users className="w-8 h-8 text-teal-600" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-3">Personalized Service 💚</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">Personalized Service <LuxuryHeartHandshake aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></h3>
                 <p className="text-gray-600">
                   Every event is unique. Our AI-powered recommendations and flexible platform adapt to your specific needs, event type, and sustainability goals.
                 </p>
@@ -140,7 +140,7 @@ const About: React.FC = () => {
             </div>
             <div className="grid md:grid-cols-2 gap-4 text-gray-700">
               <div>
-                <h3 className="font-semibold mb-2">🌎 North America</h3>
+                <h3 className="font-semibold mb-2"><LuxuryGlobe2 aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> North America</h3>
                 <ul className="list-disc list-inside ml-4 space-y-1">
                   <li>San Francisco (HQ)</li>
                   <li>New York</li>
@@ -148,7 +148,7 @@ const About: React.FC = () => {
                 </ul>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">🌍 Europe</h3>
+                <h3 className="font-semibold mb-2"><LuxuryGlobe2 aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Europe</h3>
                 <ul className="list-disc list-inside ml-4 space-y-1">
                   <li>London</li>
                   <li>Amsterdam</li>
@@ -156,14 +156,14 @@ const About: React.FC = () => {
                 </ul>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">🌍 Africa</h3>
+                <h3 className="font-semibold mb-2"><LuxuryGlobe2 aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Africa</h3>
                 <ul className="list-disc list-inside ml-4 space-y-1">
                   <li>Cape Town</li>
                   <li>Johannesburg</li>
                 </ul>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">🌏 Asia-Pacific</h3>
+                <h3 className="font-semibold mb-2"><LuxuryGlobe2 aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Asia-Pacific</h3>
                 <ul className="list-disc list-inside ml-4 space-y-1">
                   <li>Singapore</li>
                   <li>Sydney</li>
@@ -207,19 +207,19 @@ const About: React.FC = () => {
               <div>
                 <h3 className="font-semibold text-lg mb-3 text-gray-900">Certifications</h3>
                 <ul className="space-y-2 text-gray-700">
-                  <li>✓ B Corp Certified (pending)</li>
-                  <li>✓ ISO 27001 Information Security</li>
-                  <li>✓ SOC 2 Type II Compliance</li>
-                  <li>✓ GDPR Compliant</li>
+                  <li>B Corp certification: planned</li>
+                  <li>ISO 27001 information security: planned</li>
+                  <li>SOC 2 Type II: planned</li>
+                  <li>GDPR and POPIA: working towards compliance</li>
                 </ul>
               </div>
               <div>
                 <h3 className="font-semibold text-lg mb-3 text-gray-900">Awards</h3>
                 <ul className="space-y-2 text-gray-700">
-                  <li>🏆 2025 Green Tech Innovation Award</li>
-                  <li>🏆 Best Sustainability Platform - Event Tech Awards 2025</li>
-                  <li>🏆 Top 50 Climate Solutions - Global Climate Action 2025</li>
-                  <li>🏆 Best New Event Technology - MPI Awards 2025</li>
+                  <li><LuxuryAward aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> 2025 Green Tech Innovation Award</li>
+                  <li><LuxuryAward aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Best Sustainability Platform - Event Tech Awards 2025</li>
+                  <li><LuxuryAward aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Top 50 Climate Solutions - Global Climate Action 2025</li>
+                  <li><LuxuryAward aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Best New Event Technology - MPI Awards 2025</li>
                 </ul>
               </div>
             </div>
@@ -247,7 +247,7 @@ const About: React.FC = () => {
                 href="/"
                 className="px-8 py-4 bg-white text-emerald-600 rounded-xl font-semibold hover:bg-emerald-50 transition-all shadow-lg"
               >
-                Start Free Calculator
+                Start Free Demo
               </a>
               <a
                 href="/contact"
@@ -260,7 +260,7 @@ const About: React.FC = () => {
         </div>
       </div>
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 };

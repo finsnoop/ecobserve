@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Search, HelpCircle, Calculator, DollarSign, BarChart3, Calendar, Lightbulb, Award, Shield, Globe } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '@/components/ecobserve/Navbar';
-import Footer from '@/components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 interface FAQItem {
   question: string;
@@ -37,7 +36,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Carbon Calculator',
     question: 'How accurate are the carbon footprint calculations?',
-    answer: 'Our calculations are based on industry-leading emission factors from the GHG Protocol, ISO 14064 standards, EPA data, and peer-reviewed research. We use location-specific factors where available and regularly update our database. For most events, accuracy is within ±15% of professional carbon audits. For higher precision, we recommend our Premium tier which includes custom emission factors and third-party verification.'
+    answer: 'EcobServe produces planning-grade estimates. Each emission factor comes from a published source (DEFRA/DESNZ conversion factors, US EPA, IPCC AR6 and national grid data) and is listed with its source and version on your report. The grid factor for venue electricity depends on the country you choose, and every result shows a data-quality score: results built on metered or invoiced data are more precise than results built on defaults. EcobServe results are not a third-party verification or audit.'
   },
   {
     category: 'Carbon Calculator',
@@ -157,7 +156,12 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Carbon Offsetting',
     question: 'What certifications can I earn for sustainable events?',
-    answer: 'EcobServe helps you achieve: ISO 20121 (Event Sustainability Management), LEED certification (for venues), Carbon Neutral certification (PAS 2060 standard), Green Seal certification, and industry-specific certifications (MPI Sustainable Event Standards, APEX/ASTM standards). Our reports provide the documentation needed for certification applications, and we guide you through the requirements.'
+    answer: 'EcobServe does not issue certifications itself. Its measurement reports and ISO 20121 evidence pack provide data that can support your applications for schemes such as ISO 20121 (event sustainability management) and the APEX/ASTM event standards. Certification is always granted by the scheme or an accredited certification body. EcobServe certificates state your measured footprint; they do not certify an event as carbon neutral.'
+  },
+  {
+    category: 'Carbon Offsetting',
+    question: 'What can I say publicly with an EcobServe certificate?',
+    answer: 'You can say: "This event was measured with EcobServe: X t CO2e, Y kg per attendee", "we cut emissions by Z% against our [year] baseline", and, once credits are retired on a registry, "we contributed to [project] by retiring N verified credits (registry serial …)". Avoid: "carbon neutral", "climate neutral", "net zero event" or "CO2 offset" based on buying credits. From 27 September 2026 these offset-based claims are banned for products and services marketed to EU consumers (Directive (EU) 2024/825), and the SA Advertising Regulatory Board requires environmental claims to be substantiated. Always say whether figures are estimated, planned or measured, and that they are not third-party verified unless they are.'
   },
 
   // Technical & Data
@@ -254,8 +258,8 @@ const FAQPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
-      <Navbar onNavigate={(section) => navigate('/')} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+      <SiteHeader />
 
       {/* Hero Section */}
       <div className="pt-24 pb-12 px-4 sm:px-6 lg:px-8">
@@ -434,7 +438,7 @@ const FAQPage: React.FC = () => {
         </div>
       </div>
 
-      <Footer />
+      <SiteFooter />
     </div>
   );
 };
