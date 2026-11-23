@@ -409,6 +409,8 @@ Potential Reduction = Industry_Avg - Your_Carbon_per_Attendee (if negative, you'
 ## 2. Cost & Savings Calculator
 
 ### 2.1 Overview
+All savings percentages and multipliers in this section are EcobServe planning assumptions (see the status notes), not published industry figures.
+
 The Cost & Savings Calculator compares **traditional event costs** vs. **sustainable event costs**, calculating potential savings, ROI, and financial incentives. All calculations are region-specific with local currency support.
 
 ---
@@ -427,8 +429,7 @@ Actual_Savings = Max_Potential_Savings × Sustainability_Multiplier × Category_
 - `advanced` (0.9× multiplier): Deep integration of sustainability
 - `comprehensive` (1.0× multiplier): Industry-leading implementation
 
-**Data Source:**
-- **GMIC (Green Meeting Industry Council)** - Implementation maturity models
+**Status of these values:** EcobServe planning assumptions, not taken from a published source. Replace them with supplier quotes for real decisions.
 
 ---
 
@@ -475,10 +476,7 @@ Actual_Savings = Max_Potential_Savings × Sustainability_Multiplier × Category_
 - **Donation programs**: 25%
 - **Reusable serviceware**: 45%
 
-**Data Source:**
-- **McKinsey Sustainability Practice** - Event Industry Cost Studies
-- **US Green Building Council (USGBC)** - LEED ROI Analysis
-- **Carbon Trust** - Event Sustainability Business Case Reports
+**Status of these values:** EcobServe planning assumptions, not taken from a published source. Replace them with supplier quotes for real decisions.
 
 ---
 

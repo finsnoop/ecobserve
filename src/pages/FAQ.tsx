@@ -73,7 +73,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Cost & Savings',
     question: 'What tax incentives are available for sustainable events?',
-    answer: 'For South African organisations, EcobServe estimates the Section 12L energy-efficiency allowance and the Section 12B renewable energy allowance, and shows the avoided carbon cost at the current carbon tax rate (R308 per tonne from 1 January 2026). Deductions are converted to tax saved at the 27% corporate rate. Section 12L requires a SANEDI-registered measurement and verification report, and the carbon tax applies directly only to registered carbon-tax payers. Always confirm with a registered tax practitioner.'
+    answer: 'For South African organisations, EcobServe estimates the Section 12L energy-efficiency allowance (available until 31 December 2030) and the Section 12B renewable energy allowance (100% in year one for solar PV up to 1 MW, otherwise 50/30/20 per the SARS IT39 guide), and shows the avoided carbon cost at the current carbon tax rate (R308 per tonne from 1 January 2026). Deductions are converted to tax saved at the 27% corporate rate. Section 12L requires a SANEDI-registered measurement and verification report, and the carbon tax applies directly only to registered carbon-tax payers. Always confirm with a registered tax practitioner.'
   },
   {
     category: 'Cost & Savings',

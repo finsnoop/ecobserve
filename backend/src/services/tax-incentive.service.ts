@@ -40,7 +40,7 @@ interface TaxIncentiveResult {
 
 /** SA corporate income tax rate (27% for years of assessment ending on or after 31 March 2023). */
 const CORPORATE_TAX_RATE = 0.27;
-/** Section 12L allowance per kWh saved. */
+/** Section 12L allowance per kWh saved (2015 amendment, reported by Cliffe Dekker Hofmeyr; confirm with SARS). */
 const SECTION_12L_RAND_PER_KWH = 0.95;
 /** South African grid factor from the shared factor library (kg CO2e per kWh, with its source). */
 const ZA_GRID = gridFactor('ZA');
@@ -88,8 +88,8 @@ export async function calculateTaxIncentives(input: TaxIncentiveInput): Promise<
 
     const assumptions = [
       `kWh saved estimated from carbon reduction at ${ESKOM_GRID_KG_PER_KWH} kg CO2e/kWh (SA grid: ${ZA_GRID.source}, ${ZA_GRID.year}).`,
-      'Section 12L requires measurement and verification by a SANEDI-accredited professional; confirm the incentive is still in force for your year of assessment.',
-      '30% of the investment is assumed to be renewable energy equipment, with a 50% first-year allowance.',
+      'Section 12L runs to 31 December 2030 (Department of Electricity and Energy, 14 Aug 2025) and needs measurement and verification by a SANEDI-accredited professional. The R0.95/kWh rate is from the 2015 amendment as reported by Cliffe Dekker Hofmeyr; confirm the rate in force with SARS.',
+      'EcobServe assumption: 30% of the investment is renewable energy equipment. Section 12B (SARS guide IT39) allows 100% in year one for solar PV up to 1 MW, otherwise 50%/30%/20%; the estimate uses the 50% first-year rate.',
       `Tax saving = deduction x ${CORPORATE_TAX_RATE * 100}% corporate income tax rate.`,
       price
         ? `Avoided carbon cost uses the ${price.year} SA carbon tax rate of R${price.ratePerTonne}/t and is a direct saving only for registered carbon-tax payers.`
