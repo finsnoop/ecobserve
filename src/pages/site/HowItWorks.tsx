@@ -150,7 +150,7 @@ const HowItWorks: React.FC = () => {
             <div className="s-output" data-reveal>
               <i style={{ background: 'var(--teal-300)' }} />
               <h3>Published factors</h3>
-              <p>Every calculation uses emission factors from DESNZ/DEFRA, the US EPA and IPCC AR6. <Link to="/methodology" className="s-link" style={{ fontSize: 15 }}>See the methodology</Link></p>
+              <p>Quick estimates use documented EcobServe default assumptions; detailed measurement uses DESNZ 2025 factors and country grid data. <Link to="/methodology" className="s-link" style={{ fontSize: 15 }}>See the methodology</Link></p>
             </div>
             <div className="s-output" data-reveal data-d="1">
               <i style={{ background: 'var(--mustard-300)' }} />

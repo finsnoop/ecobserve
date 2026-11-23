@@ -1,6 +1,6 @@
 # EcobServe Calculator Methodology & Mathematical Formulas
 
-**Version:** 3.0  
+**Version:** 3.1  
 **Last Updated:** November 21, 2026  
 **Author:** EcobServe Engineering Team  
 
@@ -47,21 +47,36 @@ The detailed engine is used for the Estimate, Plan and Measure modes, survey-bas
 Electricity_kg = kWh × Grid_factor(country)                       (location-based)
 Market_kg      = kWh × Grid_factor × (1 − certified_renewable_share)   (only with certificate evidence)
 Fallback kWh   = floor_area_m² × hours_per_day × days × intensity  (data quality = estimate)
-               intensity default: indoor/hybrid 0.08, outdoor 0.01 kWh/m²/h
-Fuels_kg       = litres or kWh × fuel factor (diesel 2.70 kg/L, petrol 2.35 kg/L, LPG 1.56 kg/L, gas 0.183 kg/kWh)
+               intensity: indoor/hybrid 0.08, outdoor 0.01 kWh/m²/h; hours 10/day   [EcobServe assumptions]
+Fuels_kg       = litres or kWh × fuel factor (diesel 2.66155 kg/L, petrol 2.33984 kg/L, LPG 1.55713 kg/L,
+                 natural gas 0.18296 kg/kWh)                                   [DESNZ 2025]
 ```
 
-Grid factors are set per country. For example, South Africa (Eskom) is 0.95 kg/kWh, Kenya 0.09 and the UK 0.207. Countries without a specific factor use the world average (0.48) and the report shows a warning. A renewable share entered **without** certificate evidence is ignored.
+Grid factors come from one dataset for every country: the carbon intensity of electricity generation published by Ember and the Energy Institute through Our World in Data, latest year per country (212 countries, including all 54 African countries). Examples: South Africa 0.699 kg/kWh (2025), Kenya 0.095, Nigeria 0.456, Namibia 0.049, UK 0.217. Countries without data use the world value (0.458) and the report shows a warning. A renewable share entered **without** certificate evidence is ignored.
+
+National utilities may publish a different "grid emission factor" for Scope 2 reporting (for example a factor per kWh sent out). EcobServe uses the single cited dataset above for consistency across countries.
 
 ### 0.3 Travel
 
 ```
 Public transport and flights:  kg = people × one_way_km × (2 if return) × factor (kg per passenger-km)
-Cars and motorbikes:           kg = (people ÷ occupancy) × km × factor (kg per vehicle-km); occupancy default 1.5
-Electric cars:                 kg = vehicle-km × 0.18 kWh/km × Grid_factor(event country)
+Cars and motorbikes:           kg = (people ÷ occupancy) × km × factor (kg per vehicle-km); occupancy 1.5 [EcobServe assumption]
+Electric cars:                 kg = vehicle-km × 0.207 kWh/km × Grid_factor(event country)
+                               (0.207 = DESNZ 2025 average BEV 0.03663 kg/km ÷ UK grid 0.177 kg/kWh)
 ```
 
-- **Flights.** Factors are split by length (domestic, short-haul, long-haul) and by cabin class. By default they include the extra warming effect of high-altitude emissions, as DESNZ factors do. Organisers can switch this off; the figure without it is the with-effect value ÷ 1.9.
+| Mode | kg CO₂e per unit (DESNZ 2025) |
+|---|---|
+| Domestic flight | 0.22928 per pkm with RF (0.13552 without) |
+| Short-haul economy / business | 0.12576 / 0.18863 with RF |
+| Long-haul economy / premium / business / first | 0.11704 / 0.18726 / 0.3394 / 0.46814 with RF |
+| National rail / international rail / light rail | 0.03546 / 0.00446 / 0.0286 per pkm |
+| Coach / local bus / taxi | 0.02776 / 0.10385 / 0.14861 per pkm |
+| Car petrol / diesel / hybrid / unknown | 0.16272 / 0.17304 / 0.12825 / 0.16725 per vehicle-km |
+| Motorbike | 0.11367 per vehicle-km |
+| Minibus taxi | 0.0213 per pkm: average diesel van 0.25561 kg/km ÷ 12 passengers (occupancy is an EcobServe assumption) |
+
+- **Flights.** By default the factors include the extra warming effect of high-altitude emissions (DESNZ "with RF"). Organisers can switch this off; the report then uses the DESNZ "without RF" factors and always shows both figures.
 - **Survey data.** Anonymous attendee responses are grouped by mode and scaled to full attendance (attendees ÷ responses). The response rate is printed on the report.
 - **Travel data quality:**
   - Response rate ≥ 50% → *primary*
@@ -71,26 +86,35 @@ Electric cars:                 kg = vehicle-km × 0.18 kWh/km × Grid_factor(eve
 ### 0.4 Accommodation
 
 ```
-kg = room-nights × hotel factor(country)     e.g. ZA 44.4, UK 10.4, US 16.1 kg per room-night; global 20.6
+kg = room-nights × hotel factor(country)     DESNZ 2025 "hotel stay": e.g. ZA 51.4, UK 10.4, US 16.1, Egypt 44.2 kg per room-night
 ```
 
-### 0.5 Food & drink
+Countries not covered by DESNZ use 32.1 kg, the median of the 39 DESNZ country and city hotel factors (derived by EcobServe).
+
+### 0.5 Food
 
 ```
-kg = Σ meals by type × per-meal factor  (beef 7.0, other meat 3.0, fish 2.5, vegetarian 1.7, vegan 1.1, snack 0.5)
-   + Σ drinks by type × per-serving factor (hot 0.15, soft 0.2, alcoholic 0.6, bottled water 0.15)
+kg = Σ meals by type × per-meal factor
+     meat-heavy 3.25, mixed with meat 2.31, fish 1.57, vegetarian 1.38, vegan 0.82 kg CO₂e per meal
 ```
+
+Per-meal factors are one third of the daily dietary emissions reported by Scarborough et al. (2023, *Nature Food* 4:565–574, Table 2) for high meat-eaters, medium meat-eaters, fish-eaters, vegetarians and vegans, converted to CO₂e with IPCC AR6 GWP100 (CH₄ 27.0, N₂O 273). The diet figures include drinks, so drinks are not counted separately.
 
 ### 0.6 Materials, freight, waste, water, digital
 
 ```
 Materials kg = (kg of material ÷ expected uses) × material factor   (reusable stands are allocated over their uses)
-Freight kg   = tonnes × km × mode factor (HGV 0.107, van 0.60, rail 0.028, sea 0.016, air 1.13 kg/tonne-km)
-Waste kg     = Σ kg by treatment × factor (landfill 0.467, food to landfill 0.627, recycling 0.021, compost 0.009, donation 0)
+               paper 1.345, average plastics 3.172, textiles 22.31, wood 0.2695, aluminium 9.116, steel 2.864, glass 1.403 kg/kg
+Freight kg   = tonnes × km × factor (HGV 0.10163, van 0.6313, rail 0.02779, sea 0.01612, air 0.89939 kg/tonne-km)
+Waste kg     = Σ kg by treatment × factor (C&I landfill 0.52053, food to landfill 0.70031, recycling 0.00469,
+               composting 0.00898, anaerobic digestion 0.00898, incineration with energy recovery 0.00469 kg/kg;
+               donated food 0 [EcobServe assumption])
 Diversion %  = kg not sent to landfill ÷ total kg
-Water kg     = m³ × 0.421 (supply 0.149 + treatment 0.272)
-Digital kg   = viewer-hours × 0.055
+Water kg     = m³ × 0.36218 (supply 0.1913 + treatment 0.17088)
+Digital kg   = viewer-hours × 0.055 (Carbon Trust 2021, Europe average)
 ```
+
+Materials, freight, waste and water factors are DESNZ 2025 values (material use: primary production; waste disposal). DESNZ attributes the benefit of recycling to the material's next user, so recycling and incineration factors cover only collection and processing.
 
 ### 0.7 Data quality and uncertainty
 
@@ -98,43 +122,40 @@ Each category is tagged with a data-quality level. The tag is either chosen by t
 
 ```
 Data quality score  = Σ(kg × weight) ÷ total kg × 100     weight: primary 1, secondary 0.5, estimate 0
-Uncertainty (kg)    = √ Σ (category kg × u)²               u: primary 5%, secondary 15%, estimate 30%
+Uncertainty (kg)    = √ Σ (category kg × u)²               u: primary 5%, secondary 15%, estimate 30%  [EcobServe assumptions]
 Reported range      = total ± uncertainty
 ```
 
 ### 0.8 Green score in v2
 
-The published benchmarks (§3.2) cover venue, food, travel and materials. To keep the comparison like-for-like, the v2 green score uses only those four categories (energy, travel, catering and materials) per attendee, on the same piecewise curve as §5.1. The full total and the "n of 9" coverage are always shown next to the score.
+The EcobServe reference bands (§3.2) were set for venue, food, travel and materials. To keep the comparison like-for-like, the v2 green score uses only those four categories (energy, travel, catering and materials) per attendee, on the same piecewise curve as §5.1. The full total and the "n of 9" coverage are always shown next to the score.
 
 ### 0.9 Worked example (also a unit test)
 
-A 2-day, 200-person conference in Johannesburg, Measure mode:
+A 2-day, 200-person conference in Johannesburg, Measure mode, factor set 2026.2:
 
 | Line | Calculation | kg CO₂e |
 |---|---|---|
-| Electricity | 5,000 kWh × 0.95 | 4,750.00 |
-| Generator diesel | 200 L × 2.70 | 540.00 |
-| Car travel | 150 people ÷ 1.5 = 100 cars × 60 km × 0.16391 | 983.46 |
-| Domestic flights | 50 × 2,600 km × 0.27258 | 35,435.40 |
-| Hotels | 100 room-nights × 44.4 | 4,440.00 |
-| Meals | 400 vegetarian × 1.7 + 200 other meat × 3.0 | 1,280.00 |
-| Hot drinks | 400 × 0.15 | 60.00 |
-| Waste | 100 kg landfill + 50 kg recycling + 50 kg compost | 48.20 |
-| Water | 20 m³ × 0.421 | 8.42 |
-| **Total** | | **47,545.48** (237.7 kg per attendee) |
+| Electricity | 5,000 kWh × 0.699 | 3,495.00 |
+| Generator diesel | 200 L × 2.66155 | 532.31 |
+| Car travel | 150 people ÷ 1.5 = 100 cars × 60 km × 0.16272 | 976.32 |
+| Domestic flights | 50 × 2,600 km × 0.22928 | 29,806.40 |
+| Hotels | 100 room-nights × 51.4 | 5,140.00 |
+| Meals | 400 vegetarian × 1.38 + 200 mixed with meat × 2.31 | 1,014.00 |
+| Waste | 100 kg landfill × 0.52053 + 50 kg recycling × 0.00469 + 50 kg compost × 0.00898 | 52.74 |
+| Water | 20 m³ × 0.36218 | 7.24 |
+| **Total** | | **41,024.01** (205.1 kg per attendee) |
 
 ### 0.10 Factor sources and review status
 
-Factor set **2026.1** draws on:
+Factor set **2026.2** was reviewed on 21 November 2026. Every value was taken from the source file named next to it in `backend/src/shared/factors.ts`:
 
-- UK DESNZ/DEFRA GHG conversion factors (2024)
-- Ember yearly electricity data (2023)
-- The Eskom integrated report
-- Poore & Nemecek (2018) and Scarborough et al. (2023) for food
-- The Cornell Hotel Sustainability Benchmarking index
-- The Carbon Trust (2021) for streaming
+- UK DESNZ, *Greenhouse gas reporting: conversion factors 2025*, flat file v1 (June 2025): fuels, travel, hotels, materials, freight, waste, water.
+- Ember and Energy Institute via Our World in Data energy dataset: grid electricity by country (latest year available, 2022–2025).
+- Scarborough et al. (2023), *Nature Food*, Table 2: food.
+- Carbon Trust (2021), *Carbon impact of video streaming*: streaming.
 
-**Status: pending source review.** The values were transcribed as approximations and must be checked against each source spreadsheet before results are published externally (production plan OPS-01). Until then, reports say "pending source review". After the review, set `reviewed: true` in `factors.ts` and release the set as 2026.2.
+Values that are EcobServe assumptions rather than published factors (floor-area intensity, hours per day, car and minibus occupancy, the hotel fallback, uncertainty percentages and the donated-food factor) are labelled as such in the factor file and on reports. Set 2026.1 contained unreviewed approximations and was never released. Next review: when DESNZ publishes the 2026 factors (June 2026 per the 2025 file) and each January thereafter (OPS-01).
 
 ### 0.11 Limitations
 
@@ -149,7 +170,7 @@ Factor set **2026.1** draws on:
 ## 1. Event Footprint Calculator
 
 ### 1.1 Overview
-The Event Footprint Calculator estimates the environmental impact of events across four categories: **Venue**, **Food & Beverage (F&B)**, **Transport**, and **Materials**. All calculations return metrics in **kg CO₂e** (carbon dioxide equivalent), **liters of water**, and **kg of waste**.
+The quick Event Footprint Calculator gives a first estimate using EcobServe default assumptions (see the status notes below); detailed measurement (§0) uses published emission factors. It estimates the environmental impact of events across four categories: **Venue**, **Food & Beverage (F&B)**, **Transport**, and **Materials**. All calculations return metrics in **kg CO₂e** (carbon dioxide equivalent), **liters of water**, and **kg of waste**.
 
 ---
 
@@ -179,10 +200,7 @@ Venue CO₂ = Base_Venue_Factor × Size_Multiplier × Duration_Days × Energy_So
   - `renewable` (certified green power): 0.15×
   - `solar` (on-site solar panels): 0.1×
 
-**Data Source:**  
-- **DEFRA (UK Department for Environment, Food & Rural Affairs)** 2025 Emission Factors
-- **EPA (U.S. Environmental Protection Agency)** Commercial Building Energy Consumption Survey (CBECS)
-- **Eskom South Africa** grid emission factor: **0.95 kg CO₂e per kWh** (coal-dominated grid)
+**Status of these factors:** EcobServe default assumptions for the quick estimate. They are simplified values chosen by EcobServe and are **not taken from a published source**. For results based on published emission factors, use detailed measurement (§0).
 
 **Example Calculation:**
 ```
@@ -211,15 +229,7 @@ F&B CO₂ = Guests × (Meal_Type_Factor + Beverage_Factor)
 - `premium` (specialty beverages): 3.0 kg CO₂e
 - `alcohol_heavy` (full bar service): 5.0 kg CO₂e
 
-**Data Source:**  
-- **World Resources Institute (WRI)** - Protein Scorecard (2024)
-- **Our World in Data** - Environmental Impacts of Food Production
-- **Carbon Trust** Food & Drink Carbon Footprinting Standard
-- Studies show:
-  - **Beef**: 60 kg CO₂e per kg protein
-  - **Lamb**: 24 kg CO₂e per kg protein
-  - **Poultry**: 6 kg CO₂e per kg protein
-  - **Legumes/Tofu**: 2 kg CO₂e per kg protein
+**Status of these factors:** EcobServe default assumptions for the quick estimate. They are simplified values chosen by EcobServe and are **not taken from a published source**. For results based on published emission factors, use detailed measurement (§0).
 
 **Example Calculation:**
 ```
@@ -246,10 +256,7 @@ Transport CO₂ = Attendees × Avg_Distance_km × Transport_Mode_Factor × Shutt
 - If shuttle provided: **0.6×** (40% reduction via shared transport)
 - No shuttle: **1.0×**
 
-**Data Source:**
-- **UK DEFRA GHG Conversion Factors 2025**
-- **EPA Greenhouse Gas Equivalencies Calculator**
-- **International Energy Agency (IEA)** Transport CO₂ Emissions Database
+**Status of these factors:** EcobServe default assumptions for the quick estimate. They are simplified values chosen by EcobServe and are **not taken from a published source**. For results based on published emission factors, use detailed measurement (§0).
 
 **Example Calculation:**
 ```
@@ -285,10 +292,7 @@ Materials CO₂ = (Printed_Materials_Factor × (Guests/10)) + Decorations_Factor
 **Digital Alternatives Bonus:**
 - Full digital event app: **-0.5 kg CO₂e per guest**
 
-**Data Source:**
-- **Paper Task Force** - Life Cycle Analysis of Paper Production
-- **EPA WARM Model** (Waste Reduction Model) - Material carbon intensities
-- **European Paper Industry** - Carbon footprint data (2024)
+**Status of these factors:** EcobServe default assumptions for the quick estimate. They are simplified values chosen by EcobServe and are **not taken from a published source**. For results based on published emission factors, use detailed measurement (§0).
 
 **Example Calculation:**
 ```
@@ -310,10 +314,7 @@ Water (liters) = (Guests × 80) + (Venue_CO₂ × 2) + (Materials_CO₂ × 5)
 - **Venue Energy Water**: 2 liters per kg CO₂ (cooling, HVAC condensation)
 - **Materials Production Water**: 5 liters per kg CO₂ (paper/textile manufacturing)
 
-**Data Source:**
-- **Water Footprint Network** - Product Water Footprints Database
-- **FAO (Food and Agriculture Organization)** - Water use in food production
-- Paper production: ~10 liters per kg of paper
+**Status of these factors:** EcobServe default assumptions for the quick estimate. They are simplified values chosen by EcobServe and are **not taken from a published source**. For results based on published emission factors, use detailed measurement (§0).
 
 ---
 
@@ -329,9 +330,7 @@ Waste (kg) = (Guests × 1.5) + (Swag_Bags × Guests × 0.3) + (Decorations_Facto
 - **Swag Bag Waste**: 0.3 kg per guest (packaging, unwanted items)
 - **Decoration Waste**: 50% of decoration carbon becomes physical waste
 
-**Data Source:**
-- **EPA Municipal Solid Waste Data** - Event waste characterization studies
-- Average event: 2-3 kg waste per attendee (pre-sustainability measures)
+**Status of these factors:** EcobServe default assumptions for the quick estimate. They are simplified values chosen by EcobServe and are **not taken from a published source**. For results based on published emission factors, use detailed measurement (§0).
 
 ---
 
@@ -373,37 +372,13 @@ Implemented in `src/lib/carbonData.ts` (`computeGreenScore`) and mirrored in
 - **Virtual Event**: 0.5-2 kg CO₂e
 - **Best-in-class Sustainable Event**: < 30 kg CO₂e per attendee
 
-**Data Source:**
-- **ISO 20121** - Event Sustainability Management System Standard
-- **GMIC (Green Meeting Industry Council)** - Carbon benchmarking studies
+**Status of these factors:** EcobServe default assumptions for the quick estimate. They are simplified values chosen by EcobServe and are **not taken from a published source**. For results based on published emission factors, use detailed measurement (§0).
 
 ---
 
-### 1.9 Carbon Offset Cost Calculation
+### 1.9 Carbon Credits (no price estimates)
 
-**Formula:**
-```
-Offset Cost = (Total_CO₂_kg / 1000) × Carbon_Credit_Price_per_Tonne
-```
-
-**Carbon Credit Pricing (2026 market rates):**
-- **Voluntary Market Average**: $25 USD per tonne CO₂e
-- **Gold Standard Certified**: $35 USD per tonne CO₂e
-- **VCS (Verified Carbon Standard)**: $30 USD per tonne CO₂e
-- **Premium Projects** (co-benefits): $50 USD per tonne CO₂e
-- **South Africa Projects**: R180-250 per tonne (ZAR)
-
-**Data Source:**
-- **Ecosystem Marketplace** - State of Voluntary Carbon Markets Report 2025
-- **Carbon Credit Capital** - Market pricing database
-- **South African National Carbon Registry**
-
-**Example Calculation:**
-```
-Event total: 1,650 kg CO₂e
-Using Gold Standard credits at $35/tonne:
-= (1,650 / 1000) × 35 = 1.65 × 35 = $57.75 USD
-```
+EcobServe does not show estimated carbon credit prices: earlier versions listed "2026 market rates" without a verifiable source, and they were removed (Nov 2026). Credit purchasing stays disabled until each purchase is paid for and retired on a registry with a serial number (production/OFFSET_FLOW_DESIGN.md). Retired credits are reported as a contribution, never as a reduction of the measured footprint.
 
 ---
 
@@ -856,35 +831,9 @@ IRR ≈ ((15,000 / 2,800) - 1) × 100 = (5.36 - 1) × 100 = 436%
 
 ### 3.1 Emission Factors Database
 
-**Primary Sources:**
-1. **UK DEFRA GHG Conversion Factors 2025**
-   - Comprehensive greenhouse gas emission factors
-   - Updated annually based on latest climate science
-   - Covers transport, energy, materials, waste
+Detailed measurement uses factor set 2026.2 (§0.10): UK DESNZ conversion factors 2025, Ember/Energy Institute grid intensity via Our World in Data, Scarborough et al. (2023) for food and the Carbon Trust (2021) for streaming. Global warming potentials are IPCC AR6 GWP100. Every report lists each factor used with its source.
 
-2. **EPA (U.S. Environmental Protection Agency)**
-   - GHG Equivalencies Calculator
-   - Commercial Buildings Energy Consumption Survey (CBECS)
-   - WARM Model (Waste Reduction Model)
-
-3. **IPCC (Intergovernmental Panel on Climate Change)**
-   - AR6 Report - Global Warming Potentials (GWP)
-   - Methodology for national GHG inventories
-
-4. **Eskom South Africa Grid Intensity**
-   - **0.95 kg CO₂e per kWh** (coal-dominated grid, 2026)
-   - Source: Eskom Integrated Report, South African Department of Energy
-
-**Food Emissions:**
-- **Our World in Data** - Environmental Impacts of Food
-- **World Resources Institute (WRI)** - Protein Scorecard
-- **Carbon Trust** - Food & Drink Standard
-- Peer-reviewed studies: Poore & Nemecek (2018) Science journal
-
-**Event Industry Benchmarks:**
-- **ISO 20121:2024** - Event Sustainability Management Systems
-- **GMIC (Green Meeting Industry Council)** - Best practices database
-- **MeetGreen** - Industry carbon benchmarking studies
+The quick calculator (§1) and the cost calculator (§2) use EcobServe default assumptions, labelled as such.
 
 ---
 
@@ -913,21 +862,9 @@ EcobServe events of the same type once at least 10 exist (`backend/src/services/
 1. **Gold Standard** - Co-benefit focused, high-integrity offsets
 2. **Verified Carbon Standard (VCS)** - Verra registry
 3. **Climate Action Reserve** - North American projects
-4. **South African National Carbon Registry** - Local projects
+4. **South African Carbon Offset Administration System (COAS)** - offsets eligible under the Carbon Tax Act
 
-**Pricing (2026 Market Rates):**
-| Certification | Price Range (USD/tonne) | ZAR/tonne |
-|---|---|---|
-| Voluntary Market Average | $20-30 | R360-540 |
-| Gold Standard | $30-45 | R540-810 |
-| VCS | $25-35 | R450-630 |
-| Premium Co-benefits | $45-65 | R810-1,170 |
-| South African Projects | $10-15 | R180-250 |
-
-**Source:**
-- Ecosystem Marketplace - State of Voluntary Carbon Markets 2025
-- Carbon Credit Capital - Price tracking database
-- South African National Carbon Offset Registry
+Prices are not published by EcobServe; see §1.9.
 
 ---
 
@@ -1078,18 +1015,18 @@ Tax deduction for energy efficiency savings, administered by SANEDI (South Afric
 
 **Formula:**
 ```
-Section_12L_Deduction = kWh_Saved × R0.95
+Section_12L_Deduction = kWh_Saved × R0.95 (allowance per kWh)
 
   Where:
-    kWh_Saved = Carbon_Reduction_kg / 0.95
-      → 0.95 kg CO₂e per kWh (Eskom grid emission factor)
+    kWh_Saved = Carbon_Reduction_kg / Grid_factor(ZA)
+      → 0.699 kg CO₂e per kWh (South Africa, factor set 2026.2: Ember/Energy Institute via Our World in Data)
 ```
 
 **Example:**
 ```
 Carbon Reduction: 1,000 kg CO₂e
-kWh Saved = 1,000 / 0.95 = 1,053 kWh
-Deduction = 1,053 × R0.95 = R1,000.35
+kWh Saved = 1,000 / 0.699 = 1,431 kWh
+Deduction = 1,431 × R0.95 = R1,359.08 (tax saved at 27% = R366.95)
 ```
 
 **Eligibility:**
@@ -1207,13 +1144,13 @@ Event Details:
 - Renewable Equipment Investment: R15,000 (30% of total)
 
 Section 12L:
-  kWh Saved = 2,000 / 0.95 = 2,105 kWh
-  Deduction = 2,105 × R0.95 = R2,000 → tax saved R2,000 × 27% = R540
+  kWh Saved = 2,000 / 0.699 = 2,861 kWh
+  Deduction = 2,861 × R0.95 = R2,718 → tax saved R2,718 × 27% = R734
 
 Section 12B (Year 1):
   Allowance = R15,000 × 0.50 = R7,500 → tax saved R7,500 × 27% = R2,025
 
-Total Tax Benefit (Year 1) = R540 + R2,025 = R2,565
+Total Tax Benefit (Year 1) = R734 + R2,025 = R2,759
 
 Avoided carbon cost (reported separately): 2 t × R308 = R616
 ```
@@ -1221,8 +1158,8 @@ Avoided carbon cost (reported separately): 2 t × R308 = R616
 **ROI Impact:**
 ```
 Gross Investment: R50,000
-Tax Benefits: R2,565
-Net Investment: R47,435 (5.1% reduction)
+Tax Benefits: R2,759
+Net Investment: R47,241 (5.5% reduction)
 ```
 
 Section 12L needs measurement and verification by a SANEDI-accredited professional. Confirm that each incentive is still in force for the year of assessment.
@@ -1424,6 +1361,7 @@ For **Impact Leader** and **Enterprise Custom** users, EcobServe offers:
 
 | Version | Date | Changes | Author |
 |---|---|---|---|
+| 3.1 | 2026-11-21 | Factor set 2026.2: every factor checked against its source file (DESNZ 2025 flat file, Our World in Data/Ember grid data for 212 countries, Scarborough et al. 2023, Carbon Trust 2021). Several 2026.1 approximations were wrong and were corrected (e.g. domestic flight 0.273→0.229, SA hotel 44.4→51.4, water 0.421→0.362, per-meal food factors). Reference bands relabelled as EcobServe bands (no published source). Assumptions labelled. | EcobServe Engineering Team |
 | 3.0 | 2026-11-21 | Added detailed methodology v2 (§0): nine NZCE categories, Estimate/Plan/Measure, country grid factors, accommodation, survey-based travel, data quality and uncertainty, Scope 1/2/3 mapping, versioned factor sets. Quick calculator: "none" options now count as zero (previously defaulted to standard). Carbon tax updated to R308/t and reported separately as avoided carbon cost; tax incentive totals now = deductions × 27% corporate tax rate. | EcobServe Engineering Team |
 | 2.0 | 2026-03-28 | Comprehensive documentation of all formulas, added regional pricing, tax incentives | EcobServe Engineering Team |
 | 1.5 | 2025-11-15 | Added Cost & Savings calculator methodology | Engineering Team |

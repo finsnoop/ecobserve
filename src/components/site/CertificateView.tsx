@@ -63,7 +63,7 @@ export const CertificateView: React.FC<{ data: CertificateViewData; sample?: boo
         </div>
 
         <div className="s-certdoc-foot">
-          <p>Calculated with the EcobServe methodology using DESNZ/DEFRA, US EPA and IPCC AR6 emission factors, from data supplied by the organiser. A planning-grade estimate, not a third-party verified audit.</p>
+          <p>Quick estimate calculated by EcobServe from data supplied by the organiser, using EcobServe default assumptions (methodology section 1). Score compared with EcobServe reference bands. A planning-grade estimate, not a third-party verified audit.</p>
           <div className="s-certdoc-verify">
             <span>{data.verifyUrl ? 'Verify this certificate' : 'Self-assessed'}</span>
             <b>{data.verifyUrl ?? 'Not registered for online verification'}</b>

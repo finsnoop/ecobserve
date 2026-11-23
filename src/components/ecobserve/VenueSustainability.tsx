@@ -229,10 +229,11 @@ const VenueSustainability: React.FC<VenueSustainabilityProps> = ({
                   >
                     <div className={`w-3 h-3 rounded-full ${source.color} mb-2`} />
                     <div className="font-medium text-gray-900 text-sm">{source.label}</div>
-                    <div className="text-xs text-gray-500">{source.factor} kg/kWh</div>
+                    <div className="text-xs text-gray-500">{source.factor} kg/kWh{source.value === 'grid-standard' ? ' (world average)' : ' (assumption)'}</div>
                   </button>
                 ))}
               </div>
+              <p className="text-xs text-gray-500 mt-3">Grid: world average carbon intensity of electricity (Ember/Energy Institute via Our World in Data). Other values are EcobServe assumptions for comparison; use detailed measurement for your country's grid factor.</p>
             </div>
 
             {/* Public Transit */}

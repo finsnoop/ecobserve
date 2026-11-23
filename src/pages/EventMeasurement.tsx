@@ -21,8 +21,8 @@ type Stream = NonNullable<V2Inputs['waste']>['streams'][number];
 const TRAVEL_MODES = Object.keys(FACTOR_SET.travel).concat('car_electric') as TravelMode[];
 const MATERIALS = Object.keys(FACTOR_SET.material);
 const WASTE = Object.keys(FACTOR_SET.waste);
-const MEALS = ['beef', 'other_meat', 'fish', 'vegetarian', 'vegan', 'snack'] as const;
-const DRINKS = ['hot', 'soft', 'alcoholic', 'bottled_water'] as const;
+const MEALS = ['beef', 'other_meat', 'fish', 'vegetarian', 'vegan'] as const;
+const MEAL_LABELS: Record<string, string> = { beef: 'Meat-heavy', other_meat: 'Mixed with meat', fish: 'Fish', vegetarian: 'Vegetarian', vegan: 'Vegan' };
 const label = (s: string) => s.replace(/_/g, ' ');
 const fmt = (kg: number) => (kg >= 1000 ? `${(kg / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} t` : `${Math.round(kg).toLocaleString()} kg`);
 
@@ -239,8 +239,7 @@ const EventMeasurement: React.FC = () => {
 
             <Section title="Food & drink" right={<Quality value={inputs.catering?.quality} onChange={(q) => set('catering', { ...inputs.catering, quality: q })} />}>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {MEALS.map((m) => <Num key={m} label={`${label(m)} meals`} value={inputs.catering?.meals?.[m]} onChange={(v) => set('catering', { ...inputs.catering, meals: { ...inputs.catering?.meals, [m]: v } })} />)}
-                {DRINKS.map((d) => <Num key={d} label={`${label(d)} drinks`} value={inputs.catering?.drinks?.[d]} onChange={(v) => set('catering', { ...inputs.catering, drinks: { ...inputs.catering?.drinks, [d]: v } })} />)}
+                {MEALS.map((m) => <Num key={m} label={`${MEAL_LABELS[m]} meals`} value={inputs.catering?.meals?.[m]} onChange={(v) => set('catering', { ...inputs.catering, meals: { ...inputs.catering?.meals, [m]: v } })} />)}
               </div>
             </Section>
 

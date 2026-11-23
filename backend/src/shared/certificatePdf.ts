@@ -162,7 +162,7 @@ export function buildCertificatePdf(d: CertificatePdfData): jsPDF {
 
   // Footer: methodology, verification, signature
   sans(6.8, 'normal', C.muted);
-  const note = 'Calculated with the EcobServe methodology using DESNZ/DEFRA, US EPA and IPCC AR6 emission factors, from data supplied by the organiser. A planning-grade estimate, not a third-party verified audit.';
+  const note = 'Quick estimate calculated by EcobServe from data supplied by the organiser, using EcobServe default assumptions (methodology section 1). Score compared with EcobServe reference bands. A planning-grade estimate, not a third-party verified audit.';
   doc.text(doc.splitTextToSize(note, 118), left, 176);
   if (d.verifyUrl) {
     mono(6.3); doc.text('VERIFY THIS CERTIFICATE', 150, 178.5);

@@ -77,7 +77,7 @@ const About: React.FC = () => {
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-3">Observable Impact <LuxuryChartNoAxesCombined aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></h3>
                 <p className="text-gray-600">
-                  We believe in transparency and data-driven decision making. Every calculation uses published emission factors (DESNZ/DEFRA, US EPA, national grid data), and each report lists the factors it used and their sources.
+                  We believe in transparency and data-driven decision making. Detailed measurement uses published emission factors (UK DESNZ 2025, Ember/Energy Institute grid data), and each report lists every factor and its source. Quick estimates use documented EcobServe assumptions.
                 </p>
               </div>
 

@@ -61,9 +61,9 @@ const Methodology: React.FC = () => (
     <section id="categories" className="s-section" style={{ scrollMarginTop: 80 }}>
       <div className="s-container">
         <div className="s-head" data-reveal>
-          <span className="s-kicker">Carbon, by category</span>
+          <span className="s-kicker">Quick estimate</span>
           <h2 className="s-h2">Four categories. <span className="s-serif" style={{ color: 'var(--teal-700)' }}>Every factor shown.</span></h2>
-          <p className="s-lede">Total footprint is the sum of the four categories below. Sample factors are listed; the full set is used in the calculator.</p>
+          <p className="s-lede">The free quick estimate adds up the four categories below. Its factors are simplified EcobServe default assumptions, not values from a published source. Detailed measurement (below) uses published emission factors.</p>
         </div>
         <div className="s-cats">
           {categories.map(({ icon: Icon, title, text, formula, rows }) => (
@@ -148,9 +148,9 @@ const Methodology: React.FC = () => (
           <h2 className="s-h2">Built on <span className="s-serif" style={{ color: 'var(--teal-700)' }}>published research.</span></h2>
         </div>
         <div className="s-sources-grid">
-          <div className="s-source" data-reveal><h4>Emission factors</h4><ul><li>UK DESNZ/DEFRA GHG conversion factors (2024)</li><li>Ember electricity data: grid intensity by country</li><li>US EPA GHG Equivalencies, CBECS and WARM model</li><li>IPCC AR6 global warming potentials</li><li>Eskom grid intensity for South Africa (0.95 kg CO₂e/kWh)</li></ul></div>
-          <div className="s-source" data-reveal><h4>Food & materials</h4><ul><li>Our World in Data: environmental impacts of food</li><li>Poore & Nemecek (2018), Science</li><li>WRI Protein Scorecard and Carbon Trust standards</li><li>Water Footprint Network and FAO</li></ul></div>
-          <div className="s-source" data-reveal><h4>Events & offsets</h4><ul><li>ISO 20121 event sustainability management</li><li>Net Zero Carbon Events measurement categories</li><li>Gold Standard and Verra (VCS) offset standards</li><li>South African National Carbon Registry</li></ul></div>
+          <div className="s-source" data-reveal><h4>Emission factors</h4><ul><li>UK DESNZ GHG conversion factors 2025: fuels, travel, hotels, materials, freight, waste, water</li><li>Ember and Energy Institute via Our World in Data: grid electricity for 212 countries</li><li>IPCC AR6 global warming potentials (GWP100)</li></ul></div>
+          <div className="s-source" data-reveal><h4>Food & materials</h4><ul><li>Scarborough et al. (2023), Nature Food: emissions of UK diets, used for per-meal factors</li><li>Carbon Trust (2021): video streaming</li><li>Factor set 2026.2, reviewed 21 Nov 2026</li></ul></div>
+          <div className="s-source" data-reveal><h4>Standards</h4><ul><li>GHG Protocol scope definitions</li><li>Net Zero Carbon Events measurement categories</li><li>ISO 20121:2024 reporting items</li><li>Verra and Gold Standard registries (for future credit retirement)</li></ul></div>
         </div>
         <div className="s-note" style={{ marginTop: 24 }} data-reveal>
           <Info aria-hidden="true" />

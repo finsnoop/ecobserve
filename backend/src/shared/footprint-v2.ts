@@ -11,7 +11,7 @@
  * Shared by backend (authoritative; results saved and certified) and frontend (live preview).
  * Must stay free of Node- and browser-specific imports.
  */
-import { FACTOR_SET, Factor, RF_UPLIFT, gridFactor, hotelFactor } from './factors';
+import { FACTOR_SET, Factor, gridFactor, hotelFactor } from './factors';
 import { computeGreenScore } from './footprint';
 
 export const ENGINE_VERSION = '2.0';
@@ -75,7 +75,7 @@ export interface V2Inputs {
       oneWayKm: number;
       people: number;
       returnTrip?: boolean;
-      /** People per car (car modes only, default 1.5). */
+      /** People per car (car modes only; default is an EcobServe assumption of 1.5). */
       carOccupancy?: number;
     }>;
     /** When segments come from a survey: responses / attendees, shown on the report. */
@@ -87,7 +87,7 @@ export interface V2Inputs {
     quality?: DataQuality;
   };
   catering?: {
-    meals?: Partial<Record<'beef' | 'other_meat' | 'fish' | 'vegetarian' | 'vegan' | 'snack', number>>;
+    meals?: Partial<Record<'beef' | 'other_meat' | 'fish' | 'vegetarian' | 'vegan', number>>;
     drinks?: Partial<Record<'hot' | 'soft' | 'alcoholic' | 'bottled_water', number>>;
     quality?: DataQuality;
   };
@@ -158,7 +158,7 @@ export interface V2Result {
 }
 
 const UNCERTAINTY: Record<DataQuality, number> = { primary: 0.05, secondary: 0.15, estimate: 0.3 };
-const DEFAULT_INTENSITY: Record<string, number> = { indoor: 0.08, hybrid: 0.08, outdoor: 0.01, virtual: 0 };
+const DEFAULT_INTENSITY: Record<string, number> = FACTOR_SET.assumptions.venueIntensityKwhPerM2Hour as any;
 
 const n = (v: unknown): number => {
   const x = typeof v === 'number' ? v : parseFloat(String(v ?? ''));
@@ -202,7 +202,8 @@ export function calculateFootprintV2(input: V2Inputs): V2Result {
     electricityKwh = n(e.electricityKwh);
     if (!electricityKwh && n(e.floorAreaM2)) {
       const intensity = n(e.intensityKwhPerM2Hour) || DEFAULT_INTENSITY[venueType] || 0.08;
-      electricityKwh = n(e.floorAreaM2) * (n(e.hoursPerDay) || 10) * days * intensity;
+      electricityKwh = n(e.floorAreaM2) * (n(e.hoursPerDay) || FACTOR_SET.assumptions.defaultHoursPerDay.value) * days * intensity;
+      warnings.push('Venue electricity estimated from floor area using EcobServe assumptions; enter metered kWh for a measured result.');
       energyQuality = 'estimate';
     }
     if (electricityKwh) {
@@ -239,6 +240,7 @@ export function calculateFootprintV2(input: V2Inputs): V2Result {
 
   // ---------------- Travel ----------------
   let flightKg = 0;
+  let flightKgNoRf = 0;
   if (input.travel?.segments?.length) {
     for (const s of input.travel.segments) {
       const people = n(s.people);
@@ -247,20 +249,20 @@ export function calculateFootprintV2(input: V2Inputs): V2Result {
       const staff = s.group === 'staff';
       const scope3Category = staff ? '6 Business travel' : 'Attendee travel (GHG Protocol: other)';
       if (s.mode === 'car_electric') {
-        const occ = Math.max(1, n(s.carOccupancy) || 1.5);
+        const occ = Math.max(1, n(s.carOccupancy) || FACTOR_SET.assumptions.carOccupancy.value);
         const f = recordFactor(`grid.${grid.country}`, grid) * FACTOR_SET.evKwhPerKm;
-        factorsUsed.set('travel.ev_kwh_per_km', { value: FACTOR_SET.evKwhPerKm, unit: 'kWh/km', source: 'Average EV consumption', year: 2024 });
+        factorsUsed.set('travel.ev_kwh_per_km', { value: FACTOR_SET.evKwhPerKm, unit: 'kWh/km', source: 'Derived from DESNZ 2025 average BEV (0.03663 kg/km) ÷ UK grid (0.177 kg/kWh)', year: 2025 });
         add({ category: 'travel', label: `${staff ? 'Staff' : 'Attendees'}: electric car`, quantity: (people / occ) * km, unit: 'vehicle-km', factorKey: 'ev', factor: f, scope: 'scope3', scope3Category });
         continue;
       }
       const factor = FACTOR_SET.travel[s.mode];
       if (!factor) { warnings.push(`Unknown travel mode "${s.mode}" skipped.`); continue; }
-      let f = recordFactor(`travel.${s.mode}`, factor);
       const isFlight = s.mode.startsWith('flight_');
-      if (isFlight && !rf) f = f / RF_UPLIFT;
-      const qty = isCar(s.mode) ? (people / Math.max(1, n(s.carOccupancy) || 1.5)) * km : people * km;
+      recordFactor(`travel.${s.mode}`, factor);
+      const f = isFlight && !rf ? (factor.valueWithoutRF ?? factor.value) : factor.value;
+      const qty = isCar(s.mode) ? (people / Math.max(1, n(s.carOccupancy) || FACTOR_SET.assumptions.carOccupancy.value)) * km : people * km;
       const kg = qty * f;
-      if (isFlight) flightKg += kg;
+      if (isFlight) { flightKg += kg; flightKgNoRf += qty * (factor.valueWithoutRF ?? factor.value); }
       add({
         category: 'travel', label: `${staff ? 'Staff' : 'Attendees'}: ${s.mode.replace(/_/g, ' ')}`, quantity: qty,
         unit: isCar(s.mode) ? 'vehicle-km' : 'passenger-km', factorKey: `travel.${s.mode}`, factor: f, kg, scope: 'scope3', scope3Category,
@@ -291,6 +293,9 @@ export function calculateFootprintV2(input: V2Inputs): V2Result {
       if (!n(qty) || !FACTOR_SET.meal[k]) continue;
       const f = recordFactor(`meal.${k}`, FACTOR_SET.meal[k]);
       add({ category: 'catering', label: `Meals: ${k.replace('_', ' ')}`, quantity: n(qty), unit: FACTOR_SET.meal[k].unit, factorKey: `meal.${k}`, factor: f, scope: 'scope3', scope3Category: '1 Purchased goods & services' });
+    }
+    if (Object.values(input.catering.drinks || {}).some((v) => n(v) > 0)) {
+      warnings.push('Drinks are included in the per-meal diet factors and are not counted separately.');
     }
     for (const [k, qty] of Object.entries(input.catering.drinks || {})) {
       if (!n(qty) || !FACTOR_SET.drink[k]) continue;
@@ -420,7 +425,7 @@ export function calculateFootprintV2(input: V2Inputs): V2Result {
     energy: { electricityKwh: round(electricityKwh), fuelKwhEquivalent: round(fuelKwhEq), renewableSharePct: renewableShare, gridCountry: grid.country },
     waste: { totalKg: round(wasteTotal), diversionRatePct: wasteTotal ? Math.round((wasteDiverted / wasteTotal) * 100) : null },
     water: { m3: waterM3 || null },
-    flights: { kg: round(flightKg), kgWithoutRadiativeForcing: round(rf ? flightKg / RF_UPLIFT : flightKg), radiativeForcingIncluded: rf },
+    flights: { kg: round(flightKg), kgWithoutRadiativeForcing: round(flightKgNoRf), radiativeForcingIncluded: rf },
     travel: { surveyResponseRate: input.travel?.surveyResponseRate ?? null },
     factorsUsed: [...factorsUsed.entries()].map(([key, f]) => ({ key, ...f })),
     warnings,

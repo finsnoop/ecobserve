@@ -36,7 +36,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Carbon Calculator',
     question: 'How accurate are the carbon footprint calculations?',
-    answer: 'EcobServe produces planning-grade estimates. Each emission factor comes from a published source (DESNZ/DEFRA conversion factors, US EPA, IPCC AR6 and national grid data) and is listed with its source and version on your report. The grid factor for venue electricity depends on the country you choose, and every detailed result shows a data-quality score and an uncertainty range: results built on metered or invoiced data are more precise than results built on defaults. EcobServe results are not a third-party verification or audit.'
+    answer: 'EcobServe produces planning-grade estimates. The free quick estimate uses simplified EcobServe default assumptions. Detailed measurement uses published emission factors (UK DESNZ 2025 conversion factors, Ember/Energy Institute grid data for 212 countries, peer-reviewed food data, IPCC AR6 warming potentials), each listed with its source and version on your report. The grid factor for venue electricity depends on the country you choose, and every detailed result shows a data-quality score and an uncertainty range: results built on metered or invoiced data are more precise than results built on defaults. EcobServe results are not a third-party verification or audit.'
   },
   {
     category: 'Carbon Calculator',

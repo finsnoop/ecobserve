@@ -33,10 +33,10 @@ d('measurement, exports and API keys', () => {
     expect(plan.status, JSON.stringify(plan.body)).toBe(201);
     const actual = await auth(request(app).post(`/api/measurement/events/${eventId}/footprints`)).send({ ...base, mode: 'measure', energy: { electricityKwh: 5000 } });
     expect(actual.status).toBe(201);
-    expect(actual.body.results.categories.energy.kg).toBe(4750);
+    expect(actual.body.results.categories.energy.kg).toBe(3495);
     const cmp = await auth(request(app).get(`/api/measurement/events/${eventId}/compare`));
     expect(cmp.status).toBe(200);
-    expect(cmp.body.differenceKg).toBe(950);
+    expect(cmp.body.differenceKg).toBe(699);
     const bad = await auth(request(app).post(`/api/measurement/events/${eventId}/footprints`)).send({ mode: 'measure', event: { country: 'South Africa' } });
     expect(bad.status).toBe(400);
   });

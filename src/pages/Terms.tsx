@@ -192,7 +192,7 @@ const Terms: React.FC = () => {
               <li>Accuracy, reliability, or completeness of carbon calculations</li>
             </ul>
             <p className="text-gray-700 leading-relaxed mt-3">
-              While we use published emission factors (DESNZ/DEFRA, US EPA and national grid data), carbon calculations are estimates and should not be considered exact measurements. We recommend consulting with certified sustainability professionals for critical decisions.
+              While detailed measurement uses published emission factors (UK DESNZ, Ember/Energy Institute grid data) and quick estimates use documented EcobServe assumptions, carbon calculations are estimates and should not be considered exact measurements. We recommend consulting with certified sustainability professionals for critical decisions.
             </p>
           </section>
 

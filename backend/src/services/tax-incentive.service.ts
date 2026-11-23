@@ -1,6 +1,7 @@
 import { query } from '../config/database';
 import { logger } from '../utils/logger';
 import { getCarbonPrice } from './carbon-price.service';
+import { gridFactor } from '../shared/factors';
 
 interface TaxIncentiveInput {
   eventId: string;
@@ -41,8 +42,9 @@ interface TaxIncentiveResult {
 const CORPORATE_TAX_RATE = 0.27;
 /** Section 12L allowance per kWh saved. */
 const SECTION_12L_RAND_PER_KWH = 0.95;
-/** Eskom grid emission factor, kg CO2e per kWh (Eskom integrated report). */
-const ESKOM_GRID_KG_PER_KWH = 0.95;
+/** South African grid factor from the shared factor library (kg CO2e per kWh, with its source). */
+const ZA_GRID = gridFactor('ZA');
+const ESKOM_GRID_KG_PER_KWH = ZA_GRID.value;
 
 /**
  * Estimate South African tax incentives for carbon reduction.
@@ -85,7 +87,7 @@ export async function calculateTaxIncentives(input: TaxIncentiveInput): Promise<
     };
 
     const assumptions = [
-      `kWh saved estimated from carbon reduction at ${ESKOM_GRID_KG_PER_KWH} kg CO2e/kWh (Eskom grid).`,
+      `kWh saved estimated from carbon reduction at ${ESKOM_GRID_KG_PER_KWH} kg CO2e/kWh (SA grid: ${ZA_GRID.source}, ${ZA_GRID.year}).`,
       'Section 12L requires measurement and verification by a SANEDI-accredited professional; confirm the incentive is still in force for your year of assessment.',
       '30% of the investment is assumed to be renewable energy equipment, with a 50% first-year allowance.',
       `Tax saving = deduction x ${CORPORATE_TAX_RATE * 100}% corporate income tax rate.`,

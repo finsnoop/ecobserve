@@ -8,7 +8,7 @@ import { SiteLayout, CtaSection } from '@/components/site/SiteChrome';
 import { DashboardMock, MiniForm, MiniRecs, CertificateMock, BenchmarkCompare } from '@/components/site/Mockups';
 
 const sources = [
-  { t: 'DESNZ / DEFRA' }, { t: 'US EPA', c: 'mono' }, { t: 'IPCC AR6' }, { t: 'ISO 20121', c: 'serif' },
+  { t: 'DESNZ / DEFRA' }, { t: 'Ember grid data', c: 'mono' }, { t: 'IPCC AR6' }, { t: 'ISO 20121', c: 'serif' },
   { t: 'Our World in Data' }, { t: 'Gold Standard', c: 'mono' }, { t: 'Verra VCS' }, { t: 'Poore & Nemecek', c: 'serif' },
 ];
 
@@ -181,8 +181,8 @@ const Home: React.FC = () => (
           <h2 className="s-h2" style={{ marginTop: 18 }}>Numbers you can <span className="s-serif" style={{ color: 'var(--teal-700)' }}>stand behind.</span></h2>
           <p className="s-lede" style={{ marginTop: 18 }}>Greenwashing starts with fuzzy maths. Ours is documented: published emission factors, explicit assumptions and benchmarks you can check.</p>
           <ul className="s-checks">
-            <li><Check aria-hidden="true" />Emission factors from DESNZ/DEFRA, US EPA and IPCC AR6</li>
-            <li><Check aria-hidden="true" />Food impacts from Our World in Data and peer-reviewed research</li>
+            <li><Check aria-hidden="true" />Detailed measurement uses DESNZ 2025 factors and grid data for 212 countries</li>
+            <li><Check aria-hidden="true" />Food factors from peer-reviewed research (Scarborough et al., Nature Food 2023)</li>
             <li><Check aria-hidden="true" />Reporting pack with ISO 20121:2024 reporting items</li>
           </ul>
           <Link to="/methodology" className="s-btn s-btn-ink">Read the methodology <ArrowRight aria-hidden="true" /></Link>
