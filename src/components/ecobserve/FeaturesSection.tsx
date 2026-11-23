@@ -64,27 +64,20 @@ const features = [
 
 const FeaturesSection: React.FC<FeaturesSectionProps> = ({ onNavigate }) => {
   const navigate = useNavigate();
-  const [stats, setStats] = useState<PlatformStatistics>({
-    eventsTracked: 0,
-    co2OffsetKg: 0,
-    plannersActive: 0,
-    avgSatisfaction: 0,
-    countries: 0,
-    treesPlanted: 0,
-    waterSavedLiters: 0,
-    eventsThisMonth: 0,
-  });
+  const [stats, setStats] = useState<PlatformStatistics | null>(null);
+
 
   useEffect(() => {
     getPlatformStatistics().then(setStats);
   }, []);
 
-  const displayStats = [
-    { icon: Globe, value: stats.countries > 0 ? `${stats.countries}+` : '0', label: 'Countries' },
-    { icon: Users, value: stats.plannersActive > 0 ? `${stats.plannersActive.toLocaleString()}+` : '0', label: 'Active Planners' },
-    { icon: TreePine, value: stats.treesPlanted > 0 ? `${(stats.treesPlanted / 1000).toFixed(1)}K+` : '0', label: 'Trees Planted' },
-    { icon: Zap, value: stats.co2OffsetKg > 0 ? `${(stats.co2OffsetKg / 1000000).toFixed(1)}M` : '0', label: 'kg CO₂ Tracked' },
-  ];
+  // Live counts only, and only once enough events are measured (no derived "equivalents").
+  const displayStats = stats?.meetsPublicThreshold ? [
+    { icon: Globe, value: stats.countries.toLocaleString(), label: 'Countries' },
+    { icon: Users, value: stats.organisations.toLocaleString(), label: 'Organisations' },
+    { icon: TreePine, value: stats.eventsMeasured.toLocaleString(), label: 'Events measured' },
+    { icon: Zap, value: `${Math.round(stats.co2MeasuredKg / 1000).toLocaleString()} t`, label: 'CO₂e measured' },
+  ] : [];
   return (
     <section className="eco-features py-20" data-tour="features-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -130,7 +123,7 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ onNavigate }) => {
         </div>
 
         {/* Stats */}
-        {(stats.plannersActive > 0 || stats.eventsTracked > 0) && (
+        {displayStats.length > 0 && (
           <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6">
             {displayStats.map((stat, i) => {
             const Icon = stat.icon;

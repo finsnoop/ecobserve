@@ -2,14 +2,15 @@
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export interface PlatformStatistics {
-  eventsTracked: number;
-  co2OffsetKg: number;
-  plannersActive: number;
-  avgSatisfaction: number;
+  eventsMeasured: number;
+  organisations: number;
+  co2MeasuredKg: number;
   countries: number;
-  treesPlanted: number;
-  waterSavedLiters: number;
   eventsThisMonth: number;
+  publicThreshold: number;
+  /** Figures are shown publicly only once enough events are measured. */
+  meetsPublicThreshold: boolean;
+  generatedAt: string;
 }
 
 /**
@@ -42,15 +43,6 @@ export async function getPlatformStatistics(): Promise<PlatformStatistics> {
  * Get default statistics (all zeros for fresh installation)
  */
 function getDefaultStatistics(): PlatformStatistics {
-  return {
-    eventsTracked: 0,
-    co2OffsetKg: 0,
-    plannersActive: 0,
-    avgSatisfaction: 0,
-    countries: 0,
-    treesPlanted: 0,
-    waterSavedLiters: 0,
-    eventsThisMonth: 0,
-  };
+  return { eventsMeasured: 0, organisations: 0, co2MeasuredKg: 0, countries: 0, eventsThisMonth: 0, publicThreshold: 25, meetsPublicThreshold: false, generatedAt: new Date().toISOString() };
 }
 

@@ -30,8 +30,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
         <div className="eco-hero-opening grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
           <div className="space-y-8">
             <div className="eco-eyebrow"><span className="eco-status-dot" /> EVENT INTELLIGENCE. REAL IMPACT.</div>
-            {stats && stats.eventsThisMonth > 0 && (
-              <p className="text-emerald-300 text-sm">{stats.eventsThisMonth.toLocaleString()} events made sustainable this month</p>
+            {stats && stats.meetsPublicThreshold && stats.eventsThisMonth > 0 && (
+              <p className="text-emerald-300 text-sm">{stats.eventsThisMonth.toLocaleString()} events measured this month</p>
             )}
             <h1 className="eco-headline">Know your<br /><span>numbers.</span></h1>
             <p className="text-lg text-gray-300 max-w-xl leading-relaxed">
@@ -66,13 +66,13 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {stats && (stats.eventsTracked > 0 || stats.plannersActive > 0) && (
+        {stats && stats.meetsPublicThreshold && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 py-12 border-b border-white/10">
             {[
-              [stats.eventsTracked.toLocaleString(), 'Events Tracked'],
-              [`${Math.round(stats.co2OffsetKg / 1000).toLocaleString()}t`, 'CO₂ Tracked'],
-              [stats.plannersActive.toLocaleString(), 'Planners Active'],
-              [`${stats.avgSatisfaction}%`, 'Avg Green Score'],
+              [stats.eventsMeasured.toLocaleString(), 'Events measured'],
+              [`${Math.round(stats.co2MeasuredKg / 1000).toLocaleString()}t`, 'CO₂e measured'],
+              [stats.organisations.toLocaleString(), 'Organisations'],
+              [stats.countries.toLocaleString(), 'Countries'],
             ].map(([value, label]) => <div key={label}><div className="text-3xl text-white font-semibold">{value}</div><p className="eco-caption mt-2">{label}</p></div>)}
           </div>
         )}
