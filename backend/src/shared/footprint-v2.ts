@@ -105,6 +105,8 @@ export interface V2Inputs {
   };
   water?: { m3?: number; quality?: DataQuality };
   digital?: { viewerHours?: number; quality?: DataQuality };
+  /** Plan mode: target kg CO2e per category (and/or total), used for bid packs and plan vs actual. */
+  targets?: Partial<Record<CategoryKey | 'total', number>>;
 }
 
 export type ScopeKey = 'scope1' | 'scope2' | 'scope3';
@@ -154,6 +156,8 @@ export interface V2Result {
   flights: { kg: number; kgWithoutRadiativeForcing: number; radiativeForcingIncluded: boolean };
   travel: { surveyResponseRate: number | null };
   factorsUsed: Array<{ key: string } & Factor>;
+  /** Targets set in Plan mode, with the result against each. */
+  targets: Array<{ category: CategoryKey | 'total'; targetKg: number; resultKg: number; met: boolean }>;
   warnings: string[];
 }
 
@@ -428,6 +432,12 @@ export function calculateFootprintV2(input: V2Inputs): V2Result {
     flights: { kg: round(flightKg), kgWithoutRadiativeForcing: round(flightKgNoRf), radiativeForcingIncluded: rf },
     travel: { surveyResponseRate: input.travel?.surveyResponseRate ?? null },
     factorsUsed: [...factorsUsed.entries()].map(([key, f]) => ({ key, ...f })),
+    targets: Object.entries(input.targets || {})
+      .filter(([k, v]) => (k === 'total' || (CATEGORY_KEYS as readonly string[]).includes(k)) && n(v) > 0)
+      .map(([k, v]) => {
+        const resultKg = k === 'total' ? round(totalKg) : cats[k as CategoryKey].kg;
+        return { category: k as CategoryKey | 'total', targetKg: n(v), resultKg, met: resultKg <= n(v) };
+      }),
     warnings,
   };
 }

@@ -415,6 +415,18 @@ export const publicApi = {
   submitSupplierRequest: (token: string, body: unknown) => apiFetch<{ success: boolean }>(`/public/supplier-requests/${encodeURIComponent(token)}`, { method: 'POST', body: JSON.stringify(body) }),
 };
 
+// Client workspaces (agencies)
+export const clientsApi = {
+  list: () => apiFetch<{ clients: any[] }>('/clients'),
+  create: (name: string, contactName?: string) => apiFetch<{ client: any }>('/clients', { method: 'POST', body: JSON.stringify({ name, contactName }) }),
+  remove: (id: string) => apiFetch<{ success: boolean }>(`/clients/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  assignEvent: (eventId: string, clientId: string | null) => apiFetch<{ success: boolean }>(`/clients/events/${encodeURIComponent(eventId)}`, { method: 'PUT', body: JSON.stringify({ clientId }) }),
+  events: (id: string) => apiFetch<{ events: any[] }>(`/clients/${encodeURIComponent(id)}/events`),
+  shareLink: (id: string) => apiFetch<{ token: string; expires_at: string }>(`/clients/${encodeURIComponent(id)}/share-link`, { method: 'POST' }),
+  revokeLinks: (id: string) => apiFetch<{ success: boolean }>(`/clients/${encodeURIComponent(id)}/share-link`, { method: 'DELETE' }),
+  publicView: (token: string) => apiFetch<any>(`/public/clients/${encodeURIComponent(token)}`),
+};
+
 // Enterprise API keys
 export const apiKeysApi = {
   list: () => apiFetch<{ keys: any[] }>('/settings/api-keys'),

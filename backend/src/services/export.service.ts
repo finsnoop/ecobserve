@@ -21,7 +21,7 @@ export interface EventRow {
   plan_total_kg: number | null; created_at: string;
 }
 
-export async function listEventsForExport(organizationId: string): Promise<EventRow[]> {
+export async function listEventsForExport(organizationId: string, clientId?: string): Promise<EventRow[]> {
   return query<EventRow>(
     `SELECT e.id, e.name, e.event_type, e.start_date, e.end_date, e.location, e.country_code, e.attendee_count, e.status, e.created_at,
             ecd.carbon_kg AS v1_total_kg, ecd.green_score AS v1_green_score,
@@ -32,9 +32,9 @@ export async function listEventsForExport(organizationId: string): Promise<Event
        LEFT JOIN event_carbon_data ecd ON ecd.event_id = e.id
        LEFT JOIN LATERAL (SELECT * FROM event_footprints f WHERE f.event_id = e.id AND f.mode = 'measure' ORDER BY f.created_at DESC LIMIT 1) m ON true
        LEFT JOIN LATERAL (SELECT * FROM event_footprints f WHERE f.event_id = e.id AND f.mode = 'plan' ORDER BY f.created_at DESC LIMIT 1) p ON true
-      WHERE e.organization_id = $1
+      WHERE e.organization_id = $1 AND ($2::uuid IS NULL OR e.client_id = $2::uuid)
       ORDER BY e.start_date DESC NULLS LAST, e.created_at DESC`,
-    [organizationId]
+    [organizationId, clientId || null]
   );
 }
 
@@ -57,8 +57,8 @@ export function toCsv(headers: string[], rows: unknown[][]): string {
   return [headers, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
-export async function eventsCsv(organizationId: string): Promise<string> {
-  const rows = await listEventsForExport(organizationId);
+export async function eventsCsv(organizationId: string, clientId?: string): Promise<string> {
+  const rows = await listEventsForExport(organizationId, clientId);
   return toCsv(EVENT_COLUMNS.map(([, h]) => h), rows.map((r) => EVENT_COLUMNS.map(([k]) => r[k])));
 }
 
@@ -71,8 +71,8 @@ function styleHeader(ws: ExcelJS.Worksheet) {
   ws.views = [{ state: 'frozen', ySplit: 1 }];
 }
 
-export async function eventsXlsx(organizationId: string): Promise<Buffer> {
-  const rows = await listEventsForExport(organizationId);
+export async function eventsXlsx(organizationId: string, clientId?: string): Promise<Buffer> {
+  const rows = await listEventsForExport(organizationId, clientId);
   const wb = new ExcelJS.Workbook();
   wb.creator = 'EcobServe';
   const ws = wb.addWorksheet('Events');

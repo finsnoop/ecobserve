@@ -16,6 +16,8 @@ import AuthCallback from "./pages/AuthCallback";
 import EventMeasurement from "./pages/EventMeasurement";
 import TravelSurvey from "./pages/TravelSurvey";
 import SupplierDataRequest from "./pages/SupplierDataRequest";
+import Clients from "./pages/Clients";
+import ClientView from "./pages/ClientView";
 import ConsentBanner from "./components/privacy/ConsentBanner";
 import Register from "./pages/Register";
 import VerifyEmail from "./pages/VerifyEmail";
@@ -77,6 +79,8 @@ const App = () => (
                     <Route path="/events/:eventId/measure" element={<EventMeasurement />} />
                     <Route path="/survey/:token" element={<TravelSurvey />} />
                     <Route path="/supplier-data/:token" element={<SupplierDataRequest />} />
+                    <Route path="/clients" element={<Clients />} />
+                    <Route path="/client/:token" element={<ClientView />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/verify-email" element={<VerifyEmail />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />

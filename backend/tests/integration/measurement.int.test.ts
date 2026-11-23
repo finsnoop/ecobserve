@@ -110,4 +110,40 @@ d('measurement, exports and API keys', () => {
     expect((await auth(request(app).delete(`/api/settings/api-keys/${created.body.key.id}`))).status).toBe(200);
     expect((await request(app).get('/api/events').set('Authorization', `Bearer ${key}`)).status).toBe(401);
   });
+
+  it('targets, PDF report and bid pack', async () => {
+    const plan = await auth(request(app).post(`/api/measurement/events/${eventId}/footprints`)).send({
+      mode: 'plan', event: { country: 'ZA', days: 2, attendees: 200 }, energy: { electricityKwh: 4000 },
+      targets: { energy: 3000, total: 2000 },
+    });
+    expect(plan.status).toBe(201);
+    const targets = plan.body.results.targets;
+    expect(targets.find((x: any) => x.category === 'energy').met).toBe(true);
+    expect(targets.find((x: any) => x.category === 'total').met).toBe(false);
+    const pdf = (path: string) => auth(request(app).get(path)).buffer(true).parse((res, cb) => { const c: Buffer[] = []; res.on('data', (x: Buffer) => c.push(x)); res.on('end', () => cb(null, Buffer.concat(c))); });
+    const bid = await pdf(`/api/measurement/events/${eventId}/bid-pack.pdf`);
+    expect(bid.status).toBe(200);
+    expect((bid.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+    const report = await pdf(`/api/exports/events/${eventId}/report.pdf`);
+    expect(report.status).toBe(200);
+    expect((report.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+  });
+
+  it('client workspaces: assign, export by client, read-only share link', async () => {
+    const c = await auth(request(app).post('/api/clients')).send({ name: 'Acme Bank' });
+    expect(c.status, JSON.stringify(c.body)).toBe(201);
+    const clientId = c.body.client.id;
+    expect((await auth(request(app).put(`/api/clients/events/${eventId}`)).send({ clientId })).status).toBe(200);
+    const ev = await auth(request(app).get(`/api/clients/${clientId}/events`));
+    expect(ev.body.events.map((e: any) => e.id)).toContain(eventId);
+    const csv = await auth(request(app).get(`/api/exports/events.csv?clientId=${clientId}`));
+    expect(csv.text).toContain('Joburg Summit');
+    const link = await auth(request(app).post(`/api/clients/${clientId}/share-link`));
+    const pub = await request(app).get(`/api/public/clients/${link.body.token}`);
+    expect(pub.status).toBe(200);
+    expect(pub.body.clientName).toBe('Acme Bank');
+    expect(JSON.stringify(pub.body)).not.toContain('@');
+    await auth(request(app).delete(`/api/clients/${clientId}/share-link`));
+    expect((await request(app).get(`/api/public/clients/${link.body.token}`)).status).toBe(404);
+  });
 });

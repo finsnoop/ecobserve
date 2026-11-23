@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { eventsApi, measurementApi, downloadAuthenticated } from '@/services/api';
+import { eventsApi, measurementApi, clientsApi, downloadAuthenticated } from '@/services/api';
 import {
   calculateFootprintV2, V2Inputs, Mode, DataQuality, CATEGORY_KEYS, CATEGORY_LABELS, TravelMode,
 } from '@shared/footprint-v2';
@@ -89,6 +89,7 @@ const EventMeasurement: React.FC = () => {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [clients, setClients] = useState<any[] | null>(null);
 
   const reload = useCallback(async () => {
     const [h, c, s, sr] = await Promise.all([
@@ -116,6 +117,7 @@ const EventMeasurement: React.FC = () => {
         setInputs(emptyInputs('estimate', r.data.event.attendee_count || 100, r.data.event.country_code || 'ZA'));
       }
       reload();
+      clientsApi.list().then((c) => setClients(c.data ? c.data.clients : null));
     });
   }, [eventId, isAuthenticated, isLoading, navigate, reload]);
 
@@ -278,6 +280,18 @@ const EventMeasurement: React.FC = () => {
               <Section title="Digital & streaming"><Num label="Viewer-hours" value={inputs.digital?.viewerHours} onChange={(v) => set('digital', { ...inputs.digital, viewerHours: v })} /></Section>
             </div>
 
+            {inputs.mode !== 'measure' && (
+              <Section title="Targets (Plan)">
+                <p className="mb-2 text-xs text-gray-600">Optional maximum kg CO₂e per category or for the whole event. Targets appear in the bid pack and in plan-vs-actual.</p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                  <Num label="Whole event" unit="kg" value={inputs.targets?.total} onChange={(v) => set('targets', { ...inputs.targets, total: v })} />
+                  {CATEGORY_KEYS.map((k) => (
+                    <Num key={k} label={CATEGORY_LABELS[k]} unit="kg" value={inputs.targets?.[k]} onChange={(v) => set('targets', { ...inputs.targets, [k]: v })} />
+                  ))}
+                </div>
+              </Section>
+            )}
+
             <Section title="Attendee travel survey">
               {!survey ? (
                 <button onClick={async () => { const r = await measurementApi.createSurvey(eventId); if (r.error) setError(r.error); reload(); }} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm text-white">Create survey link</button>
@@ -355,7 +369,17 @@ const EventMeasurement: React.FC = () => {
               {result.warnings.map((w) => <p key={w} className="mt-2 text-xs text-amber-700">{w}</p>)}
               <button onClick={save} disabled={saving} className="mt-4 w-full rounded-lg bg-emerald-700 py-2.5 text-sm font-medium text-white disabled:opacity-50">{saving ? 'Saving…' : `Save ${label(inputs.mode)} calculation`}</button>
               <button onClick={async () => { const err = await downloadAuthenticated(`/exports/events/${eventId}/report.xlsx`, 'ecobserve-report.xlsx'); if (err) setError(/tier/i.test(err) ? 'The reporting pack is available on Impact Leader and above.' : err); }} className="mt-2 w-full rounded-lg border border-gray-300 bg-white py-2.5 text-sm">Download reporting pack (Excel)</button>
-              <p className="mt-2 text-[11px] text-gray-500">GHG Protocol, VSME B3 and ISO 20121 sheets, with every factor and its source. Planning-grade, not third-party verified.</p>
+              <button onClick={async () => { const err = await downloadAuthenticated(`/exports/events/${eventId}/report.pdf`, 'ecobserve-report.pdf'); if (err) setError(/tier/i.test(err) ? 'The PDF report is available on Impact Leader and above.' : err); }} className="mt-2 w-full rounded-lg border border-gray-300 bg-white py-2.5 text-sm">Download client report (PDF)</button>
+              <button onClick={async () => { const err = await downloadAuthenticated(`/measurement/events/${eventId}/bid-pack.pdf`, 'ecobserve-bid-pack.pdf'); if (err) setError(err); }} className="mt-2 w-full rounded-lg border border-gray-300 bg-white py-2.5 text-sm">Download bid pack (PDF)</button>
+              <p className="mt-2 text-[11px] text-gray-500">Reports list every factor and its source. Planning-grade, not third-party verified.</p>
+              {clients && (
+                <label className="mt-3 block text-xs text-gray-600">Client
+                  <select defaultValue={event.client_id || ''} onChange={async (e) => { const r = await clientsApi.assignEvent(eventId, e.target.value || null); if (r.error) setError(r.error); else setMessage('Client updated.'); }} className="mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm bg-white">
+                    <option value="">No client</option>
+                    {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </label>
+              )}
             </Section>
 
             {compare && (

@@ -161,6 +161,7 @@ const MyEvents: React.FC<MyEventsProps> = ({ onLoadEvent, onNavigate }) => {
                 Export {fmt === 'csv' ? 'CSV' : 'Excel'}
               </button>
             ))}
+            <Link to="/clients" className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors border border-gray-200">Clients</Link>
             <button
               onClick={fetchEvents}
               className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors border border-gray-200"

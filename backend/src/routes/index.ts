@@ -21,6 +21,7 @@ import swaggerRoutes from './swagger.routes';
 import measurementRoutes from './measurement.routes';
 import publicRoutes from './public.routes';
 import exportRoutes from './export.routes';
+import clientRoutes from './client.routes';
 
 const router = Router();
 
@@ -59,6 +60,7 @@ router.use('/enterprise', enterpriseRoutes);
 router.use('/measurement', measurementRoutes);
 router.use('/public', publicRoutes);
 router.use('/exports', exportRoutes);
+router.use('/clients', clientRoutes);
 
 export default router;
 

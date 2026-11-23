@@ -5,6 +5,7 @@ import { submitContactMessage, ContactError } from '../services/contact.service'
 import badgeService from '../services/badge.service';
 import { publicBenchmarkTable } from '../services/benchmark.service';
 import { query } from '../config/database';
+import { publicClientView, ClientError } from '../services/client.service';
 import { logger } from '../utils/logger';
 
 /** Token-based public forms: attendee travel survey and supplier data requests. No login. */
@@ -48,6 +49,17 @@ router.get('/benchmarks', async (_req, res) => {
   } catch (error) {
     logger.error('Benchmark table failed', error);
     res.status(500).json({ error: 'Failed to load benchmarks' });
+  }
+});
+
+// Read-only client view from an agency's share link (P2-07)
+router.get('/clients/:token', async (req, res) => {
+  try {
+    res.json(await publicClientView(req.params.token));
+  } catch (error) {
+    if (error instanceof ClientError) { res.status(error.status).json({ error: error.message }); return; }
+    logger.error('Client view failed', error);
+    res.status(500).json({ error: 'Failed to load' });
   }
 });
 
