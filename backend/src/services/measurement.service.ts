@@ -336,3 +336,37 @@ export async function submitSupplierData(requestToken: string, body: any) {
   );
   return { success: true };
 }
+
+/**
+ * Live screen for the venue (production plan P3-07): response count and the travel footprint
+ * of the responses so far. Aggregates only; no individual answers are exposed.
+ */
+export async function publicLiveSurvey(surveyToken: string) {
+  const s = (await query<any>(
+    `SELECT s.id, s.is_open, e.name AS event_name, e.country_code FROM travel_surveys s JOIN events e ON e.id = s.event_id WHERE s.token = $1`,
+    [surveyToken]
+  ))[0];
+  if (!s) throw new MeasurementError('Survey not found', 404);
+  const rows = await query<any>(
+    `SELECT travel_mode, return_trip, COALESCE(car_occupancy, 0) AS occ, COUNT(*)::int AS people, AVG(one_way_km)::float AS km
+       FROM travel_survey_responses WHERE survey_id = $1 AND group_type = 'attendee'
+      GROUP BY travel_mode, return_trip, COALESCE(car_occupancy, 0)`,
+    [s.id]
+  );
+  const responses = rows.reduce((n, r) => n + r.people, 0);
+  const result = calculateFootprintV2({
+    mode: 'measure',
+    event: { country: s.country_code || 'ZA', days: 1, attendees: Math.max(1, responses) },
+    travel: { segments: rows.map((r) => ({ group: 'attendee' as const, mode: r.travel_mode, oneWayKm: r.km, people: r.people, returnTrip: r.return_trip, ...(r.occ ? { carOccupancy: Number(r.occ) } : {}) })) },
+  });
+  const lowCarbon = rows.filter((r) => ['walk_cycle', 'light_rail', 'bus', 'minibus_taxi', 'coach', 'rail_national', 'rail_international'].includes(r.travel_mode)).reduce((n, r) => n + r.people, 0);
+  return {
+    eventName: s.event_name,
+    isOpen: s.is_open,
+    responses,
+    travelKg: result.categories.travel.kg,
+    perResponseKg: responses ? Math.round((result.categories.travel.kg / responses) * 10) / 10 : null,
+    sharedOrActiveTravelPct: responses ? Math.round((lowCarbon / responses) * 100) : null,
+    updatedAt: new Date().toISOString(),
+  };
+}

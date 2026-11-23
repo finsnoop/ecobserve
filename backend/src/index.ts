@@ -15,6 +15,7 @@ import { randomUUID } from 'crypto';
 import { pool } from './config/database';
 import { redis } from './config/redis';
 import { purgeExpiredData } from './services/privacy.service';
+import { releaseExpiredReservations } from './services/carbon-offset.service';
 
 const app = express();
 
@@ -138,6 +139,8 @@ async function start() {
   // The purge is idempotent, so running it on several instances is harmless.
   setTimeout(() => { purgeExpiredData().catch((e) => logger.error('Retention purge failed', e)); }, 60_000).unref();
   setInterval(() => { purgeExpiredData().catch((e) => logger.error('Retention purge failed', e)); }, 24 * 60 * 60 * 1000).unref();
+  // Unpaid carbon credit reservations: release hourly.
+  setInterval(() => { releaseExpiredReservations().catch((e) => logger.error('Offset reservation release failed', e)); }, 60 * 60 * 1000).unref();
 }
 
 let server: ReturnType<typeof app.listen> | undefined;

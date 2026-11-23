@@ -421,6 +421,22 @@ export const publicApi = {
   submitSupplierRequest: (token: string, body: unknown) => apiFetch<{ success: boolean }>(`/public/supplier-requests/${encodeURIComponent(token)}`, { method: 'POST', body: JSON.stringify(body) }),
 };
 
+// Carbon credit contributions (registry-retired only)
+export const creditsApi = {
+  projects: () => apiFetch<{ success: boolean; data: any[] }>('/planner/carbon-offsets'),
+  forEvent: (eventId: string) => apiFetch<{ success: boolean; data: any[] }>(`/planner/carbon-offsets/event/${encodeURIComponent(eventId)}`),
+  buy: (eventId: string, offsetId: number, tonsPurchased: number) =>
+    apiFetch<{ success: boolean; data: { authorizationUrl: string } }>('/planner/carbon-offsets/purchase', { method: 'POST', body: JSON.stringify({ eventId, offsetId, tonsPurchased }) }),
+};
+
+// ISO 20121:2024 management-system records
+export const isoApi = {
+  list: () => apiFetch<any>('/iso20121'),
+  create: (body: any) => apiFetch<any>('/iso20121', { method: 'POST', body: JSON.stringify(body) }),
+  update: (id: string, body: any) => apiFetch<any>(`/iso20121/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) }),
+  remove: (id: string) => apiFetch<any>(`/iso20121/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
 // Client workspaces (agencies)
 export const clientsApi = {
   list: () => apiFetch<{ clients: any[] }>('/clients'),

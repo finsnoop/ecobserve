@@ -90,7 +90,7 @@ function categoryRows(r: V2Result) {
 function methodNotes(d: Doc, r: V2Result) {
   d.heading('Method', 12);
   d.para(`EcobServe methodology engine ${r.engineVersion}, emission factor set ${r.factorSetVersion}${r.factorSetReviewed ? ' (sources reviewed)' : ' (pending source review)'}. Factors: UK DESNZ GHG conversion factors 2025, Ember/Energy Institute grid data via Our World in Data, Scarborough et al. 2023 (food), Carbon Trust 2021 (streaming). Values marked as EcobServe assumptions are not from a published source. Flights ${r.flights.radiativeForcingIncluded ? 'include' : 'exclude'} the high-altitude warming effect.`);
-  d.para('This report is calculated from data supplied by the organiser and its suppliers. It is a planning-grade result and has not been verified by a third party.', 9, GREY);
+  d.para('This report is calculated from data supplied by the organiser and its suppliers. It is a planning-grade result unless a third-party verification is listed in this report.', 9, GREY);
   d.heading('Claims guidance', 12);
   d.para('Report the measured footprint and any reductions against a stated baseline. Do not describe the event as "carbon neutral", "climate neutral" or "net zero" on the basis of carbon credits; describe retired credits as a contribution, with their registry serials.', 9);
   if (r.factorsUsed.length) {
@@ -143,6 +143,28 @@ export async function eventReportPdf(eventId: string, organizationId: string) {
       .filter((c) => c.planKg !== null || c.actualKg !== null)
       .map((c) => [c.label, c.planKg !== null ? t(c.planKg) : '-', c.actualKg !== null ? t(c.actualKg) : '-', c.differencePct !== null ? `${c.differencePct > 0 ? '+' : ''}${c.differencePct}%` : '']), [70, 34, 34, 36]);
   }
+  const credits = await query<any>(
+    `SELECT p.tons_purchased, p.registry_retirement_serial, p.registry_retirement_url, p.retired_at, c.project_name, c.registry
+       FROM offset_purchases p JOIN carbon_offsets c ON c.id = p.offset_id
+      WHERE p.event_id = $1 AND p.organization_id = $2 AND p.status = 'retired' ORDER BY p.retired_at`,
+    [eventId, organizationId]
+  ).catch(() => []);
+  if (credits.length) {
+    d.heading('Climate contribution (retired credits)');
+    d.para('These credits fund climate action outside the event. They are a contribution and do not reduce the measured footprint above.', 9, GREY);
+    d.table(['Project', 'Registry', 't CO2e', 'Serial'], credits.map((c: any) => [c.project_name, c.registry, String(Number(c.tons_purchased)), c.registry_retirement_serial]), [58, 30, 18, 68]);
+  }
+  const verifications = await query<any>(
+    'SELECT verifier_name, standard, assurance_level, statement_url, verified_on FROM event_verifications WHERE event_id = $1 ORDER BY verified_on DESC',
+    [eventId]
+  ).catch(() => []);
+  d.heading('Verification', 12);
+  if (verifications.length) {
+    for (const v of verifications) d.para(`Verified by ${v.verifier_name} against ${v.standard} (${v.assurance_level} assurance) on ${dateStr(v.verified_on)}. Statement: ${v.statement_url}`, 9);
+  } else {
+    d.para('Not third-party verified.', 9, GREY);
+  }
+
   if (r.targets.length) {
     d.heading('Targets');
     d.table(['Target', 'Target CO2e', 'Result', 'Met'], r.targets.map((x) => [x.category === 'total' ? 'Total' : CATEGORY_LABELS[x.category], t(x.targetKg), t(x.resultKg), x.met ? 'Yes' : 'No']), [70, 36, 36, 32]);

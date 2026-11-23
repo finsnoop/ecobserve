@@ -6,6 +6,7 @@ import {
   calculateFootprintV2, V2Inputs, Mode, DataQuality, CATEGORY_KEYS, CATEGORY_LABELS, TravelMode,
 } from '@shared/footprint-v2';
 import { FACTOR_SET, GRID_COUNTRIES } from '@shared/factors';
+import CreditContributions from '@/components/ecobserve/CreditContributions';
 
 /**
  * Detailed measurement for one event (methodology v2): Estimate → Plan → Measure,
@@ -91,6 +92,8 @@ const EventMeasurement: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [clients, setClients] = useState<any[] | null>(null);
+  const [live, setLive] = useState(false);
+
 
   const reload = useCallback(async () => {
     const [h, c, s, sr] = await Promise.all([
@@ -102,6 +105,12 @@ const EventMeasurement: React.FC = () => {
     if (sr.data) setSuppliers(sr.data.requests);
     if (h.error && /tier/i.test(h.error)) setError('Detailed measurement is available on the Planner plan and above.');
   }, [eventId]);
+  // Live mode during the event: refresh survey and supplier data every 30 seconds.
+  useEffect(() => {
+    if (!live) return;
+    const id = setInterval(() => { reload(); }, 30000);
+    return () => clearInterval(id);
+  }, [live, reload]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -302,6 +311,7 @@ const EventMeasurement: React.FC = () => {
                     <input readOnly value={surveyUrl} className="min-w-0 flex-1 rounded-md border border-gray-300 px-2 py-1.5 text-xs" aria-label="Survey link" />
                     <button onClick={() => navigator.clipboard.writeText(surveyUrl)} className="rounded-md border border-gray-300 px-2 py-1.5 text-xs">Copy</button>
                     <button onClick={async () => { await measurementApi.setSurveyOpen(eventId, !survey.survey.isOpen); reload(); }} className="rounded-md border border-gray-300 px-2 py-1.5 text-xs">{survey.survey.isOpen ? 'Close survey' : 'Reopen'}</button>
+                    <a href={`/live/${survey.survey.token}`} target="_blank" rel="noopener noreferrer" className="rounded-md border border-gray-300 px-2 py-1.5 text-xs">Open venue live screen</a>
                   </div>
                   <p className="text-gray-700">
                     {survey.responses.attendees} attendee and {survey.responses.staff} staff responses
@@ -329,6 +339,10 @@ const EventMeasurement: React.FC = () => {
                   </details>
                 </div>
               )}
+            </Section>
+
+            <Section title="Climate contribution (carbon credits)">
+              <CreditContributions eventId={eventId} measuredKg={history.find((h) => h.mode === 'measure') ? Number(history.find((h) => h.mode === 'measure').total_kg) : null} />
             </Section>
 
             <Section title="Supplier data requests">
@@ -361,6 +375,7 @@ const EventMeasurement: React.FC = () => {
 
           <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
             <Section title="Result (live)">
+              <label className="mb-2 flex items-center gap-2 text-xs text-gray-600"><input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} /> Live mode (refresh survey and supplier data every 30 s)</label>
               <p className="text-3xl font-semibold text-gray-900">{fmt(result.totalKg)} <span className="text-base font-normal text-gray-500">CO₂e</span></p>
               <p className="text-sm text-gray-600">{result.perAttendeeKg} kg per attendee · range {fmt(result.dataQuality.lowKg)}–{fmt(result.dataQuality.highKg)}</p>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">

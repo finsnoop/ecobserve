@@ -94,3 +94,5 @@ export const importEventbrite = forEvent(async (req, res, eventId, orgId) => {
   await audit(req, 'event.travel_imported', 'event', eventId, { after: { source: 'eventbrite', ...result } });
   res.json(result);
 });
+
+export const publicLiveSurvey = handle(async (req, res) => { res.json(await svc.publicLiveSurvey(req.params.token)); });

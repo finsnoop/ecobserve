@@ -13,6 +13,7 @@ const router = Router();
 
 router.get('/surveys/:token', c.publicGetSurvey);
 router.post('/surveys/:token/responses', publicSubmissionRateLimiter, c.publicSubmitSurvey);
+router.get('/surveys/:token/live', c.publicLiveSurvey);
 router.get('/supplier-requests/:token', c.publicGetSupplierRequest);
 router.post('/supplier-requests/:token', publicSubmissionRateLimiter, c.publicSubmitSupplierData);
 

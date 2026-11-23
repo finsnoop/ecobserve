@@ -22,6 +22,8 @@ import measurementRoutes from './measurement.routes';
 import publicRoutes from './public.routes';
 import exportRoutes from './export.routes';
 import clientRoutes from './client.routes';
+import adminRoutes from './admin.routes';
+import iso20121Routes from './iso20121.routes';
 
 const router = Router();
 
@@ -61,6 +63,8 @@ router.use('/measurement', measurementRoutes);
 router.use('/public', publicRoutes);
 router.use('/exports', exportRoutes);
 router.use('/clients', clientRoutes);
+router.use('/admin', adminRoutes);
+router.use('/iso20121', iso20121Routes);
 
 export default router;
 

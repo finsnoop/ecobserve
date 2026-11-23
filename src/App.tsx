@@ -18,6 +18,8 @@ import TravelSurvey from "./pages/TravelSurvey";
 import SupplierDataRequest from "./pages/SupplierDataRequest";
 import Clients from "./pages/Clients";
 import ClientView from "./pages/ClientView";
+import Iso20121 from "./pages/Iso20121";
+import LiveScreen from "./pages/LiveScreen";
 import ConsentBanner from "./components/privacy/ConsentBanner";
 import Register from "./pages/Register";
 import VerifyEmail from "./pages/VerifyEmail";
@@ -81,6 +83,8 @@ const App = () => (
                     <Route path="/supplier-data/:token" element={<SupplierDataRequest />} />
                     <Route path="/clients" element={<Clients />} />
                     <Route path="/client/:token" element={<ClientView />} />
+                    <Route path="/iso20121" element={<Iso20121 />} />
+                    <Route path="/live/:token" element={<LiveScreen />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/verify-email" element={<VerifyEmail />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />

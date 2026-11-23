@@ -4,7 +4,8 @@ import { generateCertificate, getCertificateByEventId, renderCertificatePdf, ver
 import { calculateTaxIncentives, getTaxIncentiveByEventId } from '../services/tax-incentive.service';
 import {
   getAvailableOffsets,
-  purchaseOffset,
+  startOffsetPurchase,
+  OffsetError,
   getEventOffsetPurchases,
   getOrganizationOffsetPurchases
 } from '../services/carbon-offset.service';
@@ -16,6 +17,8 @@ import {
 } from '../services/supplier.service';
 import { compareWithBenchmarks } from '../services/benchmark.service';
 import { logger } from '../utils/logger';
+import { paystack } from '../utils/paystack';
+import { config } from '../config';
 import { audit } from '../utils/audit';
 import { eventBelongsToOrg } from '../utils/ownership';
 
@@ -194,26 +197,20 @@ export async function getAvailableOffsetsController(req: Request, res: Response)
  */
 export async function purchaseOffsetController(req: Request, res: Response): Promise<void> {
   try {
-    const purchase = req.body;
     const organizationId = req.organizationId;
-
-    if (!organizationId) {
-      res.status(401).json({ success: false, error: 'Organization ID required' });
-      return;
-    }
-
-    if (!(await eventBelongsToOrg(purchase.eventId, organizationId))) { notFound(res); return; }
-    purchase.organizationId = organizationId;
-    const purchaseId = await purchaseOffset(purchase);
-
-    res.json({
-      success: true,
-      data: { purchaseId }
-    });
-
+    if (!organizationId || !req.user) { res.status(401).json({ success: false, error: 'Organization ID required' }); return; }
+    const { eventId, offsetId, tonsPurchased } = req.body || {};
+    if (!(await eventBelongsToOrg(eventId, organizationId))) { notFound(res); return; }
+    const result = await startOffsetPurchase(
+      { eventId, organizationId, userId: req.user.userId, email: req.user.email, offsetId: Number(offsetId), tonsPurchased: Number(tonsPurchased) },
+      { initialize: paystack.transaction.initialize, callbackUrl: `${config.frontendUrl}/events/${eventId}/measure?offset=pending` }
+    );
+    await audit(req, 'offset.purchase_started', 'event', eventId, { after: { purchaseId: result.purchaseId, tons: Number(tonsPurchased), totalZar: result.totalZar } });
+    res.status(201).json({ success: true, data: result });
   } catch (error: any) {
+    if (error instanceof OffsetError) { res.status(error.status).json({ success: false, error: error.message }); return; }
     logger.error('Purchase offset error:', error);
-    res.status(500).json({ success: false, error: error.message || 'Failed to purchase offset' });
+    res.status(500).json({ success: false, error: 'Failed to start the purchase' });
   }
 }
 

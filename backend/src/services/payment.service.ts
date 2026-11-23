@@ -3,6 +3,7 @@ import { randomUUID as uuidv4 } from 'crypto';
 import { config } from '../config';
 import { logger } from '../utils/logger';
 import { audit } from '../utils/audit';
+import { confirmOffsetPayment } from './carbon-offset.service';
 
 import { paystack } from '../utils/paystack';
 
@@ -409,6 +410,11 @@ export async function handleWebhook(
 }
 
 async function handleChargeSuccess(pool: Pool, data: any): Promise<void> {
+  // Carbon credit purchases use their own reference prefix and flow (P3-01).
+  if (typeof data.reference === 'string' && data.reference.startsWith('OFS-')) {
+    await confirmOffsetPayment(data.reference, paystack.transaction.verify);
+    return;
+  }
   // Verify and update transaction
   if (data.reference) {
     await verifyPayment(pool, { reference: data.reference });

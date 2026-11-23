@@ -1,6 +1,8 @@
 # Offset Purchase Flow – Design (P0-07)
 
-**Status:** design for review. Build it as P3-01. Purchasing stays off until then: the route returns 503 unless `OFFSET_PURCHASES_ENABLED=true`.
+**Status:** built (P3-01, Nov 2026) and tested against a real database with Paystack stubbed. Purchasing stays **off** until a supplier is contracted and `OFFSET_PURCHASES_ENABLED=true` is set; until then the route returns 503.
+
+What is built: reservation with a footprint cap and a 24-hour expiry, Paystack payment with an `OFS-` reference, webhook confirmation with an amount and currency check (idempotent), release of stock on failure or expiry (hourly job), admin-only registry retirement (`POST /api/admin/offset-purchases/:id/retire`), admin-only project listing that requires a registry ID and link (`POST /api/admin/offset-projects`), and retired credits with serials on the PDF report. What is left: choosing the supplier (below) and the sign-off.
 
 ## Why the old flow was unsafe
 
