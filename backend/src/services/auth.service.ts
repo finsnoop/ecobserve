@@ -6,6 +6,7 @@ import { randomUUID as uuidv4 } from 'crypto';
 import { logger } from '../utils/logger';
 import { emailService } from './email.service';
 import { generateSecureToken } from '../utils/tokens';
+import { ssoRequiredFor } from './sso.service';
 
 export interface RegisterInput {
   email: string;
@@ -137,6 +138,10 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
   });
 }
 
+export class SsoRequiredError extends Error {
+  constructor() { super('Your organisation requires single sign-on. Use "Sign in with SSO".'); }
+}
+
 export class LoginLockedError extends Error {
   constructor() { super('Too many failed sign-in attempts. Please wait 15 minutes and try again.'); }
 }
@@ -165,6 +170,10 @@ export async function login(input: LoginInput, ctx: { ip?: string; userAgent?: s
   if ((recent[0]?.n ?? 0) >= config.security.maxLoginAttempts) {
     await recordLoginAttempt(email, ctx.ip, ctx.userAgent, false, 'locked');
     throw new LoginLockedError();
+  }
+
+  if (await ssoRequiredFor(email)) {
+    throw new SsoRequiredError();
   }
 
   const users = await query<any>(

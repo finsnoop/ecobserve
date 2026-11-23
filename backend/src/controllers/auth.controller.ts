@@ -100,6 +100,9 @@ export async function login(req: Request, res: Response) {
   } catch (error: any) {
     logger.error('Login error:', error);
     await audit(req, 'auth.login_failed', 'user', null, { after: { email: String(req.body?.email || '').slice(0, 255), reason: error.message } });
+    if (error instanceof authService.SsoRequiredError) {
+      return res.status(403).json({ error: error.message, sso: true });
+    }
     if (error instanceof authService.LoginLockedError) {
       return res.status(429).json({ error: error.message });
     }

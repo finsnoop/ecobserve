@@ -149,6 +149,10 @@ export const authApi = {
   async me() {
     return apiFetch<any>('/auth/me');
   },
+
+  ssoStart(email: string) {
+    return apiFetch<{ url: string }>('/auth/sso/start', { method: 'POST', body: JSON.stringify({ email }) });
+  },
 };
 
 // Single-flight: refresh tokens rotate on use, so concurrent refreshes would race.
@@ -427,6 +431,15 @@ export const clientsApi = {
   shareLink: (id: string) => apiFetch<{ token: string; expires_at: string }>(`/clients/${encodeURIComponent(id)}/share-link`, { method: 'POST' }),
   revokeLinks: (id: string) => apiFetch<{ success: boolean }>(`/clients/${encodeURIComponent(id)}/share-link`, { method: 'DELETE' }),
   publicView: (token: string) => apiFetch<any>(`/public/clients/${encodeURIComponent(token)}`),
+};
+
+// Single sign-on administration (Enterprise)
+export const ssoApi = {
+  get: () => apiFetch<any>('/settings/sso'),
+  save: (body: { issuerUrl: string; clientId: string; clientSecret?: string; enabled: boolean; enforceSso: boolean }) => apiFetch<any>('/settings/sso', { method: 'PUT', body: JSON.stringify(body) }),
+  addDomain: (domain: string) => apiFetch<any>('/settings/sso/domains', { method: 'POST', body: JSON.stringify({ domain }) }),
+  removeDomain: (id: string) => apiFetch<any>(`/settings/sso/domains/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  verifyDomain: (id: string) => apiFetch<any>(`/settings/sso/domains/${encodeURIComponent(id)}/verify`, { method: 'POST' }),
 };
 
 // Enterprise API keys

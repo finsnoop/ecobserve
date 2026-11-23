@@ -5,6 +5,7 @@ import { logger } from '../utils/logger';
 import { createApiKey, listApiKeys, revokeApiKey, ApiKeyError } from '../services/api-key.service';
 import { isUuid } from '../utils/ownership';
 import { query } from '../config/database';
+import * as sso from '../services/sso.service';
 
 /** GET /api/settings/export — download all personal data as JSON. */
 export async function exportMyData(req: Request, res: Response) {
@@ -100,3 +101,27 @@ export async function putOrgPrivacy(req: Request, res: Response) {
   await audit(req, 'org.benchmark_opt_out', 'organization', req.organizationId!, { after: { optOut } });
   return res.json({ benchmarkOptOut: optOut });
 }
+
+// ---------------------------------------------------------------- SSO configuration (Enterprise)
+const ssoHandler = (fn: (req: Request) => Promise<unknown>) => async (req: Request, res: Response) => {
+  try {
+    res.json(await fn(req));
+  } catch (error) {
+    if (error instanceof sso.SsoError) { res.status(error.status).json({ error: error.message }); return; }
+    logger.error('SSO configuration error', error);
+    res.status(500).json({ error: 'SSO configuration failed' });
+  }
+};
+export const getSso = ssoHandler((req) => sso.getConfig(req.organizationId!));
+export const putSso = ssoHandler(async (req) => {
+  const r = await sso.saveConfig(req.organizationId!, req.user!.userId, req.body);
+  await audit(req, 'org.sso_updated', 'organization', req.organizationId!, { after: { issuer: req.body?.issuerUrl, enabled: !!req.body?.enabled, enforce: !!req.body?.enforceSso } });
+  return r;
+});
+export const addSsoDomain = ssoHandler((req) => sso.addDomain(req.organizationId!, req.body?.domain));
+export const removeSsoDomain = ssoHandler((req) => sso.removeDomain(req.organizationId!, req.params.id));
+export const verifySsoDomain = ssoHandler(async (req) => {
+  const r = await sso.verifyDomain(req.organizationId!, req.params.id);
+  await audit(req, 'org.domain_verified', 'organization', req.organizationId!);
+  return r;
+});

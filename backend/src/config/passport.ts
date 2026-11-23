@@ -1,3 +1,4 @@
+import axios from 'axios';
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as GitHubStrategy } from 'passport-github2';
@@ -19,8 +20,10 @@ export function configurePassport() {
         async (accessToken, refreshToken, profile, done) => {
           try {
             const email = profile.emails?.[0]?.value;
-            if (!email) {
-              return done(new Error('No email provided by Google'));
+            // Accounts are linked by email, so only accept an address Google has verified.
+            const verified = (profile as any)._json?.email_verified === true || (profile.emails?.[0] as any)?.verified === true;
+            if (!email || !verified) {
+              return done(new Error('Google did not provide a verified email address'));
             }
 
             const result = await findOrCreateOAuthUser('google', profile.id, {
@@ -53,8 +56,17 @@ export function configurePassport() {
         },
         async (accessToken: string, refreshToken: string, profile: any, done: any) => {
           try {
-            const email = profile.emails?.[0]?.value || `${profile.username}@github.local`;
-            
+            // Accounts are linked by email, so ask GitHub for the primary VERIFIED address.
+            // (Never invent an address, and never trust an unverified one.)
+            const emails = await axios.get('https://api.github.com/user/emails', {
+              headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/vnd.github+json', 'User-Agent': 'EcobServe' },
+              timeout: 10000,
+            }).then((r) => r.data as Array<{ email: string; primary: boolean; verified: boolean }>).catch(() => []);
+            const email = emails.find((e) => e.primary && e.verified)?.email;
+            if (!email) {
+              return done(new Error('GitHub did not provide a verified primary email address'));
+            }
+
             const result = await findOrCreateOAuthUser('github', profile.id, {
               email,
               firstName: profile.displayName?.split(' ')[0],

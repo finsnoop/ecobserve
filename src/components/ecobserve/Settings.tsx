@@ -3,6 +3,7 @@ import { Settings as SettingsIcon, Eye, EyeOff, Scale, DollarSign, Check, Loader
 import { useSettings, THEMES } from '../../contexts/SettingsContext';
 import { ThemeType } from '../../services/api';
 import PrivacySettings from './PrivacySettings';
+import SsoSettings from './SsoSettings';
 
 interface SettingsProps {
   onClose?: () => void;
@@ -271,6 +272,10 @@ const Settings: React.FC<SettingsProps> = ({ onClose }) => {
 
         <div className="pt-6 border-t border-gray-100">
           <PrivacySettings />
+        </div>
+
+        <div className="pt-6 border-t border-gray-100">
+          <SsoSettings />
         </div>
       </div>
     </div>

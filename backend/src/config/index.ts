@@ -119,6 +119,9 @@ export function validateProductionConfig(cfg = config, log: (msg: string) => voi
   if (!cfg.paystack.secretKey) problems.push('PAYSTACK_SECRET_KEY is required');
   if (!cfg.database.password || cfg.database.password === 'postgres') problems.push('DB_PASSWORD must be set to a strong value (not empty or "postgres")');
   if (!cfg.redis.password) problems.push('REDIS_PASSWORD is required');
+  if (process.env.SSO_ENCRYPTION_KEY && Buffer.from(process.env.SSO_ENCRYPTION_KEY, 'base64').length !== 32) {
+    problems.push('SSO_ENCRYPTION_KEY must be 32 random bytes, base64-encoded (openssl rand -base64 32)');
+  }
   if (problems.length) {
     throw new Error(`Unsafe production configuration:\n - ${problems.join('\n - ')}`);
   }

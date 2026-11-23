@@ -39,5 +39,12 @@ router.get('/api-keys', ...keyAdmin, privacyController.getApiKeys);
 router.post('/api-keys', ...keyAdmin, privacyController.postApiKey);
 router.delete('/api-keys/:id', ...keyAdmin, privacyController.deleteApiKey);
 
+// Single sign-on (Enterprise; owners and admins)
+router.get('/sso', ...keyAdmin, privacyController.getSso);
+router.put('/sso', ...keyAdmin, privacyController.putSso);
+router.post('/sso/domains', ...keyAdmin, privacyController.addSsoDomain);
+router.delete('/sso/domains/:id', ...keyAdmin, privacyController.removeSsoDomain);
+router.post('/sso/domains/:id/verify', ...keyAdmin, privacyController.verifySsoDomain);
+
 export default router;
 

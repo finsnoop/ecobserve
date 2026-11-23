@@ -89,6 +89,7 @@ services:
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-no-reply@ecobserve.com}
       RUN_SEEDS: "true"
       SENTRY_DSN: ${SENTRY_DSN:-}
+      SSO_ENCRYPTION_KEY: ${SSO_ENCRYPTION_KEY:-}
       OFFSET_PURCHASES_ENABLED: "false"
     ports:
       - "8035:8035"
