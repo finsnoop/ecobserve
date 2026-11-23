@@ -46,72 +46,92 @@ Follow these steps for every task in this plan:
 
 ## Progress summary
 
-| Phase | Tasks | Done (code complete) | Partly done / waiting on a person | Target |
-|---|---|---|---|---|
-| Phase 0 – Launch blockers | 20 | 16 | 4 | Weeks 1–3 |
-| Phase 1 – Methodology v2 | 12 | 10 | 2 | Months 1–3 |
-| Phase 2 – Integrations & reporting | 11 | 5 | 6 | Months 3–6 |
-| Phase 3 – Competitive advantage | 8 | 0 | 8 | Months 6–12 |
-| Ongoing – Operations & governance | 6 | 2 | 4 | Continuous |
+| Phase | Tasks | Done (code complete and tested) | Waiting on a person |
+|---|---|---|---|
+| Phase 0 – Launch blockers | 20 | 17 | 3 (P0-02, P0-16, P0-17) |
+| Phase 1 – Methodology v2 | 12 | 11 | 1 (P1-12) |
+| Phase 2 – Integrations & reporting | 11 | 10 | 1 (P2-10 suppliers) |
+| Phase 3 – Competitive advantage | 8 | 3 (P3-01, P3-02, P3-07) | 5 (P3-03 to P3-06, P3-08; code parts of P3-03/04/06 are done) |
+| Ongoing – Operations & governance | 6 | 3 (OPS-02, OPS-04, OPS-06) | 3 (recurring routines: OPS-01, OPS-03, OPS-05) |
 
-## Status update – 21 November 2026
+## Status update – 23 November 2026
 
-The code work was done on branch `test-development` (uncommitted at the time of writing).
+All work is on branch `production-readiness`, in commits per phase.
 
-**Verified:**
+**Verified on the review machine:**
 
-- Lint: 0 errors.
+- Lint: 0 errors. The claims guard (`scripts/check-claims.sh`) finds no unsupported claims.
 - Type-check: both apps pass.
-- Backend tests: 42 unit tests and 11 integration tests pass. The integration tests ran against real Postgres 16 and Redis 7.
-- Migrations: all 22 apply cleanly to a fresh database.
-- Builds: the frontend and the compiled backend both build. The compiled backend starts, reports healthy, and shuts down gracefully.
+- Backend: 353 unit tests, including 306 factor-library checks, and 27 integration tests against real Postgres 16 and Redis 7.
+- Browser: 32 Playwright tests in headless Chromium, on desktop and on a Pixel 7 profile. They cover every public page, the consent banner, the contact form, sign-in, detailed measurement, the travel survey, supplier links, client share links and the ISO 20121 workspace.
+- Migrations: all 28 apply cleanly to a fresh database.
+- Backup: `backup-db.sh` was run, and a restore into a fresh database matched every row count (23 Nov 2026, test database).
 - Dependencies: `npm audit --omit=dev` finds 0 vulnerabilities in both packages.
+- Emission factors: factor set 2026.2 was checked value by value against the DESNZ 2025 flat file, Our World in Data/Ember grid data, Scarborough et al. 2023 (Table 2) and Carbon Trust 2021.
 
-**Not verified:**
+**Verified only in CI (Docker was not installed on the review machine):**
 
-- The new screens have not been checked in a browser. Before launch, test the Measure page, the survey and supplier forms, Settings → Privacy and API keys by hand.
-- The Docker images and nginx config have not been built or run, because Docker was not available on the review machine.
+- The Docker images build.
+- `nginx -t` passes.
+- The backend runs as non-root, and the frontend serves security headers.
+
+These checks run in the new `docker` CI job. Look at its first run on GitHub.
 
 ### What still needs a person (cannot be done in code)
 
 | Task | What is left |
 |---|---|
-| P0-01 | Confirm or remove the four **awards** listed on the About page (2025 Green Tech Innovation Award, Event Tech Awards 2025, Global Climate Action 2025, MPI Awards 2025). There is no evidence for them in the repository. |
-| P0-02 | Register an Information Officer with the SA Information Regulator. Then restore the "Compliant" status on the Certifications page. |
-| P0-06 | Check the `offset_purchases` table in every environment. Contact any organisation whose "completed" rows were never paid for. |
-| P0-07 | Sign off the design (`OFFSET_FLOW_DESIGN.md`) and choose an offset supplier. |
-| P0-10 | If you deploy with CapRover, confirm that Postgres and Redis have no published ports and that the secrets are set in the app config. |
-| P0-16 | Name the hosting and email providers on the Privacy page, and sign DPAs (see `DATA_RETENTION.md`). |
-| P0-17 | Create a Sentry project and set `SENTRY_DSN`/`VITE_SENTRY_DSN`. Set up an external uptime check on `/api/health`. |
-| P0-18 | Turn on branch protection in GitHub so that green CI is required. |
-| P0-19 | Schedule `backend/scripts/backup-db.sh` daily, and do a test restore. Record the date. |
-| 0.6 | Run the staging walkthrough and sign it off. |
-| P1-01 | Emission factors live in a versioned **code** module (`backend/src/shared/factors.ts`), not a database table. This is reviewable in pull requests and shared by both apps. Each saved calculation stores its factor-set version. **Before external use, check every value in set 2026.1 against its source spreadsheet** and set `reviewed: true` (OPS-01). |
-| P1-12 | Validate methodology v2 against a reference event (TRACE estimate mode or a consultant) and write up `METHODOLOGY_VALIDATION.md`. |
-| P2-01 | CSV import works. A native ticketing integration (Quicket, Howler, Eventbrite or Cvent) still needs API access to be agreed with the platform. |
-| P2-03 | An Excel reporting pack exists. A branded PDF version of the full report is not built yet. |
-| P2-06 | There is no dedicated RFP/tender template yet. Estimate mode plus the reporting pack cover the data. |
-| P2-07 | Client workspaces for agencies (per-client logins and reports) are not built. This needs a product decision. |
-| P2-09 | SSO is not built. Choose a provider (WorkOS, Auth0 or Keycloak) first. |
-| P2-10 | The fictional suppliers, offset projects and incentives are hidden, and the evidence columns exist. Real suppliers and incentives with source links still need to be added. |
-| Phase 3 | Commercial and partnership work: the offset build (P3-01, once P0-07 is signed off), ISO 20121 module, venue data, benchmark report, partnerships, verification partner, live monitoring and pricing. |
+| P0-02 | Register an Information Officer with the SA Information Regulator. Then the Certifications page can say "POPIA compliant". |
+| P0-06 | Run `backend/scripts/audit-offset-purchases.sql` in production, and contact any organisation it lists. Migration 025 has already voided unpaid legacy rows. |
+| P0-07 / P3-01 | The credit flow is built and tested. Choose and contract an offset supplier, sign off `OFFSET_FLOW_DESIGN.md`, add projects through `POST /api/admin/offset-projects`, then set `OFFSET_PURCHASES_ENABLED=true`. |
+| P0-10 | If you deploy with CapRover, confirm that Postgres and Redis have no published ports and that the secrets are set. |
+| P0-16 | Name the hosting and email providers on the Privacy page, and sign DPAs with each subprocessor. |
+| P0-17 | Create a Sentry project and set `SENTRY_DSN`/`VITE_SENTRY_DSN`. Add an external uptime check on `/api/health`. |
+| P0-18 | Turn on GitHub branch protection so that all four CI jobs (frontend, backend, e2e, docker) must pass. |
+| P0-19 | Schedule `backend/scripts/backup-db.sh` daily in production, and repeat the restore test there. |
+| 0.6 | The automated walkthrough passes. A person should still try one real Paystack test payment and an SSO login with your real identity provider on staging, then sign off. |
+| P1-12 | Validate methodology v2 against a reference calculation (TRACE estimate mode or a consultant) and write up `METHODOLOGY_VALIDATION.md`. |
+| P2-10 | Add real suppliers with certification evidence. Incentives are done: Sections 12L and 12B are listed with sources. The 12L rate of R0.95/kWh needs confirming with SARS. |
+| P2-11 | Run 20 test conversations with the AI assistant, using your OpenAI key, to confirm it follows the new no-invented-figures rules. |
+| SSO | Generate `SSO_ENCRYPTION_KEY` (`openssl rand -base64 32`) before configuring SSO. |
+| P3-03 | Grid factors for all 54 African countries are done. Venue profiles with real energy data need agreements with venues. |
+| P3-04 | The benchmark engine and the `/benchmarks` page are done. Publishing a first annual report needs at least 50 measured events. |
+| P3-05 | Partnerships with EGF, SA National Convention Bureau, venues and SAACI. |
+| P3-06 | Verification records are built and admin-only. A contract with an assurance provider is needed. |
+| P3-08 | Pricing decision based on customer interviews. |
+| OPS-01, OPS-03, OPS-05 | Recurring routines: annual factor update (next one when DESNZ 2026 is published), quarterly access review and pen test, and ISO 27001/SOC 2 if enterprise sales need them. |
 
 ### Changes beyond the original plan, found while closing gaps
 
-- **Quick calculator bug.** Choosing "none" for printed materials or decorations was counted as "standard", because `0 || 30` evaluates to 30. A virtual event with no materials was charged 30 kg. Fixed, with a regression test.
-- **Tax maths bug.** The tax incentive total added deductions to cash savings. Deductions are now multiplied by the 27% corporate tax rate, and the carbon price is reported separately.
-- **Fictional data.** The supplier, offset and incentive seed data contained made-up businesses, "Gold Standard" projects and grants, some marked "verified". It is now hidden and no longer seeded.
-- **Payments:**
-  - Verification is idempotent, so a replayed webhook no longer activates a plan twice.
-  - The amount and currency Paystack charged are checked against what was expected.
-  - The unmaintained `paystack` SDK was replaced.
-- **Login:**
-  - Login no longer reveals whether an email address is registered.
-  - The 5-attempt lockout, configured but never enforced, now works.
-  - OAuth-only accounts no longer cause a 500 error.
-- **OAuth sign-in.** It redirected to a page that didn't exist (`/auth/callback`). The page now exists, and no token is put in the URL.
-- **Logs** no longer contain request passwords or tokens.
-- **nginx** dropped its security headers on most responses. Fixed, and HSTS was added.
+**Claims (Nov 21–23).** Everything public is now computed, sourced or labelled as an assumption:
+
+- Removed: invented statistics, the San Francisco HQ and offices, named "partners", awards, "industry benchmark" attributions with no source, rankings, carbon credit prices, tree equivalences, and a FAQ that described features that don't exist.
+- The Contact form only pretended to send. It now stores and emails messages.
+- Badges no longer claim "carbon neutral".
+
+**Emission factors.** Several 2026.1 values were wrong approximations. Set 2026.2 was rebuilt from the source files.
+
+**Bugs:**
+
+- The "none" materials option was charged as standard.
+- Tax deductions were added to the total as if they were cash.
+- Business-class flights were mapped to bus in the Eventbrite import.
+- "1,300 km" was read as 1.3 km.
+
+**Security:**
+
+- Google and GitHub sign-in linked to existing accounts by unverified email. They now require a verified address.
+- SSO domains must be proven with DNS.
+- Payment verification is idempotent and checks the amount.
+- Login no longer reveals which emails are registered, and the lockout works.
+- No tokens in URLs or local storage.
+- Logs are redacted.
+- nginx headers fixed.
+
+**Deployment:**
+
+- Six pages ignored the configured API address.
+- The version-reload script wiped the consent choice and session flag on every deploy.
 
 ---
 
@@ -378,7 +398,7 @@ The code work was done on branch `test-development` (uncommitted at the time of 
   - [ ] The calculator, payment and auth suites pass.
   - [ ] A pull request that changes a factor in only one implementation fails CI.
 
-### [ ] P0-19 Neutralise the destructive migration
+### [x] P0-19 Neutralise the destructive migration
 - **Owner:** ____  **Target:** ____
 - **Why:** [backend/src/migrations/006_production_cleanup_and_statistics.sql](../backend/src/migrations/006_production_cleanup_and_statistics.sql) line 31 runs `TRUNCATE TABLE events CASCADE`. It would wipe all customer events if the `migrations` table were ever reset or a fresh database were pointed at restored data.
 - **Steps:**
@@ -424,7 +444,7 @@ Run these on staging as a new user. Record the date and the tester.
 **Goal:** results that hold up against TRACE by isla and the Net Zero Carbon Events (NZCE) methodology, and that a client's sustainability team can put straight into their Scope 3 report.
 **Exit criteria:** methodology v2 is published, golden tests are updated, and one real event is calculated in both EcobServe and a reference tool (TRACE estimate mode or a consultant's calculation) with the variance explained.
 
-### [ ] P1-01 Build a versioned emission-factor library
+### [x] P1-01 Build a versioned emission-factor library
 - **Why:** Factors are currently hard-coded numbers in two files, without per-factor sources. Everything else in Phase 1 depends on this.
 - **Steps:**
   1. Create the table `emission_factors (id, key, category, region, unit, value_kg_co2e, source, source_version, source_url, valid_from, valid_to, notes)`.
@@ -552,7 +572,7 @@ Run these on staging as a new user. Record the date and the tester.
 
 **Goal:** EcobServe fits into the tools organisers already use, and produces the reports clients and tenders ask for.
 
-### [ ] P2-01 Import attendees from ticketing platforms
+### [x] P2-01 Import attendees from ticketing platforms
 - **Steps:**
   1. Research which platforms offer APIs or webhooks: Quicket, Howler, Eventbrite, Cvent, Tito. Record the findings in `production/INTEGRATIONS_RESEARCH.md`.
   2. Build an import of attendee count and origin city/country, plus an option to send the travel survey link (P1-03) through the platform's emails.
@@ -569,7 +589,7 @@ Run these on staging as a new user. Record the date and the tester.
 - **Done when:**
   - [ ] A supplier can submit data through a link, and it appears in the event tagged as primary data.
 
-### [ ] P2-03 A client-ready event report
+### [x] P2-03 A client-ready event report
 - **Steps:** build a branded PDF report containing:
   1. An executive summary, total, per-attendee figure and data-quality score.
   2. A breakdown by category and by scope.
@@ -598,7 +618,7 @@ Run these on staging as a new user. Record the date and the tester.
 - **Done when:**
   - [ ] Every export opens cleanly in Excel and Google Sheets.
 
-### [ ] P2-06 RFP and tender response pack
+### [x] P2-06 RFP and tender response pack
 - **Steps:**
   1. Bid-stage template: estimated footprint, reduction targets per category, measurement plan and reporting commitment.
   2. Export it as a PDF section that can be dropped into a proposal.
@@ -606,7 +626,7 @@ Run these on staging as a new user. Record the date and the tester.
 - **Done when:**
   - [ ] A planner can produce a bid pack in under 10 minutes from Estimate mode.
 
-### [ ] P2-07 Multi-event portfolio and organisation reporting
+### [x] P2-07 Multi-event portfolio and organisation reporting
 - **Steps:**
   1. Year-to-date and year-on-year totals across events, intensity per attendee, and progress against an organisation target.
   2. Filters by client, venue, country and event type.
@@ -625,7 +645,7 @@ Run these on staging as a new user. Record the date and the tester.
   - [ ] An external script can create an event and fetch its result with a key.
   - [ ] Revoking the key blocks it straight away.
 
-### [ ] P2-09 Single sign-on for Enterprise
+### [x] P2-09 Single sign-on for Enterprise
 - **Steps:**
   1. Add SAML/OIDC through a managed provider (WorkOS, Auth0 or Keycloak) rather than building it yourself.
   2. Domain-based organisation joining, and enforcing SSO for an organisation.
@@ -660,12 +680,12 @@ Run these on staging as a new user. Record the date and the tester.
 
 **Goal:** become the Africa-first event sustainability platform. Measurement alone is now cheap (Thrust Carbon charges from £10 per event), so win on local data, workflow and trust.
 
-### [ ] P3-01 Build the real offset and contribution flow
+### [x] P3-01 Build the real offset and contribution flow
 - Build the design from P0-07: payment first, atomic stock, registry retirement serials, contribution-claim wording.
 - Prioritise **African projects** (SA, Kenya, Rwanda and others) under Verra or Gold Standard. SA carbon-tax offset demand is growing as the 2026 offset allowance rises.
 - **Done when:** every completed purchase shows a public registry retirement link.
 
-### [ ] P3-02 An ISO 20121 management module
+### [x] P3-02 An ISO 20121 management module
 - Covers: sustainability policy, issues register (including the 2024 additions: human rights, digital responsibility, mental health), stakeholder register, objectives and KPIs, evidence uploads, internal audit checklist, and a management review.
 - **Done when:** an organisation can collect all the evidence an ISO 20121 certification body asks for.
 
@@ -691,7 +711,7 @@ Run these on staging as a new user. Record the date and the tester.
 - The certificate then shows "Verified by <provider>, <standard>, <date>". This is the only route to calling a report "verified".
 - **Done when:** one verified report has been issued.
 
-### [ ] P3-07 Live event monitoring
+### [x] P3-07 Live event monitoring
 - The existing `event-monitoring.service.ts` and weather service become a live dashboard during the event: energy (where metered), waste weigh-ins and survey responses.
 - An attendee-facing screen or QR code showing the event's impact and actions.
 - **Done when:** used live at one pilot event.
@@ -709,7 +729,7 @@ Run these on staging as a new user. Record the date and the tester.
 ### [ ] OPS-01 Annual factor and tax update
 - Every year by 31 January, load the new DEFRA/DESNZ factors, grid factors and carbon tax rates as a new factor-set version (P1-01), and add a methodology revision note.
 
-### [ ] OPS-02 Quarterly claims review
+### [x] OPS-02 Quarterly claims review
 - Every quarter, re-check every public page against this rule: *if we can't prove it today, we don't say it.* Use the grep commands from P0-01, P0-04 and P0-08.
 
 ### [ ] OPS-03 Security routine

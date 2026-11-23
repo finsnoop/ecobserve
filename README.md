@@ -5,7 +5,18 @@ EcobServe is an event sustainability platform. Organisers use it to:
 - **Estimate** an event's footprint at bid stage.
 - **Plan** it, with targets per category.
 - **Measure** it with real data from attendees (an anonymous travel survey) and suppliers (secure data-request links).
-- **Report** it as a GHG Protocol, VSME and ISO 20121 reporting pack, with every emission factor traceable to its source.
+- **Report** it as a GHG Protocol, VSME and ISO 20121 reporting pack (Excel) or a client-ready PDF, with every emission factor traceable to its source.
+- **Win work** with a bid pack (PDF) built from an estimate or plan with targets, and share read-only results with clients.
+
+Also included:
+
+- An ISO 20121:2024 workspace.
+- Eventbrite travel import.
+- OpenID Connect single sign-on.
+- Enterprise API keys.
+- Registry-retired carbon credits, reported as a contribution.
+- A live venue screen.
+- Anonymised platform benchmarks.
 
 The product is built for South African and African events first: country grid factors, ZAR pricing, Paystack payments and SA tax incentives.
 
@@ -53,9 +64,24 @@ cd ..
 npm run lint
 npx tsc -p tsconfig.app.json --noEmit
 npm run build
+
+# End-to-end (Playwright; needs a migrated test DB + Redis)
+npx playwright install chromium
+E2E_DB_HOST=127.0.0.1 E2E_DB_PORT=5432 E2E_DB_NAME=ecobserve_test E2E_DB_USER=postgres \
+E2E_DB_PASSWORD=... E2E_REDIS_PORT=6379 E2E_REDIS_PASSWORD=... npm run test:e2e
+
+# No unsupported public claims
+./scripts/check-claims.sh
 ```
 
-CI (`.github/workflows/ci.yml`) runs all of these on every pull request, against Postgres and Redis service containers.
+CI (`.github/workflows/ci.yml`) runs four jobs on every pull request:
+
+- **frontend:** lint, type-check, build, claims check, audit.
+- **backend:** type-check, unit and integration tests on Postgres/Redis, migrations, audit.
+- **e2e:** Playwright tests.
+- **docker:** image builds, `nginx -t` and a container smoke test.
+
+Dependabot opens weekly dependency updates.
 
 ## Deploy (Docker Compose)
 
@@ -73,6 +99,9 @@ Optional environment:
 
 - `SENTRY_DSN` / `VITE_SENTRY_DSN`: error monitoring
 - `AI_MONTHLY_REQUEST_LIMIT`: per-organisation AI cap, default 500
-- `OFFSET_PURCHASES_ENABLED`: keep `false` until the offset design in `production/OFFSET_FLOW_DESIGN.md` is built
+- `OFFSET_PURCHASES_ENABLED`: the credit flow is built; keep `false` until an offset supplier is contracted (see `production/OFFSET_FLOW_DESIGN.md`)
+- `SSO_ENCRYPTION_KEY`: required to configure single sign-on (`openssl rand -base64 32`)
+- `CONTACT_INBOX`: where Contact form messages are emailed (default support@ecobserve.com)
+- `PUBLIC_STATS_MIN_EVENTS` (default 25) and `BENCHMARK_MIN_SAMPLE` (default 10): thresholds before platform figures and medians are shown
 
 Backups: schedule `backend/scripts/backup-db.sh` daily (instructions are inside the script).
