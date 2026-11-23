@@ -1,4 +1,4 @@
-import { getAccessToken } from '@/services/api';
+import { getAccessToken, API_BASE } from '@/services/api';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lightbulb, Bug, ThumbsUp, Send, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
@@ -97,7 +97,7 @@ const FeatureRequestsBugs: React.FC = () => {
 
   const fetchFeatureRequests = async () => {
     try {
-      const response = await fetch('/api/enterprise/feature-requests', {
+      const response = await fetch(`${API_BASE}/enterprise/feature-requests`, {
         headers: {
           Authorization: `Bearer ${getAccessToken()}`,
         },
@@ -113,7 +113,7 @@ const FeatureRequestsBugs: React.FC = () => {
 
   const fetchBugReports = async () => {
     try {
-      const response = await fetch('/api/enterprise/bug-reports', {
+      const response = await fetch(`${API_BASE}/enterprise/bug-reports`, {
         headers: {
           Authorization: `Bearer ${getAccessToken()}`,
         },
@@ -130,7 +130,7 @@ const FeatureRequestsBugs: React.FC = () => {
   const submitFeatureRequest = async () => {
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/enterprise/feature-requests', {
+      const response = await fetch(`${API_BASE}/enterprise/feature-requests`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -168,7 +168,7 @@ const FeatureRequestsBugs: React.FC = () => {
   const submitBugReport = async () => {
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/enterprise/bug-reports', {
+      const response = await fetch(`${API_BASE}/enterprise/bug-reports`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -204,7 +204,7 @@ const FeatureRequestsBugs: React.FC = () => {
 
   const voteFeatureRequest = async (id: string) => {
     try {
-      const response = await fetch(`/api/enterprise/feature-requests/${id}/vote`, {
+      const response = await fetch(`${API_BASE}/enterprise/feature-requests/${id}/vote`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${getAccessToken()}`,

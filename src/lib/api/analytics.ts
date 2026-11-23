@@ -1,5 +1,5 @@
 import { hasAnalyticsConsent } from '@/lib/consent';
-import { getAccessToken } from '@/services/api';
+import { getAccessToken, API_BASE } from '@/services/api';
 export const analyticsApi = {
   /**
    * Track when user clicks upgrade button
@@ -10,7 +10,7 @@ export const analyticsApi = {
   ): Promise<{ success: boolean; error?: string }> {
     if (!hasAnalyticsConsent()) return { success: true };
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/analytics/track`, {
+      const response = await fetch(`${API_BASE}/analytics/track`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

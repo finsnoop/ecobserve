@@ -11,7 +11,7 @@ const AuthCallback: React.FC = () => {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    restoreSession().then((ok) => {
+    restoreSession(true).then((ok) => {
       if (ok) window.location.replace('/');
       else setFailed(true);
     });

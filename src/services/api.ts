@@ -4,6 +4,8 @@ import { hasAnalyticsConsent, onConsentChange } from '@/lib/consent';
 
 // Use relative path for production (nginx will proxy), absolute for local dev
 const API_URL = import.meta.env.VITE_API_URL || '/api';
+/** API base for any direct fetch() in the app (e.g. https://api.example.com/api or /api). */
+export const API_BASE = API_URL;
 
 interface ApiResponse<T> {
   data?: T;
@@ -33,9 +35,19 @@ onConsentChange((c) => {
 // The access token lives in memory only, never in localStorage, so injected scripts or
 // browser extensions cannot read it from storage. The session survives a page reload
 // through the httpOnly refresh-token cookie (see restoreSession).
+const SESSION_HINT = 'ecobserve:has-session'; // a flag only; never a token
+
 export function setAccessToken(token: string | null) {
   accessToken = token;
-  try { localStorage.removeItem('accessToken'); } catch { /* storage unavailable */ }
+  try {
+    localStorage.removeItem('accessToken');
+    if (token) localStorage.setItem(SESSION_HINT, '1');
+    else localStorage.removeItem(SESSION_HINT);
+  } catch { /* storage unavailable */ }
+}
+
+function hasSessionHint(): boolean {
+  try { return localStorage.getItem(SESSION_HINT) === '1'; } catch { return true; }
 }
 
 export function getAccessToken(): string | null {
@@ -183,9 +195,17 @@ async function refreshToken(): Promise<boolean> {
   }
 }
 
-/** Obtain an access token from the refresh cookie (page load, OAuth callback). */
-export async function restoreSession(): Promise<boolean> {
-  return getAccessToken() ? true : refreshToken();
+/**
+ * Obtain an access token from the refresh cookie. On page load this only runs when the user has
+ * signed in on this browser before (avoids a pointless 401 for anonymous visitors); the OAuth/SSO
+ * callback passes force = true.
+ */
+export async function restoreSession(force = false): Promise<boolean> {
+  if (getAccessToken()) return true;
+  if (!force && !hasSessionHint()) return false;
+  const ok = await refreshToken();
+  if (!ok) { try { localStorage.removeItem(SESSION_HINT); } catch { /* ignore */ } }
+  return ok;
 }
 
 function clearAuth() {

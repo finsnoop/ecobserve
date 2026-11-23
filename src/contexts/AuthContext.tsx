@@ -90,11 +90,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       // Determine API URL based on current domain
-      const apiUrl = typeof window !== 'undefined' && window.location.hostname === 'localhost'
-        ? 'http://localhost:8035'
-        : typeof window !== 'undefined'
-          ? `${window.location.protocol}//${window.location.hostname}`
-          : 'http://localhost:8035';
+      // Same API base as the rest of the app (VITE_API_URL, e.g. https://api.example.com/api or /api).
+      const apiUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/api\/?$/, '');
 
       const response = await fetch(`${apiUrl}/api/payments/subscription`, {
         headers: {

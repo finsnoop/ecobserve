@@ -1,3 +1,4 @@
+import { API_BASE } from '@/services/api';
 import React, { useEffect, useState } from 'react';
 import { Lightbulb, TrendingDown, DollarSign, Zap, Leaf, Car, Package, Trash2, Building2, RefreshCw } from 'lucide-react';
 import { EventInputs } from '@/lib/carbonData';
@@ -49,7 +50,7 @@ const BasicRecommendations: React.FC<BasicRecommendationsProps> = ({ inputs, sho
   const generateRecommendations = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/recommendations/generate', {
+      const response = await fetch(`${API_BASE}/recommendations/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

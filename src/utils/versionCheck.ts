@@ -58,6 +58,9 @@ async function clearAllCaches(): Promise<void> {
       'user',                              // User data
       'ecobserve_tour_preferences',        // Tour state
       'explorer_onboarding_completed',     // Onboarding state
+      'ecobserve-consent-v1',              // Cookie consent choice (POPIA/GDPR)
+      'ecobserve:has-session',             // Sign-in flag (no token)
+      'organizationId',                    // Selected organisation
     ];
 
     const preservedData: Record<string, string> = {};

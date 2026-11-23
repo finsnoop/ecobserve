@@ -1,4 +1,4 @@
-import { getAccessToken } from '@/services/api';
+import { getAccessToken, API_BASE } from '@/services/api';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Users, Target, Settings, Calendar, Mail, Phone, CheckCircle } from 'lucide-react';
@@ -93,7 +93,7 @@ const EnterpriseOnboarding: React.FC = () => {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/enterprise/onboarding', {
+      const response = await fetch(`${API_BASE}/enterprise/onboarding`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

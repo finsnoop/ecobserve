@@ -269,7 +269,7 @@ const Cookies: React.FC = () => {
             <div className="space-y-2 text-gray-700">
               <p><strong>Email:</strong> <a href="mailto:privacy@ecobserve.com" className="text-orange-600 hover:text-orange-700">privacy@ecobserve.com</a></p>
               <p><strong>General Inquiries:</strong> <a href="mailto:info@ecobserve.com" className="text-orange-600 hover:text-orange-700">info@ecobserve.com</a></p>
-              <p><strong>Address:</strong> 123 Green Street, San Francisco, CA 94102</p>
+              <p><strong>Address:</strong> 3 Church Road, Retreat, 7965, Cape Town, South Africa</p>
             </div>
             <div className="mt-4 pt-4 border-t border-orange-200">
               <p className="text-sm text-gray-600">
