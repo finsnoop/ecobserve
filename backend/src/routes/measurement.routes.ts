@@ -21,6 +21,7 @@ router.post('/events/:eventId/survey', c.createSurvey);
 router.get('/events/:eventId/survey', c.surveySummary);
 router.patch('/events/:eventId/survey', c.setSurveyOpen);
 router.post('/events/:eventId/survey/import', c.importSurvey);
+router.post('/events/:eventId/survey/import-eventbrite', c.importEventbrite);
 
 router.post('/events/:eventId/supplier-requests', c.createSupplierRequest);
 router.get('/events/:eventId/supplier-requests', c.listSupplierRequests);

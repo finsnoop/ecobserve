@@ -400,6 +400,8 @@ export const measurementApi = {
     apiFetch<{ isOpen: boolean }>(`/measurement/events/${encodeURIComponent(eventId)}/survey`, { method: 'PATCH', body: JSON.stringify({ isOpen }) }),
   importSurvey: (eventId: string, csv: string) =>
     apiFetch<{ imported: number }>(`/measurement/events/${encodeURIComponent(eventId)}/survey/import`, { method: 'POST', body: JSON.stringify({ csv }) }),
+  importEventbrite: (eventId: string, body: { token: string; eventbriteEventId: string; modeQuestion: string; distanceQuestion: string; nightsQuestion?: string }) =>
+    apiFetch<{ attendees: number; imported: number; skipped: number }>(`/measurement/events/${encodeURIComponent(eventId)}/survey/import-eventbrite`, { method: 'POST', body: JSON.stringify(body) }),
   createSupplierRequest: (eventId: string, body: { supplierName: string; supplierType: string; message?: string }) =>
     apiFetch<{ request: any }>(`/measurement/events/${encodeURIComponent(eventId)}/supplier-requests`, { method: 'POST', body: JSON.stringify(body) }),
   listSupplierRequests: (eventId: string) => apiFetch<{ requests: any[] }>(`/measurement/events/${encodeURIComponent(eventId)}/supplier-requests`),

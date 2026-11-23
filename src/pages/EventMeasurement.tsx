@@ -85,6 +85,7 @@ const EventMeasurement: React.FC = () => {
   const [survey, setSurvey] = useState<any>(null);
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [csv, setCsv] = useState('');
+  const [eb, setEb] = useState({ token: '', eventbriteEventId: '', modeQuestion: 'How will you travel to the event?', distanceQuestion: 'Roughly how far is your journey, one way, in km?', nightsQuestion: 'How many hotel nights will you stay?' });
   const [newSupplier, setNewSupplier] = useState({ supplierName: '', supplierType: 'venue', message: '' });
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -313,6 +314,18 @@ const EventMeasurement: React.FC = () => {
                     <p className="mt-2 text-xs text-gray-600">Columns: mode, one_way_km, return_trip, car_occupancy, hotel_nights, hotel_country, group. Modes as in the survey (e.g. car_petrol, flight_domestic).</p>
                     <textarea value={csv} onChange={(e) => setCsv(e.target.value)} rows={4} placeholder={'mode,one_way_km,hotel_nights\ncar_petrol,25,0\nflight_domestic,1300,2'} className="mt-2 w-full rounded-md border border-gray-300 px-2 py-1.5 font-mono text-xs" />
                     <button onClick={async () => { const r = await measurementApi.importSurvey(eventId, csv); if (r.error) setError(r.error); else { setMessage(`Imported ${r.data!.imported} rows.`); setCsv(''); reload(); } }} className="mt-2 rounded-md border border-gray-300 px-2 py-1.5 text-xs">Import</button>
+                  </details>
+                  <details>
+                    <summary className="cursor-pointer text-xs text-gray-600">Import from Eventbrite</summary>
+                    <p className="mt-2 text-xs text-gray-600">Add these questions to your Eventbrite registration form, then paste your Eventbrite private token (Account settings → Developer links → API keys). The token is used for this import only and is not stored. Only the answers are read, never names or emails.</p>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      <input value={eb.token} onChange={(e) => setEb({ ...eb, token: e.target.value.trim() })} placeholder="Private token" type="password" autoComplete="off" className="rounded-md border border-gray-300 px-2 py-1.5 text-xs" />
+                      <input value={eb.eventbriteEventId} onChange={(e) => setEb({ ...eb, eventbriteEventId: e.target.value.replace(/\D/g, '') })} placeholder="Eventbrite event ID (number in the URL)" className="rounded-md border border-gray-300 px-2 py-1.5 text-xs" />
+                      <input value={eb.modeQuestion} onChange={(e) => setEb({ ...eb, modeQuestion: e.target.value })} aria-label="Travel mode question" className="rounded-md border border-gray-300 px-2 py-1.5 text-xs" />
+                      <input value={eb.distanceQuestion} onChange={(e) => setEb({ ...eb, distanceQuestion: e.target.value })} aria-label="Distance question" className="rounded-md border border-gray-300 px-2 py-1.5 text-xs" />
+                      <input value={eb.nightsQuestion} onChange={(e) => setEb({ ...eb, nightsQuestion: e.target.value })} aria-label="Hotel nights question" className="rounded-md border border-gray-300 px-2 py-1.5 text-xs" />
+                    </div>
+                    <button onClick={async () => { const r = await measurementApi.importEventbrite(eventId, eb); if (r.error) setError(r.error); else { setMessage(`Eventbrite: ${r.data!.imported} of ${r.data!.attendees} attendees imported${r.data!.skipped ? `, ${r.data!.skipped} skipped (answer unclear)` : ''}.`); setEb({ ...eb, token: '' }); reload(); } }} disabled={!eb.token || !eb.eventbriteEventId} className="mt-2 rounded-md border border-gray-300 px-2 py-1.5 text-xs disabled:opacity-50">Import from Eventbrite</button>
                   </details>
                 </div>
               )}

@@ -3,6 +3,7 @@ import * as svc from '../services/measurement.service';
 import { MeasurementError } from '../services/measurement.service';
 import { eventBelongsToOrg, isUuid } from '../utils/ownership';
 import { audit } from '../utils/audit';
+import { importFromEventbrite } from '../services/eventbrite.service';
 import { logger } from '../utils/logger';
 
 type Handler = (req: Request, res: Response) => Promise<unknown>;
@@ -87,3 +88,9 @@ export const publicGetSurvey = handle(async (req, res) => { res.json(await svc.g
 export const publicSubmitSurvey = handle(async (req, res) => { await svc.addSurveyResponse(req.params.token, req.body || {}); res.status(201).json({ success: true }); });
 export const publicGetSupplierRequest = handle(async (req, res) => { res.json(await svc.getPublicSupplierRequest(req.params.token)); });
 export const publicSubmitSupplierData = handle(async (req, res) => { res.json(await svc.submitSupplierData(req.params.token, req.body || {})); });
+
+export const importEventbrite = forEvent(async (req, res, eventId, orgId) => {
+  const result = await importFromEventbrite(eventId, orgId, req.user?.userId ?? null, req.body || {});
+  await audit(req, 'event.travel_imported', 'event', eventId, { after: { source: 'eventbrite', ...result } });
+  res.json(result);
+});
