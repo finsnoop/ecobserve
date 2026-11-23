@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { getActivePlan } from '../services/plan.service';
 import { query } from '../config/database';
 import { logger } from '../utils/logger';
 
@@ -12,75 +13,8 @@ export async function getSubscriptionUsage(req: Request, res: Response) {
       return res.status(400).json({ error: 'Organization context required' });
     }
 
-    // Get subscription plan details
-    const subscriptionResult = await query<{
-      plan_code: string;
-      plan_name: string;
-      max_events: number;
-      max_users: number;
-      features: string[];
-      amount: number;
-      currency: string;
-      interval: string;
-      status: string;
-      next_payment_date: string | null;
-    }>(
-      `SELECT s.plan_code, s.plan_name, s.status, s.next_payment_date,
-              sp.max_events, sp.max_users, sp.features, sp.amount, sp.currency, sp.interval
-       FROM subscriptions s
-       LEFT JOIN subscription_plans sp ON s.plan_code = sp.code
-       WHERE s.organization_id = $1 AND s.status = 'active'
-       ORDER BY s.created_at DESC
-       LIMIT 1`,
-      [req.organizationId]
-    );
-
-    // Default to Explorer if no subscription found
-    let subscription: {
-      planCode: string;
-      planName: string;
-      maxEvents: number;
-      maxUsers: number;
-      features: string[];
-      amount: number;
-      currency: string;
-      interval: string;
-      status: string;
-      nextPaymentDate: string | null;
-    } = {
-      planCode: 'explorer',
-      planName: 'Explorer',
-      maxEvents: 1,
-      maxUsers: 1,
-      features: [
-        'Event Footprint Calculator (1 event/month)',
-        'Basic carbon, water, waste calculations',
-        'Simple sustainability score',
-        'Basic recommendations',
-        'FAQ & Resources access',
-      ],
-      amount: 0,
-      currency: 'ZAR',
-      interval: 'monthly',
-      status: 'active',
-      nextPaymentDate: null,
-    };
-
-    if (subscriptionResult.length > 0) {
-      const sub = subscriptionResult[0];
-      subscription = {
-        planCode: sub.plan_code,
-        planName: sub.plan_name,
-        maxEvents: sub.max_events,
-        maxUsers: sub.max_users,
-        features: sub.features,
-        amount: parseFloat(sub.amount.toString()),
-        currency: sub.currency,
-        interval: sub.interval,
-        status: sub.status,
-        nextPaymentDate: sub.next_payment_date || null,
-      };
-    }
+    // The plan whose limits apply (paid subscription, or the organisation's tier).
+    const { source: _source, ...subscription } = await getActivePlan(req.organizationId);
 
     // Count events created this month
     const now = new Date();

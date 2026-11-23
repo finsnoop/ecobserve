@@ -20,13 +20,19 @@ test('sign in and reach the workspace', async ({ page }) => {
   const errors = watchErrors(page);
   await loginViaUi(page, account.email, account.password);
   await expect(page).toHaveURL(/\/$/);
+  // Overview with the plan read from the organisation, and the sidebar navigation.
+  await expect(page.getByRole('heading', { level: 1, name: /Good (morning|afternoon|evening)/ })).toBeVisible();
+  await expect(page.getByText('Enterprise plan')).toBeVisible();
+  await expect(page.getByRole('cell', { name: /E2E Summit/ })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('button', { name: 'Clients' }).click();
+  await expect(page).toHaveURL(/\/clients$/);
   expect(await page.evaluate(() => localStorage.getItem('accessToken'))).toBeNull();
   expect(errors.filter((e) => !/401/.test(e))).toEqual([]);
 });
 
 test('detailed measurement: live result, save, plan targets and bid pack', async ({ page }) => {
   await loginViaUi(page, account.email, account.password, `/events/${eventId}/measure`);
-  await expect(page.getByRole('heading', { name: /E2E Summit: detailed measurement/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'E2E Summit' })).toBeVisible();
   await page.getByLabel('Electricity (kWh)').fill('5000');
   // 5,000 kWh x 0.699 (ZA grid) = 3,495 kg -> 3.5 t shown in the live result
   await expect(page.getByText('3.5 t').first()).toBeVisible();
@@ -38,6 +44,7 @@ test('detailed measurement: live result, save, plan targets and bid pack', async
   await page.getByRole('button', { name: /Save plan calculation/ }).click();
   await expect(page.getByText(/plan calculation saved/i)).toBeVisible();
 
+  await page.getByRole('tab', { name: 'Reports & sharing' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /Download bid pack/ }).click();
   expect((await download).suggestedFilename()).toMatch(/bid-pack.*\.pdf$/);
@@ -45,6 +52,7 @@ test('detailed measurement: live result, save, plan targets and bid pack', async
 
 test('attendee travel survey: create link, submit as attendee, see it counted', async ({ page, context }) => {
   await loginViaUi(page, account.email, account.password, `/events/${eventId}/measure`);
+  await page.getByRole('tab', { name: 'Data collection' }).click();
   await page.getByRole('button', { name: 'Create survey link' }).click();
   const link = await page.getByLabel('Survey link').inputValue();
   expect(link).toMatch(/\/survey\//);
@@ -57,6 +65,7 @@ test('attendee travel survey: create link, submit as attendee, see it counted', 
   await expect(attendee.getByRole('heading', { name: 'Thank you' })).toBeVisible();
 
   await page.reload();
+  await page.getByRole('tab', { name: 'Data collection' }).click();
   await expect(page.getByText(/1 attendee and 0 staff responses/)).toBeVisible();
   await page.getByRole('button', { name: 'Use survey data' }).click();
   await expect(page.getByText(/filled from the survey/)).toBeVisible();
@@ -64,6 +73,7 @@ test('attendee travel survey: create link, submit as attendee, see it counted', 
 
 test('supplier data request: link, supplier submits, organiser sees it', async ({ page, context }) => {
   await loginViaUi(page, account.email, account.password, `/events/${eventId}/measure`);
+  await page.getByRole('tab', { name: 'Data collection' }).click();
   await page.getByLabel('Supplier', { exact: true }).fill('E2E Venue');
   await page.getByRole('button', { name: 'Create request link' }).click();
   await expect(page.getByText('E2E Venue')).toBeVisible();
@@ -76,6 +86,7 @@ test('supplier data request: link, supplier submits, organiser sees it', async (
   await supplier.getByRole('button', { name: 'Send data' }).click();
   await expect(supplier.getByRole('heading', { name: 'Thank you' })).toBeVisible();
   await page.reload();
+  await page.getByRole('tab', { name: /Data collection/ }).click();
   await expect(page.getByRole('button', { name: 'Use data' })).toBeVisible();
 });
 

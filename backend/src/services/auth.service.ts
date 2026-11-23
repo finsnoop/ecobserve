@@ -68,7 +68,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
       const orgResult = await client.query(
         `INSERT INTO organizations (name, slug)
          VALUES ($1, $2)
-         RETURNING id, name, slug`,
+         RETURNING id, name, slug, subscription_tier, subscription_expires_at`,
         [input.organizationName, `${slug}-${uuidv4().slice(0, 8)}`]
       );
       organization = orgResult.rows[0];
@@ -129,11 +129,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
         avatarUrl: user.avatar_url,
       },
       tokens,
-      organization: organization ? {
-        id: organization.id,
-        name: organization.name,
-        slug: organization.slug,
-      } : undefined,
+      organization: organization ? orgSummary(organization) : undefined,
     };
   });
 }
@@ -195,7 +191,7 @@ export async function login(input: LoginInput, ctx: { ip?: string; userAgent?: s
 
   // Get user's primary organization
   const orgs = await query<any>(
-    `SELECT o.id, o.name, o.slug 
+    `SELECT o.id, o.name, o.slug, o.subscription_tier, o.subscription_expires_at
      FROM organizations o
      JOIN user_organizations uo ON o.id = uo.organization_id
      WHERE uo.user_id = $1
@@ -227,7 +223,7 @@ export async function login(input: LoginInput, ctx: { ip?: string; userAgent?: s
       avatarUrl: user.avatar_url,
     },
     tokens,
-    organization: organization ? { id: organization.id, name: organization.name, slug: organization.slug } : undefined,
+    organization: organization ? orgSummary(organization) : undefined,
   };
 }
 
@@ -350,7 +346,7 @@ export async function findOrCreateOAuthUser(
 
     // Get organization
     const orgs = await client.query(
-      `SELECT o.id, o.name, o.slug FROM organizations o
+      `SELECT o.id, o.name, o.slug, o.subscription_tier, o.subscription_expires_at FROM organizations o
        JOIN user_organizations uo ON o.id = uo.organization_id
        WHERE uo.user_id = $1 LIMIT 1`,
       [user.id]
@@ -369,7 +365,7 @@ export async function findOrCreateOAuthUser(
     return {
       user: { id: user.id, email: user.email, firstName: user.first_name, lastName: user.last_name, avatarUrl: user.avatar_url },
       tokens,
-      organization: organization ? { id: organization.id, name: organization.name, slug: organization.slug } : undefined,
+      organization: organization ? orgSummary(organization) : undefined,
     };
   });
 }
@@ -558,3 +554,13 @@ export async function resetPassword(token: string, newPassword: string): Promise
   });
 }
 
+/** The organisation fields the app needs straight after sign-in, including the plan. */
+function orgSummary(o: { id: string; name: string; slug: string; subscription_tier?: string; subscription_expires_at?: Date | null }) {
+  return {
+    id: o.id,
+    name: o.name,
+    slug: o.slug,
+    subscriptionTier: o.subscription_tier || 'explorer',
+    subscriptionExpiresAt: o.subscription_expires_at ?? null,
+  };
+}

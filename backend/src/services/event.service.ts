@@ -11,6 +11,8 @@ export interface EventInput {
   endDate?: string;
   location?: string;
   attendeeCount?: number;
+  /** ISO 3166-1 alpha-2; selects the grid factor in detailed measurement. */
+  countryCode?: string;
   status?: string;
   isPublic?: boolean;
 }
@@ -51,10 +53,21 @@ export async function getEvents(organizationId: string, filters?: any) {
   const cached = await getCache(cacheKey);
   if (cached) return cached;
 
-  let sql = `SELECT e.*, ecd.green_score, ec.total_savings
+  // Each event comes with its quick-estimate score and its latest detailed footprint (if any).
+  let sql = `SELECT e.*, ecd.green_score, ecd.carbon_kg AS quick_carbon_kg, ec.total_savings,
+                    fp.mode AS latest_footprint_mode, fp.total_kg AS latest_footprint_kg,
+                    fp.per_attendee_kg AS latest_per_attendee_kg, fp.data_quality_score AS latest_data_quality,
+                    fp.created_at AS latest_footprint_at
              FROM events e
              LEFT JOIN event_carbon_data ecd ON e.id = ecd.event_id
              LEFT JOIN event_costs ec ON e.id = ec.event_id
+             LEFT JOIN LATERAL (
+               SELECT f.mode, f.total_kg, f.per_attendee_kg, f.data_quality_score, f.created_at
+               FROM event_footprints f
+               WHERE f.event_id = e.id
+               ORDER BY f.created_at DESC
+               LIMIT 1
+             ) fp ON true
              WHERE e.organization_id = $1`;
   const params: any[] = [organizationId];
   let paramIndex = 2;
@@ -99,10 +112,10 @@ export async function getEventById(eventId: string, organizationId: string) {
 export async function createEvent(organizationId: string, userId: string, input: EventInput) {
   return transaction(async (client) => {
     const result = await client.query(
-      `INSERT INTO events (organization_id, created_by, name, description, event_type, start_date, end_date, location, attendee_count, status, is_public)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      `INSERT INTO events (organization_id, created_by, name, description, event_type, start_date, end_date, location, attendee_count, status, is_public, country_code)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        RETURNING *`,
-      [organizationId, userId, input.name, input.description, input.eventType, input.startDate, input.endDate, input.location, input.attendeeCount || 0, input.status || 'draft', input.isPublic || false]
+      [organizationId, userId, input.name, input.description, input.eventType, input.startDate, input.endDate, input.location, input.attendeeCount || 0, input.status || 'draft', input.isPublic || false, input.countryCode || null]
     );
 
     await invalidateCachePattern(`events:${organizationId}:*`);
@@ -115,8 +128,8 @@ export async function updateEvent(eventId: string, organizationId: string, input
   const values: any[] = [];
   let paramIndex = 1;
 
-  const allowedFields = ['name', 'description', 'event_type', 'start_date', 'end_date', 'location', 'attendee_count', 'status', 'is_public'];
-  const inputMap: Record<string, string> = { eventType: 'event_type', startDate: 'start_date', endDate: 'end_date', attendeeCount: 'attendee_count', isPublic: 'is_public' };
+  const allowedFields = ['name', 'description', 'event_type', 'start_date', 'end_date', 'location', 'attendee_count', 'status', 'is_public', 'country_code'];
+  const inputMap: Record<string, string> = { eventType: 'event_type', startDate: 'start_date', endDate: 'end_date', attendeeCount: 'attendee_count', isPublic: 'is_public', countryCode: 'country_code' };
 
   for (const [key, value] of Object.entries(input)) {
     const dbField = inputMap[key] || key;

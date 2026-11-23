@@ -12,6 +12,7 @@ export const createEventValidation = [
   body('endDate').optional().isISO8601(),
   body('location').optional().trim().isLength({ max: 500 }),
   body('attendeeCount').optional().isInt({ min: 0 }),
+  body('countryCode').optional().trim().toUpperCase().matches(/^[A-Z]{2}$/).withMessage('Country must be a two-letter ISO code'),
 ];
 
 export const updateEventValidation = [

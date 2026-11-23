@@ -185,10 +185,18 @@ export async function me(req: Request, res: Response) {
       }
     }
 
+    const profile = await query<{ first_name: string | null; last_name: string | null; avatar_url: string | null }>(
+      'SELECT first_name, last_name, avatar_url FROM users WHERE id = $1',
+      [req.user.userId]
+    );
+
     return res.json({
       user: {
         id: req.user.userId,
         email: req.user.email,
+        firstName: profile[0]?.first_name ?? undefined,
+        lastName: profile[0]?.last_name ?? undefined,
+        avatarUrl: profile[0]?.avatar_url ?? undefined,
         organizationId: req.user.organizationId,
         permissions: req.user.permissions,
       },

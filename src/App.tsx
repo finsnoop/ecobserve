@@ -1,12 +1,13 @@
+import React from 'react';
 import './components/experience/experience.css';
 import './components/marketing/marketing.css';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { TourProvider } from "@/contexts/TourContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -53,6 +54,15 @@ import HowItWorks from "./pages/site/HowItWorks";
 
 const queryClient = new QueryClient();
 
+/** Signed-in app screens use the app design system (components/app), not the legacy `.eco-site` theme. */
+const APP_ROUTE = /^\/(events\/[^/]+\/measure|clients|iso20121)\/?$/;
+const RouteShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { pathname } = useLocation();
+  const { isAuthenticated } = useAuth();
+  const isApp = APP_ROUTE.test(pathname) || (pathname === '/' && isAuthenticated);
+  return <div className={isApp ? 'min-h-screen' : 'eco-site eco-route-shell min-h-screen'}>{children}</div>;
+};
+
 const App = () => (
   <ErrorBoundary>
     <ThemeProvider defaultTheme="light">
@@ -65,7 +75,7 @@ const App = () => (
                 <Sonner />
                 <BrowserRouter>
                   <ConsentBanner />
-                  <div className="eco-site eco-route-shell min-h-screen">
+                  <RouteShell>
                   <Routes>
                     <Route path="/" element={<Index />} />
                     <Route path="/how-it-works" element={<HowItWorks />} />
@@ -108,7 +118,7 @@ const App = () => (
                     <Route path="/feature-requests" element={<FeatureRequestsBugs />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
-                  </div>
+                  </RouteShell>
                 </BrowserRouter>
               </TooltipProvider>
             </TourProvider>

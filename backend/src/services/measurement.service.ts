@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto';
 import { query } from '../config/database';
+import { invalidateCachePattern } from '../config/redis';
 import { calculateFootprintV2, comparePlanToActual, V2Inputs, V2Result, Mode, TravelMode } from '../shared/footprint-v2';
 
 /**
@@ -48,6 +49,8 @@ export async function saveFootprint(eventId: string, organizationId: string, use
     [eventId, organizationId, inputs.mode, results.engineVersion, results.factorSetVersion, JSON.stringify(inputs), JSON.stringify(results),
       results.totalKg, results.perAttendeeKg, results.dataQuality.score, results.coverage.measured, userId]
   );
+  // The event list shows each event's latest footprint.
+  await invalidateCachePattern(`events:${organizationId}:*`);
   return { id: rows[0].id, mode: rows[0].mode, createdAt: rows[0].created_at, results };
 }
 

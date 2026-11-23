@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { query } from '../config/database';
+import { getActivePlan } from '../services/plan.service';
 import { logger } from '../utils/logger';
 import { sendApproachingLimitNotification, sendLimitReachedNotification } from '../services/notification.service';
 import { trackLimitReached } from '../services/analytics.service';
@@ -16,32 +17,11 @@ export function enforceSubscriptionLimits(resource: 'event' | 'user') {
         return;
       }
 
-      // Get organization's subscription plan
-      const subscriptionResult = await query<{
-        plan_code: string;
-        max_events: number;
-        max_users: number;
-      }>(
-        `SELECT s.plan_code, sp.max_events, sp.max_users
-         FROM subscriptions s
-         LEFT JOIN subscription_plans sp ON s.plan_code = sp.code
-         WHERE s.organization_id = $1 AND s.status = 'active'
-         ORDER BY s.created_at DESC
-         LIMIT 1`,
-        [req.organizationId]
-      );
-
-      // If no subscription found, default to Explorer (free) tier
-      let maxEvents = 1;
-      let maxUsers = 1;
-      let planCode = 'explorer';
-
-      if (subscriptionResult.length > 0) {
-        const sub = subscriptionResult[0];
-        maxEvents = sub.max_events;
-        maxUsers = sub.max_users;
-        planCode = sub.plan_code;
-      }
+      // The plan whose limits apply (paid subscription, or the organisation's tier).
+      const plan = await getActivePlan(req.organizationId);
+      const maxEvents = plan.maxEvents;
+      const maxUsers = plan.maxUsers;
+      const planCode = plan.planCode;
 
       // Check resource-specific limits
       if (resource === 'event') {

@@ -1,4 +1,3 @@
-import JourneyWelcome from './experience/JourneyWelcome';
 import { useTour } from '@/contexts/TourContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocation } from 'react-router-dom';
@@ -18,16 +17,25 @@ import AlternativesSection from './ecobserve/AlternativesSection';
 import BasicRecommendations from './ecobserve/BasicRecommendations';
 import GreenScoreCard from './ecobserve/GreenScoreCard';
 import EventPortfolio from './ecobserve/EventPortfolio';
-import MyEvents from './ecobserve/MyEvents';
+import EventsList from './app/EventsList';
 import Footer from './ecobserve/Footer';
+import AppShell from './app/AppShell';
+import Overview from './app/Overview';
 import AIAssistant from './ecobserve/AIAssistant';
 import AuthGate from './ecobserve/AuthGate';
 import { SubscriptionUsageBadge } from './subscription/SubscriptionUsageBadge';
-import { JourneyBar, NextStep } from './journey/JourneyNav';
+import { NextStep } from './journey/JourneyNav';
 import SaveEventPanel from './journey/SaveEventPanel';
 import { useJourneyProgress, stageForSection, Tier } from '@/lib/journey';
 import { EventInputs, defaultInputs, calculateFootprint, getAlternatives } from '@/lib/carbonData';
 import { EventProfileData, AttendeeData, VenueData, CateringData, MaterialLevel, EventFormat } from '@/lib/preAssessmentData';
+
+/** Topbar titles for the workspace tools. */
+const SECTION_TITLE: Record<string, string> = {
+  hero: 'Overview', preassessment: 'Plan assessment', calculator: 'Quick estimate', recommendations: 'Quick wins',
+  costsavings: 'Cost & savings', dashboard: 'Impact dashboard', save: 'Save event', myevents: 'Events',
+  alternatives: 'Recommendations', score: 'Certificates', portfolio: 'Event portfolio',
+};
 
 const AppLayout: React.FC = () => {
   const { hash } = useLocation();
@@ -99,14 +107,8 @@ const AppLayout: React.FC = () => {
 
   useEffect(() => {
     if (!isAuthenticated) return;
-    const frame = window.requestAnimationFrame(() => {
-      if (activeSection === 'hero') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-      const target = refsMap.current[activeSection]?.current;
-      if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 145, behavior: 'smooth' });
-    });
+    // Each tool is its own page inside the shell: start it at the top.
+    const frame = window.requestAnimationFrame(() => window.scrollTo({ top: 0 }));
     return () => window.cancelAnimationFrame(frame);
   }, [activeSection, isAuthenticated]);
 
@@ -139,6 +141,11 @@ const AppLayout: React.FC = () => {
     handleNavigate('hero');
   };
 
+  const newEstimate = () => {
+    startNewEvent();
+    handleNavigate('calculator');
+  };
+
   const handleCalculatorComplete = () => {
     setHasCalculated(true);
     journey.update({ measure: true, inputs, save: false, certify: false, savedEventId: undefined, savedEventName: undefined });
@@ -167,32 +174,42 @@ const AppLayout: React.FC = () => {
       const target = refsMap.current[section]?.current;
       if (!target) return;
       setActiveSection(section);
-      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [hash]);
 
+  if (!isAuthenticated) {
+    // `/` shows the marketing home to visitors (see pages/Index); this is a fallback only.
+    return (
+      <div className="eco-site min-h-screen">
+        <Navbar onNavigate={handleNavigate} activeSection={activeSection} />
+        <div ref={heroRef}><HeroSection onNavigate={handleNavigate} /></div>
+        <Footer onNavigate={handleNavigate} />
+      </div>
+    );
+  }
+
+  const showOverview = activeSection === 'hero' || isTourRunning;
   return (
-    <div className={`eco-site min-h-screen ${isAuthenticated ? 'eco-workspace-app' : ''}`}>
-      <Navbar onNavigate={handleNavigate} activeSection={activeSection} />
-
-      <div ref={heroRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'hero'}>
-        {isAuthenticated ? <JourneyWelcome onNavigate={handleNavigate} hasCalculated={hasCalculated} result={result} progress={journey.progress} onNewEvent={startNewEvent} /> : <HeroSection onNavigate={handleNavigate} />}
+    <AppShell active={activeSection} title={SECTION_TITLE[activeSection] || 'Workspace'} onSection={handleNavigate} onNewEstimate={newEstimate}>
+      <div ref={heroRef} hidden={!showOverview}>
+        <Overview progress={journey.progress} onNavigate={handleNavigate} onNewEstimate={newEstimate} estimate={hasCalculated ? result : null} />
       </div>
 
-      {isAuthenticated && activeSection !== 'hero' && (
-        <JourneyBar activeSection={activeSection} progress={journey.progress} tier={tier} onNavigate={handleNavigate} />
-      )}
-
-      {/* App panels are for signed-in users; visitors see the marketing sections above. */}
-      {isAuthenticated && <>
-      {/* Subscription Usage Badge - Shows event limits */}
-      <div hidden={isAuthenticated && !isTourRunning && activeSection === 'hero'} data-workspace-panel className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <SubscriptionUsageBadge />
+      <div ref={myeventsRef} hidden={!isTourRunning && activeSection !== 'myevents'}>
+        <AuthGate feature="Events" description="Save, manage and measure all your events in one place, and compare them over time." requiredTier="planner">
+          <EventsList key={myEventsKey} onLoadEvent={handleLoadEvent} onNavigate={handleNavigate} />
+        </AuthGate>
       </div>
+
+      {/* Workspace tools keep their own styling inside the shell. */}
+      <div className="eco-site eco-workspace-app" hidden={!isTourRunning && (activeSection === 'hero' || activeSection === 'myevents')}>
+        <div data-workspace-panel className="mb-4">
+          <SubscriptionUsageBadge />
+        </div>
 
       {/* Premium Feature: Pre-Assessment Suite */}
-      <div ref={preAssessmentRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'preassessment'}>
+      <div ref={preAssessmentRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'preassessment'}>
         <AuthGate
           feature="Smart Event Assessment"
           description="Our intelligent pre-assessment suite analyzes your event profile, attendee travel, venue sustainability, catering impact, and format options to predict your carbon footprint before detailed calculations."
@@ -266,7 +283,7 @@ const AppLayout: React.FC = () => {
       </div>
 
       {/* Event Footprint Calculator - Requires Login (Explorer tier minimum) */}
-      <div ref={calculatorRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'calculator'} data-tour="calculator">
+      <div ref={calculatorRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'calculator'} data-tour="calculator">
         <AuthGate
           feature="Event Footprint Calculator"
           description="Calculate your event's carbon footprint with real-time metrics and actionable insights. Login required to track your usage."
@@ -281,10 +298,10 @@ const AppLayout: React.FC = () => {
       </div>
 
       {/* Free Feature: Basic Recommendations - Available to Explorer */}
-      <div ref={recommendationsRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'recommendations'}><BasicRecommendations inputs={inputs} showEmptyState={isAuthenticated} /></div>
+      <div ref={recommendationsRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'recommendations'}><BasicRecommendations inputs={inputs} showEmptyState={isAuthenticated} /></div>
 
       {/* Premium Feature: Cost & Savings Calculator - Requires Planner */}
-      <div ref={costsavingsRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'costsavings'}>
+      <div ref={costsavingsRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'costsavings'}>
         <AuthGate
           feature="Cost & Savings Calculator"
           description="Discover the financial value of reducing carbon emissions, including cost savings, ROI comparisons, and potential tax incentives."
@@ -298,7 +315,7 @@ const AppLayout: React.FC = () => {
       </div>
 
       {/* Premium Feature: Dashboard Metrics - Requires Impact Leader */}
-      <div ref={dashboardRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'dashboard'}>
+      <div ref={dashboardRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'dashboard'}>
         <AuthGate
           feature="Impact Dashboard"
           description="Track your event's environmental impact with detailed metrics, visualizations, and progress tracking."
@@ -327,23 +344,8 @@ const AppLayout: React.FC = () => {
         </AuthGate>
       </div>
 
-      {/* Premium Feature: My Events - Requires Planner */}
-      <div ref={myeventsRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'myevents'}>
-        <AuthGate
-          feature="My Events"
-          description="Save, manage, and track all your events in one place. Compare performance over time."
-          requiredTier="planner"
-        >
-          <MyEvents
-            key={myEventsKey}
-            onLoadEvent={handleLoadEvent}
-            onNavigate={handleNavigate}
-          />
-        </AuthGate>
-      </div>
-
       {/* Premium Feature: Smart Recommendations - Requires Planner */}
-      <div ref={alternativesRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'alternatives'}>
+      <div ref={alternativesRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'alternatives'}>
         <AuthGate
           feature="Smart Recommendations"
           description="Get AI-powered recommendations for sustainable alternatives to reduce your event's carbon footprint."
@@ -354,7 +356,7 @@ const AppLayout: React.FC = () => {
       </div>
 
       {/* Premium Feature: Green Score Card - Requires Planner */}
-      <div ref={scoreRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'score'}>
+      <div ref={scoreRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'score'}>
         <AuthGate
           feature="Green Score Card"
           description="Generate shareable sustainability certificates to showcase your commitment to the environment."
@@ -371,19 +373,15 @@ const AppLayout: React.FC = () => {
       </div>
 
       {/* Free Feature: Event Portfolio (showcases success stories) */}
-      <div ref={portfolioRef} data-workspace-panel hidden={isAuthenticated && !isTourRunning && activeSection !== 'portfolio'}>
+      <div ref={portfolioRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'portfolio'}>
         <EventPortfolio />
       </div>
-      </>}
 
-      {isAuthenticated && activeSection !== 'hero' && (
         <NextStep activeSection={activeSection} progress={journey.progress} tier={tier} onNavigate={handleNavigate} />
-      )}
-
-      <Footer onNavigate={handleNavigate} />
+      </div>
 
       <AIAssistant />
-    </div>
+    </AppShell>
   );
 };
 

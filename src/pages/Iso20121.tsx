@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { AlertTriangle, CheckCircle2, Circle, Download, Plus, Trash2, ShieldCheck } from 'lucide-react';
+import AppShell from '@/components/app/AppShell';
+import { Badge, Button, Card, EmptyState, Field, Notice, PageHeader } from '@/components/app/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { isoApi, downloadAuthenticated } from '@/services/api';
 
@@ -28,63 +31,83 @@ const Iso20121: React.FC = () => {
     load();
   }, [isAuthenticated, isLoading, navigate, load]);
 
+  const statusTone = (st: string) => (st === 'done' ? 'accent' : st === 'in_progress' ? 'amber' : 'outline') as 'accent' | 'amber' | 'outline';
+
   return (
-    <div className="min-h-screen bg-[#f6f4ee]">
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        <Link to="/" className="text-xs text-gray-500 underline">← Back to app</Link>
-        <h1 className="text-2xl font-semibold text-gray-900 mt-1">ISO 20121:2024 workspace</h1>
-        <p className="text-sm text-gray-600 mb-4">Keep the records an ISO 20121 certification body asks for. EcobServe organises the evidence; certification is granted only by an accredited body.</p>
-        {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
-        {data && (
-          <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-            <div className="space-y-4 min-w-0">
-              <form onSubmit={async (e) => { e.preventDefault(); const r = await isoApi.create(form); if (r.error) setError(r.error); else { setForm({ ...form, title: '', details: '', evidenceUrl: '' }); load(); } }} className="rounded-xl border border-gray-200 bg-white p-4 grid gap-2 sm:grid-cols-3">
-                <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className="rounded-md border border-gray-300 px-2 py-1.5 text-sm bg-white">{Object.entries(KIND_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-                <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Title" className="sm:col-span-2 rounded-md border border-gray-300 px-2 py-1.5 text-sm" />
-                <textarea value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })} placeholder="Details" rows={2} className="sm:col-span-3 rounded-md border border-gray-300 px-2 py-1.5 text-sm" />
-                <input value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} placeholder="Owner" className="rounded-md border border-gray-300 px-2 py-1.5 text-sm" />
-                <input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} className="rounded-md border border-gray-300 px-2 py-1.5 text-sm" />
-                <input value={form.evidenceUrl} onChange={(e) => setForm({ ...form, evidenceUrl: e.target.value })} placeholder="Evidence link (optional)" className="rounded-md border border-gray-300 px-2 py-1.5 text-sm" />
-                <button disabled={!form.title.trim()} className="sm:col-span-3 rounded-md bg-emerald-700 py-2 text-sm text-white disabled:opacity-50">Add record</button>
+    <AppShell active="iso20121" title="ISO 20121">
+      <PageHeader
+        title="ISO 20121:2024 workspace"
+        description="Keep the records an ISO 20121 certification body asks for. EcobServe organises the evidence; certification is granted only by an accredited body."
+        actions={data ? <Button onClick={async () => { const err = await downloadAuthenticated('/iso20121/evidence-pack.xlsx', 'iso20121-evidence-pack.xlsx'); if (err) setError(err); }}><Download aria-hidden="true" />Download evidence pack (Excel)</Button> : undefined}
+      />
+      {error && <div style={{ marginBottom: 16 }}><Notice tone="amber" icon={AlertTriangle}>{error}</Notice></div>}
+      {data && (
+        <div className="app-split">
+          <div className="app-stack" style={{ minWidth: 0 }}>
+            <Card title="Add a record">
+              <form onSubmit={async (e) => { e.preventDefault(); const r = await isoApi.create(form); if (r.error) setError(r.error); else { setForm({ ...form, title: '', details: '', evidenceUrl: '' }); load(); } }} className="app-stack" style={{ gap: 12 }}>
+                <div className="app-grid" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)', gap: 12 }}>
+                  <Field label="Type"><select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className="app-select">{Object.entries(KIND_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+                  <Field label="Title"><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Title" className="app-input" /></Field>
+                </div>
+                <Field label="Details"><textarea value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })} placeholder="Details" rows={2} className="app-textarea" /></Field>
+                <div className="app-form-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+                  <Field label="Owner"><input value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} placeholder="Owner" className="app-input" /></Field>
+                  <Field label="Due date"><input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} className="app-input" /></Field>
+                  <Field label="Evidence link"><input value={form.evidenceUrl} onChange={(e) => setForm({ ...form, evidenceUrl: e.target.value })} placeholder="Optional" className="app-input" /></Field>
+                </div>
+                <div><Button type="submit" variant="primary" disabled={!form.title.trim()}><Plus aria-hidden="true" />Add record</Button></div>
               </form>
-              <div className="rounded-xl border border-gray-200 bg-white p-4 overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="text-left text-gray-500"><tr><th className="py-1">Type</th><th>Title</th><th>Owner</th><th>Due</th><th>Status</th><th /></tr></thead>
-                  <tbody>
-                    {data.records.map((r: any) => (
-                      <tr key={r.id} className="border-t border-gray-100 align-top">
-                        <td className="py-1.5 whitespace-nowrap">{KIND_LABELS[r.kind]}</td>
-                        <td>{r.title}{r.evidence_url && <> · <a href={r.evidence_url} target="_blank" rel="noopener noreferrer" className="underline text-xs">evidence</a></>}</td>
-                        <td>{r.owner || ''}</td>
-                        <td>{r.due_date ? new Date(r.due_date).toLocaleDateString() : ''}</td>
-                        <td>
-                          <select value={r.status} onChange={async (e) => { await isoApi.update(r.id, { kind: r.kind, title: r.title, details: r.details, owner: r.owner, dueDate: r.due_date?.slice?.(0, 10), evidenceUrl: r.evidence_url, status: e.target.value }); load(); }} className="rounded border border-gray-300 px-1 py-0.5 text-xs bg-white">
-                            {STATUS.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
-                          </select>
-                        </td>
-                        <td><button onClick={async () => { await isoApi.remove(r.id); load(); }} className="text-xs text-red-600 underline">Delete</button></td>
-                      </tr>
-                    ))}
-                    {!data.records.length && <tr><td colSpan={6} className="py-2 text-gray-500">No records yet. Start with your sustainability policy and the issues you have identified.</td></tr>}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <aside className="rounded-xl border border-gray-200 bg-white p-4 h-fit">
-              <h2 className="text-sm font-semibold">Readiness: {data.metCount} of {data.total}</h2>
-              <ul className="mt-2 space-y-2 text-xs">
+            </Card>
+
+            <Card title="Records" description={`${data.records.length} record${data.records.length === 1 ? '' : 's'}`} flush>
+              {!data.records.length ? (
+                <EmptyState icon={ShieldCheck} title="No records yet">Start with your sustainability policy and the issues you have identified.</EmptyState>
+              ) : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="app-table">
+                    <thead><tr><th>Type</th><th>Title</th><th className="hide-sm">Owner</th><th className="hide-sm">Due</th><th>Status</th><th aria-label="Actions" /></tr></thead>
+                    <tbody>
+                      {data.records.map((r: any) => (
+                        <tr key={r.id}>
+                          <td style={{ whiteSpace: 'nowrap' }}><Badge tone={statusTone(r.status)}>{KIND_LABELS[r.kind]}</Badge></td>
+                          <td><div style={{ fontWeight: 500 }}>{r.title}</div>{r.evidence_url && <a href={r.evidence_url} target="_blank" rel="noopener noreferrer" className="app-link app-small">Evidence</a>}</td>
+                          <td className="hide-sm">{r.owner || '—'}</td>
+                          <td className="hide-sm" style={{ whiteSpace: 'nowrap' }}>{r.due_date ? new Date(r.due_date).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—'}</td>
+                          <td>
+                            <select aria-label={`Status of ${r.title}`} value={r.status} onChange={async (e) => { await isoApi.update(r.id, { kind: r.kind, title: r.title, details: r.details, owner: r.owner, dueDate: r.due_date?.slice?.(0, 10), evidenceUrl: r.evidence_url, status: e.target.value }); load(); }} className="app-select" style={{ height: 30, width: 'auto', fontSize: 12.5 }}>
+                              {STATUS.map((st) => <option key={st} value={st}>{st.replace('_', ' ')}</option>)}
+                            </select>
+                          </td>
+                          <td className="r"><Button size="sm" variant="ghost" aria-label={`Delete ${r.title}`} onClick={async () => { await isoApi.remove(r.id); load(); }}><Trash2 aria-hidden="true" /></Button></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+          </div>
+
+          <aside>
+            <Card title={`Readiness: ${data.metCount} of ${data.total}`} description="Records the standard expects, by clause" flush>
+              <div style={{ padding: '0 20px 12px' }}><div className="app-progress"><span style={{ width: `${(data.metCount / Math.max(1, data.total)) * 100}%` }} /></div></div>
+              <ul className="app-list">
                 {data.readiness.map((x: any) => (
-                  <li key={x.kind + x.clause} className={x.met ? 'text-emerald-800' : 'text-gray-700'}>
-                    {x.met ? '✓' : '○'} <b>{x.clause}</b> – {x.requirement} ({x.done}/{x.minimum} done)
+                  <li key={x.kind + x.clause} style={{ alignItems: 'flex-start', padding: '10px 20px' }}>
+                    {x.met ? <CheckCircle2 size={17} color="var(--app-accent)" style={{ flex: 'none', marginTop: 1 }} aria-label="Met" /> : <Circle size={17} color="var(--app-soft)" style={{ flex: 'none', marginTop: 1 }} aria-label="Not met" />}
+                    <div style={{ fontSize: 13 }}>
+                      <div><b>{x.clause}</b> {x.requirement}</div>
+                      <div className="app-muted app-small">{x.done} of {x.minimum} done</div>
+                    </div>
                   </li>
                 ))}
               </ul>
-              <button onClick={async () => { const err = await downloadAuthenticated('/iso20121/evidence-pack.xlsx', 'iso20121-evidence-pack.xlsx'); if (err) setError(err); }} className="mt-3 w-full rounded-md border border-gray-300 py-2 text-sm">Download evidence pack (Excel)</button>
-            </aside>
-          </div>
-        )}
-      </div>
-    </div>
+            </Card>
+          </aside>
+        </div>
+      )}
+    </AppShell>
   );
 };
 
