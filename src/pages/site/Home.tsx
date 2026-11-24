@@ -1,24 +1,42 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, ArrowUpRight, Check, Sparkles, TrendingDown, ShieldCheck, Coins, LineChart, FolderKanban, Gauge,
-  CalendarRange, Briefcase, Store, Landmark, Clock, CreditCard, Droplets, BadgeCheck,
+  ArrowRight, ArrowUpRight, Check, TrendingDown, ShieldCheck, Coins, LineChart, Gauge,
+  CalendarRange, Briefcase, Store, Landmark, CreditCard, BadgeCheck, Trophy, FileSpreadsheet, FileText,
+  ClipboardCheck, Users, Link2, MonitorPlay, Target, Layers, KeyRound, Globe2, Send,
 } from 'lucide-react';
 import { SiteLayout, CtaSection } from '@/components/site/SiteChrome';
 import { DashboardMock, MiniForm, MiniRecs, CertificateMock, BenchmarkCompare } from '@/components/site/Mockups';
 
 const sources = [
-  { t: 'DESNZ / DEFRA' }, { t: 'Ember grid data', c: 'mono' }, { t: 'IPCC AR6' }, { t: 'ISO 20121', c: 'serif' },
-  { t: 'Our World in Data' }, { t: 'Gold Standard', c: 'mono' }, { t: 'Verra VCS' }, { t: 'Poore & Nemecek', c: 'serif' },
+  { t: 'GHG Protocol' }, { t: 'ISO 20121:2024', c: 'serif' }, { t: 'EFRAG VSME', c: 'mono' }, { t: 'DESNZ 2025 factors' },
+  { t: 'Ember grid data', c: 'mono' }, { t: 'IPCC AR6' }, { t: 'Our World in Data', c: 'serif' }, { t: 'Scarborough et al. 2023' },
+];
+
+/** What a customer gets, each backed by a shipped feature. */
+const outcomes = [
+  { icon: Trophy, tone: 'teal', title: 'Win more briefs', text: 'Put a footprint estimate and reduction targets into your proposal. The bid pack PDF is built from your estimate in one click.' },
+  { icon: ClipboardCheck, tone: 'olive', title: "Answer your client's ESG questions", text: 'Corporate clients need event emissions for their Scope 3 reporting. Hand them a GHG Protocol, VSME and ISO 20121 reporting pack.' },
+  { icon: Coins, tone: 'mustard', title: 'Cut carbon and cost together', text: 'Recommendations ranked by impact, with cost, payback and South African tax incentives (Sections 12B and 12L) for each change.' },
+  { icon: Send, tone: 'teal', title: 'Real data, without the chasing', text: 'Attendees answer an anonymous travel survey. Venues and caterers send their figures through secure links. Eventbrite answers import directly.' },
+];
+
+const deliverables = [
+  { icon: FileText, title: 'Client report', format: 'PDF', text: 'A clear summary of the footprint, the biggest sources and what changed, ready to send.' },
+  { icon: FileSpreadsheet, title: 'Reporting pack', format: 'Excel', text: 'GHG Protocol scopes, VSME and ISO 20121 tables, with every emission factor and its source.' },
+  { icon: Target, title: 'Bid pack', format: 'PDF', text: 'Estimate and targets per category for proposals, before anything is booked.' },
+  { icon: Link2, title: 'Client share link', format: 'Read-only', text: 'Clients see their events and results without needing an account.' },
+  { icon: BadgeCheck, title: 'Verifiable certificate', format: 'Online check', text: 'Each certificate has a number anyone can check on the EcobServe verify page.' },
+  { icon: MonitorPlay, title: 'Live venue screen', format: 'On site', text: 'Show travel-survey answers and the travel footprint so far on a screen at the venue.' },
 ];
 
 const features = [
-  { icon: Droplets, title: 'Carbon, water and waste together', text: 'EcobServe tracks all three, per event, per day and per attendee.' },
-  { icon: Sparkles, title: 'AI recommendations', text: 'Personalised alternatives for your venue, menu and travel mix, with trade-offs explained.' },
-  { icon: Coins, title: 'Cost & savings', text: 'ROI, payback period and potential tax incentives for every sustainable choice.' },
+  { icon: Layers, title: 'Nine categories, one method', text: 'Energy, travel, accommodation, food, materials, freight, waste, water and digital, with a data-quality score and uncertainty range.' },
+  { icon: Target, title: 'Estimate, plan, measure', text: 'Start with a bid estimate, set targets in the plan, then compare plan with actual once the event is over.' },
+  { icon: Users, title: 'Client workspaces', text: 'Group events by client, export their results and share a read-only link.' },
+  { icon: ShieldCheck, title: 'ISO 20121 workspace', text: 'Keep the policy, issues, objectives and audit records a certification body asks for, and export the evidence pack.' },
   { icon: LineChart, title: 'Benchmarks', text: 'Compare kg CO₂e per attendee with EcobServe reference bands, and with the median of EcobServe events once there is enough data.' },
-  { icon: BadgeCheck, title: 'Green score certificates', text: 'Branded, shareable proof of progress for clients, sponsors and attendees.' },
-  { icon: FolderKanban, title: 'Event portfolio', text: 'Every event in one place, so you can compare performance over time.' },
+  { icon: KeyRound, title: 'Enterprise ready', text: 'Single sign-on with OpenID Connect, API keys, and data export in CSV and Excel.' },
 ];
 
 const audiences = [
@@ -31,32 +49,32 @@ const audiences = [
 const plans = [
   { name: 'Explorer', price: 'Free', text: 'Measure your first event end to end.', points: ['Footprint calculator', 'Basic recommendations', 'Simple green score'], cta: 'Start free', to: '/register' },
   { name: 'Planner', price: 'R499', per: '/mo', tag: 'Recommended', text: 'For planners running events every quarter.', points: ['6 events per year', 'Cost & savings with ROI', 'AI recommendations', 'Green score certificates'], cta: 'Choose Planner', feature: true },
-  { name: 'Impact Leader', price: 'R1,999', per: '/mo', text: 'For teams managing a portfolio of events.', points: ['Impact dashboard', 'Industry benchmarking', 'Unlimited team members'], cta: 'Choose Impact Leader' },
-  { name: 'Enterprise', price: 'Custom', text: 'For organisations with reporting obligations.', points: ['API & integrations', 'Dedicated onboarding', 'SLA guarantees'], cta: 'Talk to sales', to: '/contact' },
+  { name: 'Impact Leader', price: 'R1,999', per: '/mo', text: 'For teams managing a portfolio of events.', points: ['Impact dashboard', 'Benchmarking', 'Unlimited team members'], cta: 'Choose Impact Leader' },
+  { name: 'Enterprise', price: 'Custom', text: 'For organisations with reporting obligations.', points: ['API & integrations', 'Dedicated onboarding', 'Uptime SLA by contract'], cta: 'Talk to sales', to: '/contact' },
 ];
 
 const Home: React.FC = () => (
   <SiteLayout>
     {/* ---------------- Hero ---------------- */}
-    <section className="s-hero">
-      <div className="s-container">
+    <section className="s-hero s-hero-v2">
+      <div className="s-container s-hero-grid">
         <div className="s-hero-copy">
-          <Link to="/methodology" className="s-pill s-enter"><b>New</b>Detailed measurement: plan, measure and report <ArrowRight size={14} aria-hidden="true" /></Link>
-          <h1 className="s-display s-enter d1">Every event leaves a footprint. <span className="s-serif s-grad">Make yours count.</span></h1>
-          <p className="s-lede s-enter d2">EcobServe measures the carbon, water and waste of your events, shows you exactly where to cut, and turns the results into reports your clients and board will trust.</p>
+          <span className="s-kicker s-enter">Event sustainability platform</span>
+          <h1 className="s-display s-enter d1">Prove your events are sustainable, <span className="s-serif s-grad">with numbers clients trust.</span></h1>
+          <p className="s-lede s-enter d2">EcobServe measures the footprint of every event from real attendee and supplier data, shows you where to cut, and produces the reports your clients and auditors ask for. Every figure traces back to a published source.</p>
           <div className="s-hero-cta s-enter d3">
-            <Link to="/register" className="s-btn s-btn-ink">Measure your first event <ArrowRight aria-hidden="true" /></Link>
-            <Link to="/product" className="s-btn s-btn-glass">See the product</Link>
+            <Link to="/register" className="s-btn s-btn-ink">Start free <ArrowRight aria-hidden="true" /></Link>
+            <Link to="/contact" className="s-btn s-btn-glass">Talk to us</Link>
           </div>
           <div className="s-hero-meta s-enter d4">
             <span><CreditCard aria-hidden="true" />Free to start, no card</span>
-            <span><Clock aria-hidden="true" />Estimate before you book</span>
+            <span><Globe2 aria-hidden="true" />Grid factors for all 54 African countries</span>
             <span><ShieldCheck aria-hidden="true" />Published emission factors</span>
           </div>
         </div>
         <div className="s-hero-stage">
           <div className="s-float one" aria-hidden="true"><i><TrendingDown /></i><span><b>−3.9 t CO₂e</b><small>Hybrid stream for overseas guests</small></span></div>
-          <div className="s-float two" aria-hidden="true"><i><Gauge /></i><span><b>Green score 64 · Silver</b><small>Ready to share with sponsors</small></span></div>
+          <div className="s-float two" aria-hidden="true"><i><Gauge /></i><span><b>Data quality 92 / 100</b><small>Measured from real data</small></span></div>
           <DashboardMock />
         </div>
       </div>
@@ -64,11 +82,31 @@ const Home: React.FC = () => (
 
     {/* ---------------- Sources marquee ---------------- */}
     <section className="s-sources" aria-label="Methodology sources">
-      <p>Built on published emission factors and standards</p>
+      <p>Reports structured for recognised standards, calculated with published factors</p>
       <div className="s-marquee">
         <ul>
           {[...sources, ...sources].map((s, i) => <li key={i} className={s.c} aria-hidden={i >= sources.length}>{s.t}</li>)}
         </ul>
+      </div>
+    </section>
+
+    {/* ---------------- Outcomes ---------------- */}
+    <section className="s-section">
+      <div className="s-container">
+        <div className="s-head" data-reveal>
+          <span className="s-kicker">Why teams use EcobServe</span>
+          <h2 className="s-h2">Sustainability that helps you <span className="s-serif" style={{ color: 'var(--teal-700)' }}>win and keep clients.</span></h2>
+          <p className="s-lede">Clients, sponsors and venues increasingly ask what an event emits and what you are doing about it. EcobServe gives you a defensible answer, and a plan to improve it.</p>
+        </div>
+        <div className="s-outcomes" data-reveal>
+          {outcomes.map(({ icon: Icon, tone, title, text }) => (
+            <article key={title} className={`s-outcome ${tone}`}>
+              <i><Icon aria-hidden="true" /></i>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
 
@@ -105,13 +143,35 @@ const Home: React.FC = () => (
       </div>
     </section>
 
+    {/* ---------------- Deliverables ---------------- */}
+    <section className="s-section s-wash-olive">
+      <div className="s-container">
+        <div className="s-head-row" data-reveal>
+          <div className="s-head">
+            <span className="s-kicker">What you deliver</span>
+            <h2 className="s-h2">Everything your client asks for, <span className="s-serif" style={{ color: 'var(--olive-700)' }}>ready to send.</span></h2>
+          </div>
+          <Link to="/sample-certificate" className="s-link">See a sample certificate <ArrowRight aria-hidden="true" /></Link>
+        </div>
+        <div className="s-deliver" data-reveal>
+          {deliverables.map(({ icon: Icon, title, format, text }) => (
+            <article key={title}>
+              <header><i><Icon aria-hidden="true" /></i><span>{format}</span></header>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
     {/* ---------------- Platform ---------------- */}
     <section className="s-section s-wash-teal">
       <div className="s-container s-platform">
         <div data-reveal>
           <span className="s-kicker">The platform</span>
-          <h2 className="s-h2" style={{ marginTop: 18 }}>Everything a lower-impact event <span className="s-serif" style={{ color: 'var(--teal-700)' }}>needs.</span></h2>
-          <p className="s-lede" style={{ marginTop: 18 }}>Built for event professionals, not carbon accountants. Clear inputs, clear outputs, clear next steps.</p>
+          <h2 className="s-h2" style={{ marginTop: 18 }}>Built for event professionals, <span className="s-serif" style={{ color: 'var(--teal-700)' }}>not carbon accountants.</span></h2>
+          <p className="s-lede" style={{ marginTop: 18 }}>Plain questions in, auditable numbers out. Start with an estimate in minutes and add real data as it arrives.</p>
           <div className="s-stats" aria-label="Illustrative event results">
             <div><small><i style={{ background: 'var(--carbon)' }} />Carbon</small><strong>22.6 t</strong><em>CO₂e</em></div>
             <div><small><i style={{ background: 'var(--water)' }} />Water</small><strong>61.2k</strong><em>litres</em></div>
@@ -145,6 +205,23 @@ const Home: React.FC = () => (
             <div><span>02</span><div><b>Focus on what moves the needle</b><p>Travel, catering and venue energy are ranked by impact, so effort goes where it counts.</p></div></div>
             <div><span>03</span><div><b>Show your work</b><p>Every figure traces back to a published emission factor and a stated assumption.</p></div></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------- Africa ---------------- */}
+    <section className="s-section s-africa-wrap">
+      <div className="s-container">
+        <div className="s-africa" data-reveal>
+          <div>
+            <span className="s-kicker">Built for African events first</span>
+            <h2 className="s-h2" style={{ marginTop: 16 }}>Local numbers, <span className="s-serif" style={{ color: 'var(--mustard-700)' }}>local currency.</span></h2>
+          </div>
+          <ul>
+            <li><Globe2 aria-hidden="true" /><div><b>Country grid factors</b><span>Electricity factors for all 54 African countries, so a Nairobi event is not calculated like a London one.</span></div></li>
+            <li><CreditCard aria-hidden="true" /><div><b>ZAR pricing, Paystack payments</b><span>Pay locally, without foreign-currency cards.</span></div></li>
+            <li><Landmark aria-hidden="true" /><div><b>South African tax incentives</b><span>Sections 12B and 12L shown next to the changes they apply to, with their sources.</span></div></li>
+          </ul>
         </div>
       </div>
     </section>

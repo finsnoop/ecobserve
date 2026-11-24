@@ -1,11 +1,8 @@
-import AuthExperience from '@/components/experience/AuthExperience';
+import AuthLayout from '@/components/auth/AuthLayout';
 import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Loader2, ArrowRight, ArrowUpRight, Eye, EyeOff } from 'lucide-react';
+import { Loader2, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { authApi } from '@/services/api';
 
@@ -46,46 +43,44 @@ export default function Login() {
     }
   };
 
+  const startSso = async () => {
+    if (!email.includes('@')) { setFormError('Enter your work email above, then choose Sign in with SSO.'); return; }
+    setFormError('');
+    setSsoLoading(true);
+    const r = await authApi.ssoStart(email);
+    setSsoLoading(false);
+    if (r.data?.url) window.location.assign(r.data.url);
+    else setFormError(r.error || 'Single sign-on is not available for this email.');
+  };
+
   return (
-    <AuthExperience mode="login">
-      <div className="experience-kicker">YOUR IMPACT WORKSPACE</div>
-      <h1 className="eco-entry-title">Welcome back<span>.</span></h1>
-      <p className="eco-entry-intro">Great events begin with a clearer picture. Let’s pick up where you left off.</p>
-      <form onSubmit={handleSubmit} className="eco-entry-form">
-        <div className="eco-field">
-          <Label htmlFor="email">Email address</Label>
-          <Input id="email" type="email" autoComplete="email" placeholder="you@organisation.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} />
+    <AuthLayout
+      title="Sign in to EcobServe"
+      subtitle="Welcome back. Sign in to your organisation's workspace."
+      aside={{ prompt: 'New to EcobServe?', label: 'Create an account', to: '/register' }}
+      footnote={<>By signing in you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy policy</Link>.</>}
+    >
+      <form onSubmit={handleSubmit} className="auth-form">
+        <div className="auth-field">
+          <label className="auth-label" htmlFor="email">Email address</label>
+          <input className="auth-input" id="email" type="email" autoComplete="email" placeholder="you@organisation.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} />
         </div>
-        <div className="eco-field">
-          <div className="eco-field-heading"><Label htmlFor="password">Password</Label><Link to="/forgot-password">Forgot password?</Link></div>
-          <div className="eco-password-field">
-            <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={isLoading} />
+        <div className="auth-field">
+          <div className="auth-field-head"><label className="auth-label" htmlFor="password">Password</label><Link to="/forgot-password">Forgot password?</Link></div>
+          <div className="auth-password">
+            <input className="auth-input" id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={isLoading} />
             <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
           </div>
         </div>
-        {formError && <p className="eco-entry-error" role="alert">{formError}</p>}
-        <Button type="submit" className="eco-entry-submit" disabled={isLoading}>
-          {isLoading ? <><Loader2 className="h-4 w-4 animate-spin" /> Signing in…</> : <>Enter your workspace <ArrowRight size={17} /></>}
-        </Button>
-        <button
-          type="button"
-          className="eco-entry-switch"
-          style={{ textDecoration: 'underline', background: 'none', border: 0, cursor: 'pointer' }}
-          disabled={ssoLoading}
-          onClick={async () => {
-            if (!email.includes('@')) { setFormError('Enter your work email, then choose Sign in with SSO.'); return; }
-            setSsoLoading(true);
-            const r = await authApi.ssoStart(email);
-            setSsoLoading(false);
-            if (r.data?.url) window.location.assign(r.data.url);
-            else setFormError(r.error || 'Single sign-on is not available for this email.');
-          }}
-        >
-          {ssoLoading ? 'Contacting your identity provider…' : 'Sign in with SSO'}
+        {formError && <p className="auth-error" role="alert">{formError}</p>}
+        <button type="submit" className="auth-btn auth-btn--primary" disabled={isLoading}>
+          {isLoading ? <><Loader2 className="animate-spin" /> Signing in…</> : 'Sign in'}
         </button>
-        <p className="eco-entry-switch">New to Ecobserve? <Link to="/register">Try your first event <ArrowUpRight size={13} /></Link></p>
+        <div className="auth-divider">or</div>
+        <button type="button" className="auth-btn auth-btn--secondary" disabled={ssoLoading || isLoading} onClick={startSso}>
+          {ssoLoading ? <><Loader2 className="animate-spin" /> Contacting your identity provider…</> : <><KeyRound aria-hidden="true" /> Sign in with SSO</>}
+        </button>
       </form>
-      <div className="eco-entry-note"><span>MAKE ROOM FOR POSSIBILITY</span><p>One event is all it takes to begin understanding your impact.</p></div>
-    </AuthExperience>
+    </AuthLayout>
   );
 }

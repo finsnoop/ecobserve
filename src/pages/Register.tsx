@@ -1,11 +1,8 @@
-import AuthExperience from '@/components/experience/AuthExperience';
+import AuthLayout from '@/components/auth/AuthLayout';
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Loader2, ArrowLeft, ArrowRight, ArrowUpRight, Check, Eye, EyeOff } from 'lucide-react';
+import { Loader2, ArrowLeft, Check, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function Register() {
@@ -24,7 +21,7 @@ export default function Register() {
   const { toast } = useToast();
 
   useEffect(() => {
-    document.getElementById('signup-step-heading')?.focus({ preventScroll: true });
+    document.getElementById('auth-heading')?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [step]);
 
@@ -73,38 +70,50 @@ export default function Register() {
   };
 
   return (
-    <AuthExperience mode="register">
-      <div className="experience-kicker">YOUR FIRST EVENT STARTS HERE</div>
-      <div className="eco-signup-progress" aria-label={`Step ${step} of 2`}>
-        <span className={step === 1 ? 'is-active' : 'is-complete'}>{step === 2 ? <Check size={12} /> : '01'} About you</span><i /><span className={step === 2 ? 'is-active' : ''}>02 Your access</span>
-      </div>
-      <div key={step} className="eco-entry-step-copy" aria-live="polite">
-        <h1 className="eco-entry-title" id="signup-step-heading" tabIndex={-1}>{step === 1 ? <>Let’s begin<span>.</span></> : <>Make it yours<span>.</span></>}</h1>
-        <p className="eco-entry-intro">{step === 1 ? 'A few details, then you’re on your way to understanding your event’s footprint.' : 'Create your password to open your personal impact workspace.'}</p>
-      </div>
-      <form onSubmit={handleSubmit} className="eco-entry-form">
+    <AuthLayout
+      title={step === 1 ? 'Create your account' : 'Set your password'}
+      subtitle={step === 1 ? 'Measure your first event free. No card needed.' : `Almost done. This is the password for ${email}.`}
+      aside={{ prompt: 'Already have an account?', label: 'Sign in', to: '/login' }}
+      footnote={<>By creating an account you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy policy</Link>.</>}
+    >
+      <div className="auth-steps" aria-hidden="true"><span data-on="true" /><span data-on={step === 2} /></div>
+      <p className="auth-step-label">Step {step} of 2 · {step === 1 ? 'About you' : 'Your password'}</p>
+      {step === 1 && (
+        <ul className="auth-perks">
+          <li><Check aria-hidden="true" />Footprint estimate for your first event</li>
+          <li><Check aria-hidden="true" />Recommendations ranked by impact</li>
+          <li><Check aria-hidden="true" />Upgrade only when you need reports for clients</li>
+        </ul>
+      )}
+      <form onSubmit={handleSubmit} className="auth-form">
         {step === 1 ? (
-          <div className="eco-entry-step-fields">
-            <div className="eco-field-row">
-              <div className="eco-field"><Label htmlFor="firstName">First name <small>Optional</small></Label><Input id="firstName" autoComplete="given-name" placeholder="Your first name" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={isLoading} /></div>
-              <div className="eco-field"><Label htmlFor="lastName">Last name <small>Optional</small></Label><Input id="lastName" autoComplete="family-name" placeholder="Your last name" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={isLoading} /></div>
+          <>
+            <div className="auth-row">
+              <div className="auth-field"><label className="auth-label" htmlFor="firstName">First name</label><input className="auth-input" id="firstName" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={isLoading} /></div>
+              <div className="auth-field"><label className="auth-label" htmlFor="lastName">Last name</label><input className="auth-input" id="lastName" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={isLoading} /></div>
             </div>
-            <div className="eco-field"><Label htmlFor="email">Email address <small>Required</small></Label><Input id="email" type="email" autoComplete="email" placeholder="you@organisation.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} /></div>
-            <div className="eco-field"><Label htmlFor="organization">Organisation <small>Optional</small></Label><Input id="organization" autoComplete="organization" placeholder="Your organisation or event studio" value={organizationName} onChange={(e) => setOrganizationName(e.target.value)} disabled={isLoading} /></div>
-          </div>
+            <div className="auth-field"><label className="auth-label" htmlFor="email">Work email</label><input className="auth-input" id="email" type="email" autoComplete="email" placeholder="you@organisation.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} /></div>
+            <div className="auth-field"><label className="auth-label" htmlFor="organization">Organisation <small>Optional</small></label><input className="auth-input" id="organization" autoComplete="organization" placeholder="Your company or agency" value={organizationName} onChange={(e) => setOrganizationName(e.target.value)} disabled={isLoading} /></div>
+          </>
         ) : (
-          <div className="eco-entry-step-fields">
-            <div className="eco-signup-summary"><div><span>YOUR WORKSPACE</span><strong>{organizationName || firstName || 'Your personal workspace'}</strong><p>{email}</p></div><button type="button" onClick={() => setStep(1)} disabled={isLoading}>Edit details</button></div>
-            <div className="eco-field"><Label htmlFor="password">Password <small>Required</small></Label><div className="eco-password-field"><Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} aria-describedby="password-guidance" disabled={isLoading} /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><p className="eco-field-hint" id="password-guidance">8+ characters, with uppercase, lowercase and a number.</p></div>
-            <div className="eco-field"><Label htmlFor="confirmPassword">Confirm password <small>Required</small></Label><Input id="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Re-enter your password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} disabled={isLoading} /></div>
-          </div>
+          <>
+            <div className="auth-field">
+              <label className="auth-label" htmlFor="password">Password</label>
+              <div className="auth-password">
+                <input className="auth-input" id="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} aria-describedby="password-guidance" disabled={isLoading} />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+              </div>
+              <p className="auth-hint" id="password-guidance">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</p>
+            </div>
+            <div className="auth-field"><label className="auth-label" htmlFor="confirmPassword">Confirm password</label><input className="auth-input" id="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} disabled={isLoading} /></div>
+          </>
         )}
-        {formError && <p className="eco-entry-error" role="alert">{formError}</p>}
-        <Button type="submit" className="eco-entry-submit" disabled={isLoading}>{isLoading ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating your workspace…</> : <>{step === 1 ? 'Continue to your access' : 'Create your workspace'}<ArrowRight size={17} /></>}</Button>
-        {step === 2 && <button className="eco-entry-back-step" type="button" onClick={() => setStep(1)} disabled={isLoading}><ArrowLeft size={14} /> Back to your details</button>}
-        <p className="eco-entry-switch">Already part of Ecobserve? <Link to="/login">Sign in <ArrowUpRight size={13} /></Link></p>
+        {formError && <p className="auth-error" role="alert">{formError}</p>}
+        <button type="submit" className="auth-btn auth-btn--primary" disabled={isLoading}>
+          {isLoading ? <><Loader2 className="animate-spin" /> Creating your account…</> : step === 1 ? 'Continue' : 'Create account'}
+        </button>
+        {step === 2 && <button className="auth-link-btn" type="button" onClick={() => setStep(1)} disabled={isLoading}><ArrowLeft size={14} aria-hidden="true" /> Back to your details</button>}
       </form>
-      <div className="eco-entry-note"><span>ONE EVENT. A CLEARER PICTURE.</span><p>Start with a one-event demo. Explore more when you’re ready.</p></div>
-    </AuthExperience>
+    </AuthLayout>
   );
 }

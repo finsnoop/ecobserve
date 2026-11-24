@@ -39,5 +39,5 @@ export async function loginViaUi(page: Page, email: string, password: string, re
   await acceptNecessaryCookies(page);
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: /Enter your workspace/ }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }

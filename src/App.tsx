@@ -55,11 +55,13 @@ import HowItWorks from "./pages/site/HowItWorks";
 const queryClient = new QueryClient();
 
 /** Signed-in app screens use the app design system (components/app), not the legacy `.eco-site` theme. */
+const AUTH_ROUTE = /^\/(login|register)\/?$/;
 const APP_ROUTE = /^\/(events\/[^/]+\/measure|clients|iso20121)\/?$/;
 const RouteShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();
-  const isApp = APP_ROUTE.test(pathname) || (pathname === '/' && isAuthenticated);
+  // Sign-in and sign-up have their own styles (components/auth) and must not inherit the legacy theme either.
+  const isApp = APP_ROUTE.test(pathname) || AUTH_ROUTE.test(pathname) || (pathname === '/' && isAuthenticated);
   return <div className={isApp ? 'min-h-screen' : 'eco-site eco-route-shell min-h-screen'}>{children}</div>;
 };
 
