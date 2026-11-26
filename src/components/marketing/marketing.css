@@ -1,17 +1,17 @@
 /* Public marketing pages. Self-contained `mk-` classes so the global eco-site
    utility overrides never change these components. */
 .mk-root, .eco-site {
-  --mk-forest: #1f2a2b;
-  --mk-forest-2: #344243;
-  --mk-olive: #1f2a2b;
-  --mk-moss: #2d6e6a;
-  --mk-lime: #efd17c;
-  --mk-sage: #bfe3df;
-  --mk-paper: #faf7f0;
-  --mk-card: rgba(255,255,255,.55);
-  --mk-ink: #1f2a2b;
-  --mk-body: #5f6b6b;
-  --mk-line: rgba(31,42,43,.12);
+  --mk-forest: #1f2a22;
+  --mk-forest-2: #36443a;
+  --mk-olive: #1f2a22;
+  --mk-moss: #2f4f3a;
+  --mk-lime: #dccaa3;
+  --mk-sage: #cfdcc8;
+  --mk-paper: #f5f1e6;
+  --mk-card: rgba(255, 255, 255,.55);
+  --mk-ink: #1f2a22;
+  --mk-body: #5f6a5f;
+  --mk-line: rgba(31, 42, 34,.12);
   --mk-clay: #896447;
   --mk-radius: 16px;
 }
@@ -242,13 +242,13 @@
 .eco-site .mk-content-page :is([class~="text-blue-400"], [class~="text-blue-500"]) { color: var(--mk-clay); }
 
 /* Pastel refresh for older content pages: warm cream ground with soft pastel light. */
-.eco-site .mk-content-page { background: radial-gradient(60% 40% at 0% 0%, #bfe3df80, transparent 70%), radial-gradient(50% 40% at 100% 10%, #f5e1a380, transparent 70%), radial-gradient(60% 50% at 50% 100%, #dadcb580, transparent 70%), #faf7f0 !important; }
+.eco-site .mk-content-page { background: radial-gradient(60% 40% at 0% 0%, #cfdcc880, transparent 70%), radial-gradient(50% 40% at 100% 10%, #eadfc680, transparent 70%), radial-gradient(60% 50% at 50% 100%, #dbdbb880, transparent 70%), #f5f1e6 !important; }
 .eco-site .mk-content-page :is(div, section, article, form)[class*="rounded-3xl"],
 .eco-site .mk-content-page :is(div, section, article, form)[class*="rounded-2xl"][class*="shadow-"],
-.eco-site .mk-tier-card { background-color: rgba(255,255,255,.55); border-color: rgba(255,255,255,.8); backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); box-shadow: 0 30px 70px -45px rgba(31,42,43,.35); }
-.eco-site .mk-content-page [id^="plan-"] { background: rgba(255,255,255,.55); border-color: rgba(255,255,255,.85); backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); box-shadow: 0 30px 70px -45px rgba(31,42,43,.35); }
-.eco-site .mk-content-page #plan-planner { background: linear-gradient(180deg, rgba(245,225,163,.7), rgba(245,225,163,.2)); }
-.eco-site .mk-content-page [id^="plan-"] :is(button, a) { background-color: #1f2a2b; color: #fdfcf8; }
-.eco-site .mk-content-page .text-emerald-700, .eco-site .mk-content-page [class~="text-emerald-600"] { color: #2d6e6a; }
-.eco-site .mk-content-page [id^="plan-"] :is(button, a)[class] { background-color: #1f2a2b !important; background-image: none !important; color: #fdfcf8 !important; border-radius: 999px; }
-.eco-site .mk-content-page :is(h1, h2, h3) { color: #1f2a2b; }
+.eco-site .mk-tier-card { background-color: rgba(255, 255, 255,.55); border-color: rgba(255, 255, 255,.8); backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); box-shadow: 0 30px 70px -45px rgba(31, 42, 34,.35); }
+.eco-site .mk-content-page [id^="plan-"] { background: rgba(255, 255, 255,.55); border-color: rgba(255, 255, 255,.85); backdrop-filter: saturate(1.4) blur(18px); -webkit-backdrop-filter: saturate(1.4) blur(18px); box-shadow: 0 30px 70px -45px rgba(31, 42, 34,.35); }
+.eco-site .mk-content-page #plan-planner { background: linear-gradient(180deg, rgba(234, 223, 198,.7), rgba(234, 223, 198,.2)); }
+.eco-site .mk-content-page [id^="plan-"] :is(button, a) { background-color: #1f2a22; color: #fbf9f3; }
+.eco-site .mk-content-page .text-emerald-700, .eco-site .mk-content-page [class~="text-emerald-600"] { color: #2f4f3a; }
+.eco-site .mk-content-page [id^="plan-"] :is(button, a)[class] { background-color: #1f2a22 !important; background-image: none !important; color: #fbf9f3 !important; border-radius: 999px; }
+.eco-site .mk-content-page :is(h1, h2, h3) { color: #1f2a22; }

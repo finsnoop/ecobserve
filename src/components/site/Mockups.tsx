@@ -72,7 +72,7 @@ export const DashboardMock: React.FC = () => (
           <div className="s-kpi"><small><i style={{ background: 'var(--carbon)' }} />Carbon</small><strong>22.6<em>t CO₂e</em></strong><span className="delta">−18% vs first estimate</span></div>
           <div className="s-kpi"><small><i style={{ background: 'var(--water)' }} />Water</small><strong>61.2k<em>litres</em></strong><span className="delta">136 L per attendee</span></div>
           <div className="s-kpi"><small><i style={{ background: 'var(--waste)' }} />Waste</small><strong>0.9<em>tonnes</em></strong><span className="delta">2.0 kg per attendee</span></div>
-          <div className="s-kpi"><small><i style={{ background: 'var(--teal-300)' }} />Green score</small><strong>64<em>/ 100</em></strong><span className="delta">Silver tier</span></div>
+          <div className="s-kpi"><small><i style={{ background: 'var(--green-300)' }} />Green score</small><strong>64<em>/ 100</em></strong><span className="delta">Silver tier</span></div>
         </div>
         <div className="s-app-grid">
           <div className="s-panel"><h5>Emissions by category <span>t CO₂e</span></h5><Bars /></div>
@@ -103,7 +103,7 @@ export const CalculatorMock: React.FC = () => (
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
         <div>
           <div style={{ fontSize: 12.5, color: '#a9b8ad' }}>Estimated footprint</div>
-          <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: '-.04em', color: 'var(--mustard-300)', lineHeight: 1.1 }}>22.6 t <span style={{ fontSize: 15, color: '#cfd9d2', fontWeight: 500, letterSpacing: 0 }}>CO₂e</span></div>
+          <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: '-.04em', color: 'var(--sand-300)', lineHeight: 1.1 }}>22.6 t <span style={{ fontSize: 15, color: '#cfd9d2', fontWeight: 500, letterSpacing: 0 }}>CO₂e</span></div>
         </div>
         <div style={{ textAlign: 'right', fontSize: 13, color: '#cfd9d2' }}>50 kg per attendee<br /><span style={{ color: '#a9b8ad' }}>Conference avg. 45–62 kg</span></div>
       </div>
@@ -116,12 +116,12 @@ export const RecommendationsMock: React.FC = () => (
   <div aria-hidden="true">
     {opportunities.map(({ icon: Icon, title, note, save }, i) => (
       <div className="s-card" key={title} style={{ display: 'grid', gridTemplateColumns: '40px 1fr auto', gap: 14, alignItems: 'center', padding: 16 }}>
-        <span style={{ display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: 12, background: ['var(--mustard-200)', 'var(--teal-200)', 'var(--olive-200)'][i], color: 'var(--ink)' }}><Icon size={18} /></span>
+        <span style={{ display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: 12, background: ['var(--sand-200)', 'var(--green-200)', 'var(--olive-200)'][i], color: 'var(--ink)' }}><Icon size={18} /></span>
         <span>
           <b style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{title}</b>
           <small style={{ fontSize: 13, color: 'var(--muted)' }}>{note} · {['Biggest lever', 'Often cost-neutral', 'Low effort'][i]}</small>
         </span>
-        <em style={{ fontStyle: 'normal', fontFamily: 'var(--font-mono)', fontWeight: 500, color: 'var(--teal-700)' }}>{save}</em>
+        <em style={{ fontStyle: 'normal', fontFamily: 'var(--font-mono)', fontWeight: 500, color: 'var(--green-700)' }}>{save}</em>
       </div>
     ))}
   </div>

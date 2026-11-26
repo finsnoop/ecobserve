@@ -15,10 +15,10 @@ const sources = [
 
 /** What a customer gets, each backed by a shipped feature. */
 const outcomes = [
-  { icon: Trophy, tone: 'teal', title: 'Win more briefs', text: 'Put a footprint estimate and reduction targets into your proposal. The bid pack PDF is built from your estimate in one click.' },
+  { icon: Trophy, tone: 'green', title: 'Win more briefs', text: 'Put a footprint estimate and reduction targets into your proposal. The bid pack PDF is built from your estimate in one click.' },
   { icon: ClipboardCheck, tone: 'olive', title: "Answer your client's ESG questions", text: 'Corporate clients need event emissions for their Scope 3 reporting. Hand them a GHG Protocol, VSME and ISO 20121 reporting pack.' },
-  { icon: Coins, tone: 'mustard', title: 'Cut carbon and cost together', text: 'Recommendations ranked by impact, with cost, payback and South African tax incentives (Sections 12B and 12L) for each change.' },
-  { icon: Send, tone: 'teal', title: 'Real data, without the chasing', text: 'Attendees answer an anonymous travel survey. Venues and caterers send their figures through secure links. Eventbrite answers import directly.' },
+  { icon: Coins, tone: 'sand', title: 'Cut carbon and cost together', text: 'Recommendations ranked by impact, with cost, payback and South African tax incentives (Sections 12B and 12L) for each change.' },
+  { icon: Send, tone: 'green', title: 'Real data, without the chasing', text: 'Attendees answer an anonymous travel survey. Venues and caterers send their figures through secure links. Eventbrite answers import directly.' },
 ];
 
 const deliverables = [
@@ -95,7 +95,7 @@ const Home: React.FC = () => (
       <div className="s-container">
         <div className="s-head" data-reveal>
           <span className="s-kicker">Why teams use EcobServe</span>
-          <h2 className="s-h2">Sustainability that helps you <span className="s-serif" style={{ color: 'var(--teal-700)' }}>win and keep clients.</span></h2>
+          <h2 className="s-h2">Sustainability that helps you <span className="s-serif" style={{ color: 'var(--green-700)' }}>win and keep clients.</span></h2>
           <p className="s-lede">Clients, sponsors and venues increasingly ask what an event emits and what you are doing about it. EcobServe gives you a defensible answer, and a plan to improve it.</p>
         </div>
         <div className="s-outcomes" data-reveal>
@@ -116,18 +116,18 @@ const Home: React.FC = () => (
         <div className="s-head-row" data-reveal>
           <div className="s-head">
             <span className="s-kicker">How it works</span>
-            <h2 className="s-h2">From first guess to <span className="s-serif" style={{ color: 'var(--teal-700)' }}>final report</span>, in one flow.</h2>
+            <h2 className="s-h2">From first guess to <span className="s-serif" style={{ color: 'var(--green-700)' }}>final report</span>, in one flow.</h2>
           </div>
           <Link to="/how-it-works" className="s-link">See the full workflow <ArrowRight aria-hidden="true" /></Link>
         </div>
         <div className="s-journey" data-reveal>
-          <Link to="/product#measure" className="s-step teal">
+          <Link to="/product#measure" className="s-step green">
             <span className="s-num">01 / Measure <ArrowUpRight aria-hidden="true" /></span>
             <h3>Know your <span className="s-serif">numbers.</span></h3>
             <p>Answer plain questions about travel, venue, catering and materials. Get carbon, water and waste instantly.</p>
             <div className="s-step-visual"><MiniForm /></div>
           </Link>
-          <Link to="/product#reduce" className="s-step mustard">
+          <Link to="/product#reduce" className="s-step sand">
             <span className="s-num">02 / Reduce <ArrowUpRight aria-hidden="true" /></span>
             <h3>Find the <span className="s-serif">levers.</span></h3>
             <p>Ranked recommendations show what to change first, how much it saves, and what it costs.</p>
@@ -166,11 +166,11 @@ const Home: React.FC = () => (
     </section>
 
     {/* ---------------- Platform ---------------- */}
-    <section className="s-section s-wash-teal">
+    <section className="s-section s-wash-green">
       <div className="s-container s-platform">
         <div data-reveal>
           <span className="s-kicker">The platform</span>
-          <h2 className="s-h2" style={{ marginTop: 18 }}>Built for event professionals, <span className="s-serif" style={{ color: 'var(--teal-700)' }}>not carbon accountants.</span></h2>
+          <h2 className="s-h2" style={{ marginTop: 18 }}>Built for event professionals, <span className="s-serif" style={{ color: 'var(--green-700)' }}>not carbon accountants.</span></h2>
           <p className="s-lede" style={{ marginTop: 18 }}>Plain questions in, auditable numbers out. Start with an estimate in minutes and add real data as it arrives.</p>
           <div className="s-stats" aria-label="Illustrative event results">
             <div><small><i style={{ background: 'var(--carbon)' }} />Carbon</small><strong>22.6 t</strong><em>CO₂e</em></div>
@@ -215,7 +215,7 @@ const Home: React.FC = () => (
         <div className="s-africa" data-reveal>
           <div>
             <span className="s-kicker">Built for African events first</span>
-            <h2 className="s-h2" style={{ marginTop: 16 }}>Local numbers, <span className="s-serif" style={{ color: 'var(--mustard-700)' }}>local currency.</span></h2>
+            <h2 className="s-h2" style={{ marginTop: 16 }}>Local numbers, <span className="s-serif" style={{ color: 'var(--sand-700)' }}>local currency.</span></h2>
           </div>
           <ul>
             <li><Globe2 aria-hidden="true" /><div><b>Country grid factors</b><span>Electricity factors for all 54 African countries, so a Nairobi event is not calculated like a London one.</span></div></li>
@@ -255,7 +255,7 @@ const Home: React.FC = () => (
       <div className="s-container s-split">
         <div data-reveal>
           <span className="s-kicker">Methodology</span>
-          <h2 className="s-h2" style={{ marginTop: 18 }}>Numbers you can <span className="s-serif" style={{ color: 'var(--teal-700)' }}>stand behind.</span></h2>
+          <h2 className="s-h2" style={{ marginTop: 18 }}>Numbers you can <span className="s-serif" style={{ color: 'var(--green-700)' }}>stand behind.</span></h2>
           <p className="s-lede" style={{ marginTop: 18 }}>Greenwashing starts with fuzzy maths. Ours is documented: published emission factors, explicit assumptions and benchmarks you can check.</p>
           <ul className="s-checks">
             <li><Check aria-hidden="true" />Detailed measurement uses DESNZ 2025 factors and grid data for 212 countries</li>
@@ -284,12 +284,12 @@ const Home: React.FC = () => (
     </section>
 
     {/* ---------------- Pricing ---------------- */}
-    <section className="s-section s-wash-mustard">
+    <section className="s-section s-wash-sand">
       <div className="s-container">
         <div className="s-head-row" data-reveal>
           <div className="s-head">
             <span className="s-kicker">Pricing</span>
-            <h2 className="s-h2">Start free. <span className="s-serif" style={{ color: 'var(--mustard-700)' }}>Grow when you're ready.</span></h2>
+            <h2 className="s-h2">Start free. <span className="s-serif" style={{ color: 'var(--sand-700)' }}>Grow when you're ready.</span></h2>
           </div>
           <Link to="/pricing" className="s-link">Compare all features <ArrowRight aria-hidden="true" /></Link>
         </div>

@@ -43,10 +43,10 @@ function toView(c: ApiCertificate): CertificateViewData {
       ...(c.wasteKg != null ? [{ label: 'Waste', value: mass(c.wasteKg), sub: per(c.wasteKg, 'kg'), color: 'var(--waste)' }] : []),
     ],
     breakdown: [
-      { label: 'Travel', share: s.breakdown.transport, color: 'var(--teal-500)' },
-      { label: 'Catering', share: s.breakdown.fnb, color: 'var(--mustard-500)' },
+      { label: 'Travel', share: s.breakdown.transport, color: 'var(--green-500)' },
+      { label: 'Catering', share: s.breakdown.fnb, color: 'var(--sand-500)' },
       { label: 'Venue energy', share: s.breakdown.venue, color: 'var(--olive-500)' },
-      { label: 'Materials', share: s.breakdown.materials, color: 'var(--teal-300)' },
+      { label: 'Materials', share: s.breakdown.materials, color: 'var(--green-300)' },
     ],
     verifyUrl: `${window.location.host}/verify/${c.certificateNumber}`,
   };
@@ -103,7 +103,7 @@ const Verify: React.FC = () => {
     <SiteLayout>
       <PageHero
         kicker="Certificate verification"
-        title={<>Check a certificate is <span className="s-serif" style={{ color: 'var(--teal-700)' }}>genuine.</span></>}
+        title={<>Check a certificate is <span className="s-serif" style={{ color: 'var(--green-700)' }}>genuine.</span></>}
         lede="Enter the certificate number printed at the top right of an EcobServe Green Score Certificate."
       >
         <form className="s-verify-form" onSubmit={submit} role="search">

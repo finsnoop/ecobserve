@@ -44,11 +44,11 @@ const Methodology: React.FC = () => (
       </div>
     </PageHero>
 
-    <section className="s-section s-wash-teal">
+    <section className="s-section s-wash-green">
       <div className="s-container">
         <div className="s-head" data-reveal>
           <span className="s-kicker">What we measure</span>
-          <h2 className="s-h2">Three outputs, <span className="s-serif" style={{ color: 'var(--teal-700)' }}>one picture.</span></h2>
+          <h2 className="s-h2">Three outputs, <span className="s-serif" style={{ color: 'var(--green-700)' }}>one picture.</span></h2>
         </div>
         <div className="s-outputs">
           <div className="s-output" data-reveal><i style={{ background: 'var(--carbon)' }} /><h3>Carbon</h3><div className="unit">kg CO₂e</div><p>Greenhouse gas emissions across venue, food & beverage, travel and materials, expressed as CO₂ equivalent using IPCC AR6 global warming potentials.</p></div>
@@ -62,7 +62,7 @@ const Methodology: React.FC = () => (
       <div className="s-container">
         <div className="s-head" data-reveal>
           <span className="s-kicker">Quick estimate</span>
-          <h2 className="s-h2">Four categories. <span className="s-serif" style={{ color: 'var(--teal-700)' }}>Every factor shown.</span></h2>
+          <h2 className="s-h2">Four categories. <span className="s-serif" style={{ color: 'var(--green-700)' }}>Every factor shown.</span></h2>
           <p className="s-lede">The free quick estimate adds up the four categories below. Its factors are simplified EcobServe default assumptions, not values from a published source. Detailed measurement (below) uses published emission factors.</p>
         </div>
         <div className="s-cats">
@@ -81,7 +81,7 @@ const Methodology: React.FC = () => (
       <div className="s-container s-split">
         <div data-reveal>
           <span className="s-kicker">Benchmarks</span>
-          <h2 className="s-h2" style={{ marginTop: 18 }}>How does your event <span className="s-serif" style={{ color: 'var(--teal-700)' }}>compare?</span></h2>
+          <h2 className="s-h2" style={{ marginTop: 18 }}>How does your event <span className="s-serif" style={{ color: 'var(--green-700)' }}>compare?</span></h2>
           <p className="s-lede" style={{ marginTop: 18 }}>Per-attendee results are compared with EcobServe reference bands. These bands were set by EcobServe for scoring and are not a published industry dataset. Once enough events are measured, comparisons use the median of EcobServe events of the same type instead.</p>
           <p className="s-body" style={{ marginTop: 18 }}>Published data shows how much travel matters: isla reports that UK events emit about two tonnes of CO₂e per person on average once all travel is included (<a href="https://www.pcma.org/new-sustainability-report-event-carbon-emissions/" target="_blank" rel="noopener" style={{ textDecoration: 'underline' }}>PCMA, 2025</a>), far above these bands. Measure travel properly before comparing.</p>
         </div>
@@ -105,7 +105,7 @@ const Methodology: React.FC = () => (
       <div className="s-container s-split">
         <div data-reveal>
           <span className="s-kicker">Green score</span>
-          <h2 className="s-h2" style={{ marginTop: 18 }}>A score that means <span className="s-serif" style={{ color: 'var(--teal-700)' }}>something.</span></h2>
+          <h2 className="s-h2" style={{ marginTop: 18 }}>A score that means <span className="s-serif" style={{ color: 'var(--green-700)' }}>something.</span></h2>
           <p className="s-lede" style={{ marginTop: 18 }}>The 0–100 green score compares your event's carbon per attendee with EcobServe's reference bands for its type: indoor conference, outdoor event or virtual.</p>
           <p className="s-body" style={{ marginTop: 16 }}>The reference low value scores 90, the reference typical value scores 60, and the reference high value scores 20, with straight-line steps in between. Every saved result is recalculated by EcobServe from your inputs, so the score on a certificate always matches the method.</p>
         </div>
@@ -126,11 +126,11 @@ const Methodology: React.FC = () => (
       </div>
     </section>
 
-    <section id="detailed" className="s-section s-wash-teal" style={{ scrollMarginTop: 80 }}>
+    <section id="detailed" className="s-section s-wash-green" style={{ scrollMarginTop: 80 }}>
       <div className="s-container">
         <div className="s-head" data-reveal>
           <span className="s-kicker">Detailed measurement</span>
-          <h2 className="s-h2">From bid estimate <span className="s-serif" style={{ color: 'var(--teal-700)' }}>to measured result.</span></h2>
+          <h2 className="s-h2">From bid estimate <span className="s-serif" style={{ color: 'var(--green-700)' }}>to measured result.</span></h2>
           <p className="s-lede">The quick calculator above gives a first estimate. On paid plans, each event can then be planned and measured in more detail.</p>
         </div>
         <div className="s-sources-grid">
@@ -145,7 +145,7 @@ const Methodology: React.FC = () => (
       <div className="s-container">
         <div className="s-head" data-reveal>
           <span className="s-kicker">Data sources</span>
-          <h2 className="s-h2">Built on <span className="s-serif" style={{ color: 'var(--teal-700)' }}>published research.</span></h2>
+          <h2 className="s-h2">Built on <span className="s-serif" style={{ color: 'var(--green-700)' }}>published research.</span></h2>
         </div>
         <div className="s-sources-grid">
           <div className="s-source" data-reveal><h4>Emission factors</h4><ul><li>UK DESNZ GHG conversion factors 2025: fuels, travel, hotels, materials, freight, waste, water</li><li>Ember and Energy Institute via Our World in Data: grid electricity for 212 countries</li><li>IPCC AR6 global warming potentials (GWP100)</li></ul></div>

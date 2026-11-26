@@ -73,7 +73,7 @@ function Rows<T>({ rows, onChange, blank, render, addLabel = 'Add row', empty }:
   );
 }
 
-const CATEGORY_COLORS = ['#2d6e6a', '#5aa9a2', '#969c5a', '#ddb04a', '#c4c890', '#9ed4ce', '#5c6233', '#94701a', '#bfe3df'];
+const CATEGORY_COLORS = ['#2f4f3a', '#6f8e66', '#8f9459', '#b89c6c', '#c4c592', '#b4c8aa', '#5a5f31', '#7a6440', '#cfdcc8'];
 
 const EventMeasurement: React.FC = () => {
   const { eventId = '' } = useParams();

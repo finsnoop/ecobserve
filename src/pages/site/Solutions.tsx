@@ -25,7 +25,7 @@ const solutions = [
       ['With EcobServe', <><b>Consistent, documented figures</b> for every event, ready for your ESG team.</>],
     ],
     checks: ['Impact dashboard across all events', 'Benchmarks per attendee', 'Roles and permissions for teams'],
-    visual: <div className="s-visual teal"><DashboardMock /></div>,
+    visual: <div className="s-visual green"><DashboardMock /></div>,
   },
   {
     id: 'venues', icon: Store, kicker: 'Venues',
@@ -47,7 +47,7 @@ const solutions = [
       ['With EcobServe', <><b>One methodology for every event</b>, compared with EcobServe reference bands.</>],
     ],
     checks: ['Year-on-year comparison', 'Benchmark comparisons', 'Enterprise onboarding and API'],
-    visual: <div className="s-visual mustard"><div className="s-card"><p style={{ fontSize: 13, fontWeight: 600, marginBottom: 14 }}>kg CO₂e per attendee</p><BenchmarkCompare /></div><div style={{ marginTop: 12 }}><RecommendationsMock /></div></div>,
+    visual: <div className="s-visual sand"><div className="s-card"><p style={{ fontSize: 13, fontWeight: 600, marginBottom: 14 }}>kg CO₂e per attendee</p><BenchmarkCompare /></div><div style={{ marginTop: 12 }}><RecommendationsMock /></div></div>,
   },
 ];
 

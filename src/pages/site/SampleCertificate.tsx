@@ -20,7 +20,7 @@ const SAMPLE: CertificateViewData = {
     { label: 'Water', value: '61,200 L', sub: '136 L per attendee', color: 'var(--water)' },
     { label: 'Waste', value: '0.9 t', sub: '2.0 kg per attendee', color: 'var(--waste)' },
   ],
-  breakdown: categoryRows.map((r, i) => ({ label: r.label, share: r.t, color: ['var(--teal-500)', 'var(--mustard-500)', 'var(--olive-500)', 'var(--teal-300)'][i] })),
+  breakdown: categoryRows.map((r, i) => ({ label: r.label, share: r.t, color: ['var(--green-500)', 'var(--sand-500)', 'var(--olive-500)', 'var(--green-300)'][i] })),
   verifyUrl: 'ecobserve.com/verify/ESC-202610-7F3A9C21',
 };
 
@@ -37,7 +37,7 @@ const SampleCertificate: React.FC = () => (
   <SiteLayout>
     <PageHero
       kicker="Sample certificate"
-      title={<>Proof of progress, <span className="s-serif" style={{ color: 'var(--teal-700)' }}>beautifully documented.</span></>}
+      title={<>Proof of progress, <span className="s-serif" style={{ color: 'var(--green-700)' }}>beautifully documented.</span></>}
       lede="This is what an EcobServe Green Score Certificate looks like for an illustrative event. Every figure on it comes from the event's calculation."
     />
 
@@ -51,7 +51,7 @@ const SampleCertificate: React.FC = () => (
       <div className="s-container s-platform">
         <div data-reveal>
           <span className="s-kicker">What's on it</span>
-          <h2 className="s-h2" style={{ marginTop: 18 }}>Everything a stakeholder <span className="s-serif" style={{ color: 'var(--mustard-700)' }}>needs to see.</span></h2>
+          <h2 className="s-h2" style={{ marginTop: 18 }}>Everything a stakeholder <span className="s-serif" style={{ color: 'var(--sand-700)' }}>needs to see.</span></h2>
           <p className="s-lede" style={{ marginTop: 18 }}>Certificates are included from the Planner plan upwards.</p>
           <div className="s-hero-cta">
             <Link to="/register" className="s-btn s-btn-ink">Create your first event <ArrowRight aria-hidden="true" /></Link>

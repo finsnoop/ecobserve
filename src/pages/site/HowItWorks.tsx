@@ -49,21 +49,21 @@ const steps = [
     title: 'Measure your footprint', time: 'Results update as you type',
     text: 'Enter your venue, catering, travel and materials. EcobServe calculates carbon, water and waste, and gives your event a green score against industry benchmarks.',
     points: ['Carbon, water and waste in one view', 'Per-attendee figures for fair comparison', 'A 0–100 green score with a clear tier'],
-    visual: <CalculatorMock />, tone: 'teal',
+    visual: <CalculatorMock />, tone: 'green',
   },
   {
     id: 'improve', n: '03', icon: Waves, label: 'Improve', plan: 'All plans · more on Planner',
     title: 'Find the biggest levers', time: 'Ranked for your event',
     text: 'See which changes cut your footprint the most, ranked for your specific event, with the cost and savings of each one.',
     points: ['Basic recommendations on every plan', 'AI recommendations and cost & savings on Planner', 'Tax incentive estimates for South African events'],
-    visual: <RecommendationsMock />, tone: 'mustard',
+    visual: <RecommendationsMock />, tone: 'sand',
   },
   {
     id: 'save', n: '04', icon: Save, label: 'Save', plan: 'Planner and above',
     title: 'Save and track your event', time: 'One click',
     text: 'Save the event to your workspace to revisit it, compare it with your other events and follow your progress over time.',
     points: ['Your events in one place', 'Compare scores across events', 'Impact dashboard and benchmarks on Impact Leader'],
-    visual: <SaveMock />, tone: 'teal',
+    visual: <SaveMock />, tone: 'green',
   },
   {
     id: 'certify', n: '05', icon: FileCheck2, label: 'Certify', plan: 'Planner and above',
@@ -140,20 +140,20 @@ const HowItWorks: React.FC = () => {
         </div>
       </section>
 
-      <section className="s-section s-wash-teal">
+      <section className="s-section s-wash-green">
         <div className="s-container">
           <div className="s-head center" data-reveal>
             <span className="s-kicker">Behind the scenes</span>
-            <h2 className="s-h2">Numbers you can <span className="s-serif" style={{ color: 'var(--teal-700)' }}>trust</span>, at every step.</h2>
+            <h2 className="s-h2">Numbers you can <span className="s-serif" style={{ color: 'var(--green-700)' }}>trust</span>, at every step.</h2>
           </div>
           <div className="s-outputs">
             <div className="s-output" data-reveal>
-              <i style={{ background: 'var(--teal-300)' }} />
+              <i style={{ background: 'var(--green-300)' }} />
               <h3>Published factors</h3>
               <p>Quick estimates use documented EcobServe default assumptions; detailed measurement uses DESNZ 2025 factors and country grid data. <Link to="/methodology" className="s-link" style={{ fontSize: 15 }}>See the methodology</Link></p>
             </div>
             <div className="s-output" data-reveal data-d="1">
-              <i style={{ background: 'var(--mustard-300)' }} />
+              <i style={{ background: 'var(--sand-300)' }} />
               <h3>Recalculated on our servers</h3>
               <p>When you save an event, EcobServe recalculates the results from your inputs, so saved scores and certificates can't be edited by hand.</p>
             </div>
@@ -170,14 +170,14 @@ const HowItWorks: React.FC = () => {
         <div className="s-container s-split">
           <div data-reveal>
             <span className="s-kicker">Inside your workspace</span>
-            <h2 className="s-h2" style={{ marginTop: 18 }}>Always know <span className="s-serif" style={{ color: 'var(--mustard-700)' }}>what's next.</span></h2>
+            <h2 className="s-h2" style={{ marginTop: 18 }}>Always know <span className="s-serif" style={{ color: 'var(--sand-700)' }}>what's next.</span></h2>
             <p className="s-lede" style={{ marginTop: 18 }}>Your studio shows each step as done, up next or not included in your plan. Every tool ends with a clear next step, and your progress is remembered on your device.</p>
             <div className="s-hero-cta">
               <Link to="/register" className="s-btn s-btn-ink">Start your first event <ArrowRight aria-hidden="true" /></Link>
               <Link to="/pricing" className="s-btn s-btn-glass">Compare plans</Link>
             </div>
           </div>
-          <div className="s-visual mustard" data-reveal aria-hidden="true">
+          <div className="s-visual sand" data-reveal aria-hidden="true">
             <div className="hw-studio">
               {steps.map((s, i) => {
                 const Icon = s.icon;

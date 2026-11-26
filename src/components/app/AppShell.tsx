@@ -155,7 +155,7 @@ const AppShell: React.FC<AppShellProps> = ({ active, title, onSection, onNewEsti
               <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuLabel>
                   <div style={{ fontWeight: 600 }}>{name}</div>
-                  {user?.email && name !== user.email && <div style={{ fontWeight: 400, fontSize: 12, color: '#5f6b6b' }}>{user.email}</div>}
+                  {user?.email && name !== user.email && <div style={{ fontWeight: 400, fontSize: 12, color: '#5f6a5f' }}>{user.email}</div>}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => setShowSettings(true)}><SettingsIcon className="mr-2 h-4 w-4" />Settings</DropdownMenuItem>
