@@ -215,7 +215,7 @@ const Home: React.FC = () => (
         <div className="s-africa" data-reveal>
           <div>
             <span className="s-kicker">Built for African events first</span>
-            <h2 className="s-h2" style={{ marginTop: 16 }}>Local numbers, <span className="s-serif" style={{ color: 'var(--sand-700)' }}>local currency.</span></h2>
+            <h2 className="s-h2" style={{ marginTop: 16 }}>Local numbers, <span className="s-serif" style={{ color: 'var(--sand-300)' }}>local currency.</span></h2>
           </div>
           <ul>
             <li><Globe2 aria-hidden="true" /><div><b>Country grid factors</b><span>Electricity factors for all 54 African countries, so a Nairobi event is not calculated like a London one.</span></div></li>

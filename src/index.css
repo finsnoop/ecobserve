@@ -7,39 +7,39 @@
 
 @layer base {
   :root {
-    --background: 43 38% 93%;
+    --background: 41 30% 89%;
     --foreground: 140 14% 15%;
 
-    --card: 40 33% 99%;
+    --card: 42 40% 96%;
     --card-foreground: 140 14% 15%;
 
-    --popover: 40 33% 99%;
+    --popover: 42 40% 96%;
     --popover-foreground: 140 14% 15%;
 
-    --primary: 141 26% 25%;
+    --primary: 141 28% 20%;
     --primary-foreground: 43 40% 97%;
 
-    --secondary: 42 30% 89%;
+    --secondary: 42 26% 84%;
     --secondary-foreground: 140 14% 18%;
 
-    --muted: 42 26% 89%;
+    --muted: 42 24% 84%;
     --muted-foreground: 120 6% 40%;
 
-    --accent: 66 25% 87%;
+    --accent: 66 22% 82%;
     --accent-foreground: 140 14% 18%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 42 18% 82%;
-    --input: 42 18% 82%;
-    --ring: 141 26% 25%;
+    --border: 42 16% 76%;
+    --input: 42 16% 76%;
+    --ring: 141 28% 20%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 42 30% 91%;
+    --sidebar-background: 42 26% 86%;
     --sidebar-foreground: 140 12% 22%;
-    --sidebar-primary: 141 26% 25%;
+    --sidebar-primary: 141 28% 20%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 66 22% 85%;
     --sidebar-accent-foreground: 140 12% 22%;
@@ -88,10 +88,10 @@
 
   /* Forest Theme (default, brand forest green) */
   .theme-emerald {
-    --primary: 141 26% 25%;
+    --primary: 141 28% 20%;
     --primary-foreground: 0 0% 100%;
-    --ring: 141 26% 25%;
-    --sidebar-primary: 141 26% 25%;
+    --ring: 141 28% 20%;
+    --sidebar-primary: 141 28% 20%;
     --sidebar-ring: 141 26% 25%;
   }
 
