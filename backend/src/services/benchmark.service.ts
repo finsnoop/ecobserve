@@ -1,6 +1,7 @@
 import { query } from '../config/database';
 import { logger } from '../utils/logger';
 import { SCORE_BENCHMARKS } from '../shared/footprint';
+import { getCache, setCache } from '../config/redis';
 
 /**
  * Benchmarks (production plan P3-04).
@@ -48,7 +49,21 @@ export function referenceBenchmark(eventType?: string): Benchmark {
 }
 
 /** kg CO2e per attendee for every contributing event (latest detailed result, else quick estimate). */
+/** Platform values scan every event; cache them briefly (the public table is unauthenticated). */
+const PLATFORM_CACHE_SECONDS = 600;
+
 export async function platformValues(eventType?: string): Promise<number[]> {
+  const cacheKey = `benchmarks:platform:${(eventType || '*').toLowerCase()}`;
+  try {
+    const cached = await getCache(cacheKey);
+    if (Array.isArray(cached)) return cached as number[];
+  } catch { /* cache unavailable: compute */ }
+  const values = await computePlatformValues(eventType);
+  try { await setCache(cacheKey, values, PLATFORM_CACHE_SECONDS); } catch { /* ignore */ }
+  return values;
+}
+
+async function computePlatformValues(eventType?: string): Promise<number[]> {
   try {
     const rows = await query<{ v: number }>(
       `WITH latest_v2 AS (
