@@ -35,4 +35,8 @@ export const paystack = {
     initialize: (body: Record<string, unknown>) => call<any>('post', '/transaction/initialize', body),
     verify: (reference: string) => call<any>('get', `/transaction/verify/${encodeURIComponent(reference)}`),
   },
+  subscription: {
+    /** Stops future charges. Paystack needs the subscription code and its email token. */
+    disable: (code: string, token: string) => call<any>('post', '/subscription/disable', { code, token }),
+  },
 };

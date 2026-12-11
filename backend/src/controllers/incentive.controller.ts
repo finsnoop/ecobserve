@@ -111,6 +111,11 @@ export async function updateIncentiveStatus(req: Request, res: Response) {
       return res.status(400).json({ error: 'Invalid status' });
     }
 
+    const event = await eventService.getEventById(req.params.eventId, req.organizationId);
+    if (!event) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+
     await incentiveService.updateIncentiveStatus(
       req.params.eventId,
       req.params.incentiveId,
@@ -131,6 +136,18 @@ export async function calculateEventIncentives(req: Request, res: Response) {
     }
 
     const { region, totalCosts } = req.body;
+    if (typeof region !== 'string' || !region.trim() || region.length > 100) {
+      return res.status(400).json({ error: 'region is required' });
+    }
+    if (typeof totalCosts !== 'number' || !Number.isFinite(totalCosts) || totalCosts < 0) {
+      return res.status(400).json({ error: 'totalCosts must be a non-negative number' });
+    }
+
+    // Only the event's own organisation may attach incentives to it.
+    const event = await eventService.getEventById(req.params.eventId, req.organizationId);
+    if (!event) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
 
     const incentives = await incentiveService.calculateEventIncentives(
       req.params.eventId,

@@ -7,9 +7,10 @@ import { ExportError } from '../services/export.service';
 import { eventBelongsToOrg } from '../utils/ownership';
 import { audit } from '../utils/audit';
 import { logger } from '../utils/logger';
+import { uuidParams } from '../middleware/params';
 
 /** Detailed measurement (methodology v2). Planner tier and above. */
-const router = Router();
+const router = uuidParams(Router());
 router.use(authenticate, requireOrganization, requireSubscription('planner'));
 
 router.post('/events/:eventId/footprints', c.saveFootprint);

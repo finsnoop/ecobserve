@@ -6,9 +6,10 @@ import { eventReportPdf } from '../services/report-pdf.service';
 import { eventBelongsToOrg, isUuid } from '../utils/ownership';
 import { audit } from '../utils/audit';
 import { logger } from '../utils/logger';
+import { uuidParams } from '../middleware/params';
 
 /** Data exports (Impact Leader and above, or an Enterprise API key). */
-const router = Router();
+const router = uuidParams(Router());
 router.use(authenticate, requireOrganization, requireSubscription('impact'));
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';

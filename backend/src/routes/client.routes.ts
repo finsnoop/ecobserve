@@ -4,9 +4,10 @@ import { requireSubscription } from '../middleware/subscription';
 import * as svc from '../services/client.service';
 import { audit } from '../utils/audit';
 import { logger } from '../utils/logger';
+import { uuidParams } from '../middleware/params';
 
 /** Client workspaces (Impact Leader and above). */
-const router = Router();
+const router = uuidParams(Router());
 router.use(authenticate, requireOrganization, requireSubscription('impact'));
 
 const wrap = (fn: (req: Request, res: Response) => Promise<void>) => async (req: Request, res: Response) => {

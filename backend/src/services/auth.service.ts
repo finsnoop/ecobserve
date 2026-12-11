@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import { hashPassword, verifyPassword } from '../utils/password';
 import { query, transaction } from '../config/database';
 import { generateTokens, hashToken, verifyRefreshToken, JwtTokens, TokenPayload } from '../utils/jwt';
 import { config } from '../config';
@@ -50,7 +50,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
     }
 
     // Hash password
-    const passwordHash = await bcrypt.hash(input.password, config.bcryptRounds);
+    const passwordHash = await hashPassword(input.password, config.bcryptRounds);
 
     // Create user
     const userResult = await client.query(
@@ -182,7 +182,7 @@ export async function login(input: LoginInput, ctx: { ip?: string; userAgent?: s
   // One generic message for unknown email, wrong password, OAuth-only account or
   // deactivated account, so the response never reveals whether an email is registered.
   const valid = !!user && !!user.password_hash && user.is_active &&
-    (await bcrypt.compare(String(input.password || ''), user.password_hash));
+    (await verifyPassword(String(input.password || ''), user.password_hash));
   if (!valid) {
     await recordLoginAttempt(email, ctx.ip, ctx.userAgent, false, !user ? 'unknown_email' : !user.is_active ? 'inactive' : 'bad_password');
     throw new Error('Invalid email or password');
@@ -454,8 +454,8 @@ export async function resendVerificationEmail(email: string): Promise<void> {
     [user.id, verificationToken, expiresAt]
   );
 
-  // Send email
-  await emailService.sendVerificationEmail(user.email, user.first_name || '', verificationToken);
+  emailService.sendVerificationEmail(user.email, user.first_name || '', verificationToken)
+    .catch((err: unknown) => logger.error('Verification email failed', { userId: user.id, err }));
 }
 
 // ============================================
@@ -486,8 +486,10 @@ export async function requestPasswordReset(email: string, ipAddress?: string, us
     [user.id, resetToken, expiresAt, ipAddress, userAgent]
   );
 
-  // Send email
-  await emailService.sendPasswordResetEmail(user.email, user.first_name || '', resetToken);
+  // Send in the background: the caller's answer must not depend on whether the account exists
+  // (an email failure or the extra SMTP time would otherwise reveal it).
+  emailService.sendPasswordResetEmail(user.email, user.first_name || '', resetToken)
+    .catch((err: unknown) => logger.error('Password reset email failed', { userId: user.id, err }));
 
   // Log security event
   await query(
@@ -521,7 +523,7 @@ export async function resetPassword(token: string, newPassword: string): Promise
     }
 
     // Hash new password
-    const passwordHash = await bcrypt.hash(newPassword, config.bcryptRounds);
+    const passwordHash = await hashPassword(newPassword, config.bcryptRounds);
 
     // Update password
     await client.query(

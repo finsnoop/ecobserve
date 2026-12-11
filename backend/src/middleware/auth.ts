@@ -70,6 +70,10 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
       if (membership.length > 0) {
         req.organizationId = orgId;
         req.user.organizationId = orgId;
+      } else if (req.headers['x-organization-id']) {
+        // An organisation was named explicitly and the user is not a member of it.
+        res.status(403).json({ error: 'You are not a member of this organisation' });
+        return;
       }
     }
 

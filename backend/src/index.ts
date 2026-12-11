@@ -66,7 +66,13 @@ app.use(cookieParser());
 configurePassport();
 app.use(passport.initialize());
 
-// OAuth callback routes
+// OAuth routes. A provider without credentials sends the user back to sign-in instead of crashing.
+const oauthEnabled = (name: 'google' | 'github') => (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (config.oauth[name].clientId && config.oauth[name].clientSecret) return next();
+  res.redirect(`${config.frontendUrl}/login?error=oauth_unavailable`);
+};
+app.use(['/api/auth/google', '/api/auth/google/callback'], oauthEnabled('google'));
+app.use(['/api/auth/github', '/api/auth/github/callback'], oauthEnabled('github'));
 app.get('/api/auth/google', passport.authenticate('google', { session: false }));
 app.get(
   '/api/auth/google/callback',

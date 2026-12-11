@@ -491,35 +491,60 @@ export async function getOrganizationTransactions(
 /**
  * Cancel subscription
  */
-export async function cancelSubscription(
-  pool: Pool,
-  organizationId: string
-): Promise<void> {
-  await pool.query(
-    `UPDATE subscriptions
-     SET status = 'cancelled',
-         cancelled_at = CURRENT_TIMESTAMP,
-         updated_at = CURRENT_TIMESTAMP
-     WHERE organization_id = $1 AND status = 'active'`,
+/** Raised when there is no self-service subscription to cancel (free plan, or an Enterprise contract). */
+export class NoSubscriptionError extends Error {}
+/** Raised when Paystack would not confirm that billing has stopped. */
+export class BillingProviderError extends Error {}
+
+/**
+ * Stops billing for the organisation's active subscription and marks it cancelled, keeping the
+ * plan until the end of the period already paid for. Nothing changes locally if Paystack refuses.
+ */
+async function endActiveSubscription(pool: Pool, organizationId: string): Promise<Date> {
+  const { rows } = await pool.query(
+    `SELECT id, paystack_subscription_code, paystack_email_token, next_payment_date
+       FROM subscriptions WHERE organization_id = $1 AND status = 'active'
+      ORDER BY created_at DESC LIMIT 1`,
     [organizationId]
   );
+  if (rows.length === 0) throw new NoSubscriptionError('No active subscription');
+  const sub = rows[0];
 
-  // Revert organization to free tier
+  if (sub.paystack_subscription_code && sub.paystack_email_token) {
+    let stopped = false;
+    try {
+      const res = await paystack.subscription.disable(sub.paystack_subscription_code, sub.paystack_email_token);
+      stopped = res.status === true;
+    } catch (err) {
+      logger.error('Paystack subscription disable failed', { organizationId, err });
+    }
+    if (!stopped) throw new BillingProviderError('Paystack did not confirm the cancellation');
+  }
+
+  const accessUntil: Date = sub.next_payment_date ? new Date(sub.next_payment_date) : new Date();
   await pool.query(
-    `UPDATE organizations
-     SET subscription_tier = 'explorer',
-         subscription_expires_at = NULL,
-         updated_at = CURRENT_TIMESTAMP
-     WHERE id = $1`,
-    [organizationId]
+    `UPDATE subscriptions SET status = 'cancelled', cancelled_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = $1`,
+    [sub.id]
   );
+  // Keep the paid plan until the period ends; getActivePlan falls back to Explorer after that.
+  await pool.query(
+    `UPDATE organizations SET subscription_expires_at = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $1`,
+    [organizationId, accessUntil.toISOString()]
+  );
+  return accessUntil;
+}
 
-  logger.info('Subscription cancelled', { organizationId });
-  await audit(null, 'subscription.cancelled', 'organization', organizationId, { organizationId });
+export async function cancelSubscription(pool: Pool, organizationId: string): Promise<{ accessUntil: string }> {
+  const accessUntil = await endActiveSubscription(pool, organizationId);
+  logger.info('Subscription cancelled', { organizationId, accessUntil });
+  await audit(null, 'subscription.cancelled', 'organization', organizationId, { organizationId, after: { accessUntil } });
+  return { accessUntil: accessUntil.toISOString() };
 }
 
 /**
- * Downgrade subscription to a lower tier
+ * Downgrade to a lower plan. Billing for the current plan stops at Paystack and the current plan
+ * stays until the end of the period already paid for. A lower paid plan then needs its own
+ * checkout, because Paystack can only bill a plan the customer has authorised.
  */
 export async function downgradeSubscription(
   pool: Pool,
@@ -527,129 +552,51 @@ export async function downgradeSubscription(
   userId: string,
   newPlanCode: string,
   reason: string
-): Promise<{ success: boolean; error?: string }> {
-  const client = await pool.connect();
+): Promise<{ success: boolean; error?: string; status?: number; accessUntil?: string; checkoutRequired?: boolean }> {
+  const tierHierarchy: Record<string, number> = { explorer: 0, free: 0, planner: 1, impact: 2, impact_leader: 2, enterprise: 3 };
+  const tierMap: Record<string, string> = { explorer: 'explorer', planner: 'planner', impact_leader: 'impact', enterprise: 'enterprise' };
 
-  try {
-    await client.query('BEGIN');
+  const org = await pool.query('SELECT subscription_tier FROM organizations WHERE id = $1', [organizationId]);
+  if (org.rows.length === 0) return { success: false, status: 404, error: 'Organization not found' };
+  const currentTier = org.rows[0].subscription_tier || 'explorer';
 
-    // Get current organization tier
-    const orgResult = await client.query(
-      'SELECT subscription_tier FROM organizations WHERE id = $1',
-      [organizationId]
-    );
+  const plan = await pool.query('SELECT code, amount FROM subscription_plans WHERE code = $1 AND is_active = true', [newPlanCode]);
+  if (plan.rows.length === 0) return { success: false, status: 400, error: 'Invalid subscription plan' };
+  const newTier = tierMap[plan.rows[0].code] || 'explorer';
 
-    if (orgResult.rows.length === 0) {
-      throw new Error('Organization not found');
-    }
-
-    const currentTier = orgResult.rows[0].subscription_tier;
-
-    // Get new plan details
-    const planResult = await client.query(
-      'SELECT * FROM subscription_plans WHERE code = $1 AND is_active = true',
-      [newPlanCode]
-    );
-
-    if (planResult.rows.length === 0) {
-      throw new Error('Invalid subscription plan');
-    }
-
-    const newPlan = planResult.rows[0];
-
-    // Map plan codes to tier hierarchy
-    const tierHierarchy: Record<string, number> = {
-      explorer: 0,
-      planner: 1,
-      impact: 2,
-      enterprise: 3,
-    };
-
-    const tierMap: Record<string, string> = {
-      explorer: 'explorer',
-      planner: 'planner',
-      impact_leader: 'impact',
-      enterprise: 'enterprise',
-    };
-
-    const newTier = tierMap[newPlan.code] || 'explorer';
-
-    // Verify it's actually a downgrade
-    if (tierHierarchy[newTier] >= tierHierarchy[currentTier]) {
-      return { success: false, error: 'This is not a downgrade. Please use the upgrade flow.' };
-    }
-
-    // Check downgrade limit (max 3 downgrades in 12 months)
-    const downgradeCountResult = await client.query(
-      'SELECT get_recent_downgrade_count($1) as count',
-      [organizationId]
-    );
-
-    const recentDowngrades = downgradeCountResult.rows[0].count;
-
-    if (recentDowngrades >= 3) {
-      return {
-        success: false,
-        error: 'You have reached the maximum number of downgrades (3) in the last 12 months. Please contact support.',
-      };
-    }
-
-    // Record the downgrade
-    await client.query(
-      `INSERT INTO subscription_changes (organization_id, user_id, from_tier, to_tier, change_type, reason)
-       VALUES ($1, $2, $3, $4, 'downgrade', $5)`,
-      [organizationId, userId, currentTier, newTier, reason]
-    );
-
-    // Update organization tier
-    await client.query(
-      `UPDATE organizations
-       SET subscription_tier = $1,
-           downgrade_count = downgrade_count + 1,
-           last_downgrade_at = CURRENT_TIMESTAMP,
-           updated_at = CURRENT_TIMESTAMP
-       WHERE id = $2`,
-      [newTier, organizationId]
-    );
-
-    // Cancel current subscription
-    await client.query(
-      `UPDATE subscriptions
-       SET status = 'cancelled',
-           cancelled_at = CURRENT_TIMESTAMP,
-           updated_at = CURRENT_TIMESTAMP
-       WHERE organization_id = $1 AND status = 'active'`,
-      [organizationId]
-    );
-
-    // If downgrading to a paid tier, create new subscription
-    if (newPlan.amount > 0) {
-      const nextPaymentDate = new Date();
-      if (newPlan.interval === 'yearly') {
-        nextPaymentDate.setFullYear(nextPaymentDate.getFullYear() + 1);
-      } else {
-        nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
-      }
-
-      await client.query(
-        `INSERT INTO subscriptions
-         (organization_id, plan_code, plan_name, amount, currency, interval, status, next_payment_date)
-         VALUES ($1, $2, $3, $4, $5, $6, 'active', $7)`,
-        [organizationId, newPlan.code, newPlan.name, newPlan.amount, newPlan.currency, newPlan.interval, nextPaymentDate]
-      );
-    }
-
-    await client.query('COMMIT');
-    await audit(null, 'subscription.downgraded', 'organization', organizationId, { userId, organizationId, after: { from: currentTier, to: newTier } });
-    logger.info('Subscription downgraded', { organizationId, from: currentTier, to: newTier, reason });
-
-    return { success: true };
-  } catch (error: any) {
-    await client.query('ROLLBACK');
-    logger.error('Downgrade subscription error:', error);
-    return { success: false, error: error.message };
-  } finally {
-    client.release();
+  if ((tierHierarchy[newTier] ?? 0) >= (tierHierarchy[currentTier] ?? 0)) {
+    return { success: false, status: 400, error: 'This is not a downgrade. Please use the upgrade flow.' };
   }
+  const recent = await pool.query('SELECT get_recent_downgrade_count($1) as count', [organizationId]);
+  if (Number(recent.rows[0].count) >= 3) {
+    return { success: false, status: 400, error: 'You have reached the maximum number of downgrades (3) in the last 12 months. Please contact support.' };
+  }
+
+  let accessUntil: Date;
+  try {
+    accessUntil = await endActiveSubscription(pool, organizationId);
+  } catch (err) {
+    if (err instanceof NoSubscriptionError) {
+      return { success: false, status: 400, error: 'There is no self-service subscription to change. Enterprise contracts are changed through your EcobServe contact.' };
+    }
+    if (err instanceof BillingProviderError) {
+      return { success: false, status: 502, error: 'We could not confirm the change with Paystack, so nothing was changed. Please try again shortly.' };
+    }
+    throw err;
+  }
+
+  await pool.query(
+    `INSERT INTO subscription_changes (organization_id, user_id, from_tier, to_tier, change_type, reason)
+     VALUES ($1, $2, $3, $4, 'downgrade', $5)`,
+    [organizationId, userId, currentTier, newTier, reason]
+  );
+  await pool.query(
+    `UPDATE organizations SET downgrade_count = downgrade_count + 1, last_downgrade_at = CURRENT_TIMESTAMP WHERE id = $1`,
+    [organizationId]
+  );
+
+  await audit(null, 'subscription.downgraded', 'organization', organizationId, { userId, organizationId, after: { from: currentTier, to: newTier, accessUntil } });
+  logger.info('Subscription downgrade scheduled', { organizationId, from: currentTier, to: newTier, accessUntil });
+  return { success: true, accessUntil: accessUntil.toISOString(), checkoutRequired: Number(plan.rows[0].amount) > 0 };
 }
 

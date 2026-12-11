@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { aiBudget } from '../middleware/ai-budget';
 import { authenticate } from '../middleware/auth';
 import { requireSubscription } from '../middleware/subscription';
+import { uuidParams } from '../middleware/params';
 import {
   generateAIRecommendationsController,
   generateCertificateController,
@@ -20,7 +21,7 @@ import {
   compareWithBenchmarksController
 } from '../controllers/planner.controller';
 
-const router = Router();
+const router = uuidParams(Router());
 
 // All routes require authentication and Planner subscription
 router.use(authenticate);

@@ -2,8 +2,9 @@ import { Router } from 'express';
 import * as incentiveController from '../controllers/incentive.controller';
 import { authenticate, requireOrganization, optionalAuth } from '../middleware/auth';
 import { loadUserPermissions, requirePermission } from '../middleware/rbac';
+import { uuidParams } from '../middleware/params';
 
-const router = Router();
+const router = uuidParams(Router());
 
 // Public routes - view available incentives
 router.get('/', incentiveController.getAllIncentives);

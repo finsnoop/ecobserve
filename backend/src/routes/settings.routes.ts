@@ -4,8 +4,9 @@ import * as settingsController from '../controllers/settings.controller';
 import * as privacyController from '../controllers/privacy.controller';
 import { requireRole } from '../middleware/rbac';
 import { requireSubscription } from '../middleware/subscription';
+import { uuidParams } from '../middleware/params';
 
-const router = Router();
+const router = uuidParams(Router());
 
 // Get all supported currencies (public endpoint)
 router.get('/currencies', settingsController.getCurrencies);

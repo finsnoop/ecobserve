@@ -49,8 +49,9 @@ export async function register(req: Request, res: Response) {
     });
   } catch (error: any) {
     logger.error('Registration error:', error);
-    if (error.message === 'Email already registered') {
-      return res.status(409).json({ error: error.message });
+    // 23505 users_email_key: a parallel request registered the same email between our check and insert.
+    if (error.message === 'Email already registered' || (error.code === '23505' && /email/.test(error.constraint || ''))) {
+      return res.status(409).json({ error: 'Email already registered' });
     }
     return res.status(500).json({ error: 'Registration failed' });
   }

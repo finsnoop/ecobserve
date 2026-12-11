@@ -75,6 +75,9 @@ export const config = {
   // Bcrypt
   bcryptRounds: parseInt(process.env.BCRYPT_ROUNDS || '12', 10),
 
+  /** Where suspicious-login alerts go. Unset: no alert emails (sign-ins are still recorded and logged). */
+  securityAlertEmail: process.env.SECURITY_ALERT_EMAIL || '',
+
   // Paystack Payment Gateway
   paystack: {
     secretKey: process.env.PAYSTACK_SECRET_KEY || '',

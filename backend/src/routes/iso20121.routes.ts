@@ -4,9 +4,10 @@ import { requireSubscription } from '../middleware/subscription';
 import * as iso from '../services/iso20121.service';
 import { audit } from '../utils/audit';
 import { logger } from '../utils/logger';
+import { uuidParams } from '../middleware/params';
 
 /** ISO 20121:2024 management-system module (Impact Leader and above). */
-const router = Router();
+const router = uuidParams(Router());
 router.use(authenticate, requireOrganization, requireSubscription('impact'));
 
 const wrap = (fn: (req: Request, res: Response) => Promise<void>) => async (req: Request, res: Response) => {

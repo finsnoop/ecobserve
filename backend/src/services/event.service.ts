@@ -48,13 +48,20 @@ export interface CostDataInput {
   results?: any;
 }
 
+/** Upper bound on one events list response. */
+export const MAX_EVENT_LIST = 2000;
+
 export async function getEvents(organizationId: string, filters?: any) {
   const cacheKey = `events:${organizationId}:${JSON.stringify(filters || {})}`;
   const cached = await getCache(cacheKey);
   if (cached) return cached;
 
   // Each event comes with its quick-estimate score and its latest detailed footprint (if any).
-  let sql = `SELECT e.*, ecd.green_score, ecd.carbon_kg AS quick_carbon_kg, ec.total_savings,
+  // Only the columns list screens use: the full row (descriptions, weather and benchmark JSON,
+  // monitoring fields) roughly doubled the payload and is available from GET /events/:id.
+  let sql = `SELECT e.id, e.name, e.event_type, e.category, e.status, e.start_date, e.end_date, e.event_date,
+                    e.location, e.country_code, e.attendee_count, e.client_id, e.created_at, e.updated_at,
+                    ecd.green_score, ecd.carbon_kg AS quick_carbon_kg, ec.total_savings,
                     fp.mode AS latest_footprint_mode, fp.total_kg AS latest_footprint_kg,
                     fp.per_attendee_kg AS latest_per_attendee_kg, fp.data_quality_score AS latest_data_quality,
                     fp.created_at AS latest_footprint_at
@@ -79,10 +86,10 @@ export async function getEvents(organizationId: string, filters?: any) {
 
   sql += ' ORDER BY e.created_at DESC';
 
-  if (filters?.limit) {
-    sql += ` LIMIT $${paramIndex++}`;
-    params.push(filters.limit);
-  }
+  // Bounded: a junk or negative limit falls back to the cap instead of reaching SQL.
+  const limit = Number.isInteger(filters?.limit) && filters.limit > 0 ? Math.min(filters.limit, MAX_EVENT_LIST) : MAX_EVENT_LIST;
+  sql += ` LIMIT $${paramIndex++}`;
+  params.push(limit);
 
   const events = await query(sql, params);
   await setCache(cacheKey, events, 300);
@@ -109,8 +116,25 @@ export async function getEventById(eventId: string, organizationId: string) {
   return events[0] || null;
 }
 
-export async function createEvent(organizationId: string, userId: string, input: EventInput) {
+/** Thrown when creating the event would exceed the organisation's monthly plan limit. */
+export class EventLimitError extends Error {
+  constructor(public limit: number, public current: number) { super('Subscription limit reached'); }
+}
+
+/**
+ * Creates an event. When maxEventsPerMonth is given (not -1), the limit is checked inside the
+ * transaction under a per-organisation lock, so parallel requests cannot all pass the check.
+ */
+export async function createEvent(organizationId: string, userId: string, input: EventInput, maxEventsPerMonth?: number) {
   return transaction(async (client) => {
+    if (maxEventsPerMonth !== undefined && maxEventsPerMonth !== -1) {
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`event-limit:${organizationId}`]);
+      const counted = await client.query(
+        "SELECT COUNT(*)::int AS n FROM events WHERE organization_id = $1 AND created_at >= date_trunc('month', NOW())",
+        [organizationId]
+      );
+      if (counted.rows[0].n >= maxEventsPerMonth) throw new EventLimitError(maxEventsPerMonth, counted.rows[0].n);
+    }
     const result = await client.query(
       `INSERT INTO events (organization_id, created_by, name, description, event_type, start_date, end_date, location, attendee_count, status, is_public, country_code)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
@@ -162,6 +186,9 @@ export async function deleteEvent(eventId: string, organizationId: string) {
   return result.length > 0;
 }
 
+/** The quick-estimate payload is missing a section; the caller should get 400, not 500. */
+export class CarbonInputError extends Error {}
+
 export async function saveCarbonData(eventId: string, data: CarbonDataInput) {
   // Support both old format and new format from frontend
   const venue = data.venue_inputs || data.venue;
@@ -170,7 +197,7 @@ export async function saveCarbonData(eventId: string, data: CarbonDataInput) {
   const materials = data.materials_inputs || data.materials;
 
   if (!venue || !fnb || !transport || !materials) {
-    throw new Error('Missing required carbon data inputs');
+    throw new CarbonInputError('venue, fnb, transport and materials inputs are all required');
   }
 
   // Results are always recomputed on the server from the inputs; client-supplied

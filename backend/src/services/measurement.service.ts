@@ -23,6 +23,8 @@ const MAX_ARRAY = 500;
 
 const token = () => randomBytes(24).toString('base64url');
 
+const REGION_NAMES = new Intl.DisplayNames(['en'], { type: 'region' });
+
 /** Reject oversized arrays before they reach the engine. The engine itself ignores junk values. */
 function checkInputs(inputs: any): asserts inputs is V2Inputs {
   if (!inputs || typeof inputs !== 'object' || !inputs.event) throw new MeasurementError('inputs.event is required');
@@ -30,9 +32,49 @@ function checkInputs(inputs: any): asserts inputs is V2Inputs {
   if (typeof inputs.event.country !== 'string' || !/^[A-Za-z]{2}$/.test(inputs.event.country)) {
     throw new MeasurementError('event.country must be a 2-letter country code');
   }
+  // A well-formed but unassigned code (e.g. "XX") would silently fall back to the world grid factor.
+  const upper = inputs.event.country.toUpperCase();
+  if (upper !== 'WORLD' && REGION_NAMES.of(upper) === upper) throw new MeasurementError(`event.country "${inputs.event.country}" is not a known country code`);
   const arrays = [inputs.travel?.segments, inputs.accommodation?.stays, inputs.materials?.items, inputs.freight?.legs, inputs.waste?.streams];
   for (const a of arrays) {
     if (a !== undefined && (!Array.isArray(a) || a.length > MAX_ARRAY)) throw new MeasurementError(`Lists may contain at most ${MAX_ARRAY} rows`);
+  }
+  checkQuantities(inputs, '');
+  const { days, attendees } = inputs.event;
+  if (!Number.isInteger(days) || days < 1 || days > 366) throw new MeasurementError('event.days must be a whole number from 1 to 366');
+  if (typeof attendees !== 'number' || attendees < 0 || attendees > 10_000_000) throw new MeasurementError('event.attendees must be a number from 0 to 10,000,000');
+  const e = inputs.energy;
+  if (e?.renewableSharePct !== undefined && e.renewableSharePct > 100) throw new MeasurementError('energy.renewableSharePct must be from 0 to 100');
+  if (e?.hoursPerDay !== undefined && e.hoursPerDay > 24) throw new MeasurementError('energy.hoursPerDay must be from 0 to 24');
+}
+
+/** Fields that hold quantities. Anything under meals, drinks or targets is a quantity too. */
+const QUANTITY_KEYS = new Set([
+  'days', 'attendees', 'electricityKwh', 'floorAreaM2', 'hoursPerDay', 'intensityKwhPerM2Hour', 'renewableSharePct',
+  'dieselLitres', 'petrolLitres', 'lpgLitres', 'gasKwh', 'oneWayKm', 'people', 'carOccupancy', 'surveyResponseRate',
+  'roomNights', 'kg', 'expectedUses', 'tonnes', 'km', 'm3', 'viewerHours',
+]);
+const QUANTITY_MAPS = new Set(['meals', 'drinks', 'targets']);
+const MAX_QUANTITY = 1e9;
+
+/**
+ * Every quantity must be a real number from 0 to 1e9. The engine would otherwise treat text as
+ * zero and accept negative or absurd values, so a typo would silently change a client's footprint.
+ */
+function checkQuantities(node: any, path: string, parentKey = ''): void {
+  if (node === null || typeof node !== 'object') return;
+  for (const [key, value] of Object.entries(node)) {
+    const here = path ? `${path}.${key}` : key;
+    const isQuantity = QUANTITY_KEYS.has(key) || QUANTITY_MAPS.has(parentKey);
+    if (value === undefined || value === null) continue;
+    if (isQuantity) {
+      if (typeof value !== 'number' || !Number.isFinite(value)) throw new MeasurementError(`${here} must be a number`);
+      if (value < 0 || value > MAX_QUANTITY) throw new MeasurementError(`${here} must be from 0 to ${MAX_QUANTITY.toLocaleString('en')}`);
+    } else if (typeof value === 'number' && (!Number.isFinite(value) || Math.abs(value) > MAX_QUANTITY)) {
+      throw new MeasurementError(`${here} is out of range`);
+    } else if (typeof value === 'object') {
+      checkQuantities(value, here, key);
+    }
   }
 }
 

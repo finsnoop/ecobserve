@@ -31,16 +31,13 @@ export function enforceSubscriptionLimits(resource: 'event' | 'user') {
           return;
         }
 
-        // Count events created this month
-        const now = new Date();
-        const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        
+        // Count events created this month (database clock, the same boundary createEvent enforces under a lock)
         const eventCountResult = await query<{ count: string }>(
           `SELECT COUNT(*) as count
            FROM events
            WHERE organization_id = $1
-           AND created_at >= $2`,
-          [req.organizationId, firstDayOfMonth.toISOString()]
+           AND created_at >= date_trunc('month', NOW())`,
+          [req.organizationId]
         );
 
         const eventsThisMonth = parseInt(eventCountResult[0]?.count || '0', 10);

@@ -372,7 +372,11 @@ export async function compareWithBenchmarksController(req: Request, res: Respons
       data: comparison
     });
 
-  } catch (error) {
+  } catch (error: any) {
+    if (/must be a non-negative number/.test(error?.message || '')) {
+      res.status(400).json({ success: false, error: error.message });
+      return;
+    }
     logger.error('Benchmark comparison error:', error);
     res.status(500).json({ success: false, error: 'Failed to compare with benchmarks' });
   }

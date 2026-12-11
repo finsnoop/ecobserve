@@ -4,20 +4,26 @@ import * as eventService from '../services/event.service';
 import { logger } from '../utils/logger';
 import { audit } from '../utils/audit';
 
-export const createEventValidation = [
+/**
+ * Built fresh for each list: express-validator chains are mutable, so calling .optional() on the
+ * create chains (as the update list once did) silently made every create field optional too.
+ */
+const eventFields = () => [
   body('name').trim().isLength({ min: 1, max: 255 }).withMessage('Event name required'),
   body('description').optional().trim().isLength({ max: 2000 }),
   body('eventType').optional().trim().isLength({ max: 100 }),
   body('startDate').optional().isISO8601(),
   body('endDate').optional().isISO8601(),
   body('location').optional().trim().isLength({ max: 500 }),
-  body('attendeeCount').optional().isInt({ min: 0 }),
+  body('attendeeCount').optional().isInt({ min: 0, max: 10_000_000 }),
   body('countryCode').optional().trim().toUpperCase().matches(/^[A-Z]{2}$/).withMessage('Country must be a two-letter ISO code'),
 ];
 
+export const createEventValidation = eventFields();
+
 export const updateEventValidation = [
   param('id').isUUID(),
-  ...createEventValidation.map(v => v.optional()),
+  ...eventFields().map(v => v.optional()),
 ];
 
 export async function getEvents(req: Request, res: Response) {
@@ -72,12 +78,20 @@ export async function createEvent(req: Request, res: Response) {
     const event = await eventService.createEvent(
       req.organizationId,
       req.user.userId,
-      req.body
+      req.body,
+      req.subscriptionUsage?.maxEvents
     );
 
     await audit(req, 'event.create', 'event', event?.id, { after: { name: event?.name } });
     return res.status(201).json({ event });
   } catch (error) {
+    if (error instanceof eventService.EventLimitError) {
+      return res.status(403).json({
+        error: 'Subscription limit reached',
+        message: `You've reached your plan limit of ${error.limit} events per month. Upgrade to create more events.`,
+        limit: error.limit, current: error.current, upgradeUrl: '/pricing',
+      });
+    }
     logger.error('Create event error:', error);
     return res.status(500).json({ error: 'Failed to create event' });
   }
@@ -148,6 +162,9 @@ export async function saveCarbonData(req: Request, res: Response) {
     await audit(req, 'event.calculation_saved', 'event', req.params.id);
     return res.json({ message: 'Carbon data saved successfully' });
   } catch (error) {
+    if (error instanceof eventService.CarbonInputError) {
+      return res.status(400).json({ error: error.message });
+    }
     logger.error('Save carbon data error:', error);
     return res.status(500).json({ error: 'Failed to save carbon data' });
   }

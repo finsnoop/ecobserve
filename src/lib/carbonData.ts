@@ -208,7 +208,7 @@ export async function fetchEventPortfolio(): Promise<EventPortfolioItem[]> {
       type: event.event_type || 'Event',
       attendees: event.attendee_count || 0,
       greenScore: event.green_score || 0,
-      carbonKg: Math.round(event.carbon_kg || 0), // measured footprint (not a saving)
+      carbonKg: Math.round(Number(event.latest_footprint_kg ?? event.quick_carbon_kg ?? 0)), // latest footprint, else the quick estimate
       date: event.start_date ? new Date(event.start_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'TBD',
       highlights: event.highlights || [],
     }));
