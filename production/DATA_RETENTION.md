@@ -37,6 +37,6 @@ Backups expire within 30 days, so deleted data leaves the backups by then.
 
 ## Open items (need a person, not code)
 
-- [ ] Register an Information Officer with the SA Information Regulator. Then add their name and contact details to the Privacy page.
+- [ ] Register the Information Officer with the SA Information Regulator. The Privacy page already names Estelle Kateregga as Information Officer (1 Dec 2026), so registration must match.
 - [ ] Name the hosting and email providers in the Privacy page subprocessor list.
 - [ ] Sign data processing agreements (DPAs) with each subprocessor: Paystack, hosting, email, Sentry and OpenAI. Turn on OpenAI's zero-data-retention option if your account is eligible.

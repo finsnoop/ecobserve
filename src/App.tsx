@@ -5,12 +5,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { TourProvider } from "@/contexts/TourContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import { applyPageMeta } from "@/lib/page-titles";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import AuthCallback from "./pages/AuthCallback";
@@ -35,7 +36,6 @@ import Terms from "./pages/Terms";
 import Cookies from "./pages/Cookies";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
-import Blog from "./pages/Blog";
 import Careers from "./pages/Careers";
 import Press from "./pages/Press";
 import Partners from "./pages/Partners";
@@ -60,6 +60,7 @@ const APP_ROUTE = /^\/(events\/[^/]+\/measure|clients|iso20121)\/?$/;
 const RouteShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();
+  React.useEffect(() => { applyPageMeta(pathname); }, [pathname]);
   // Sign-in and sign-up have their own styles (components/auth) and must not inherit the legacy theme either.
   const isApp = APP_ROUTE.test(pathname) || AUTH_ROUTE.test(pathname) || (pathname === '/' && isAuthenticated);
   return <div className={isApp ? 'min-h-screen' : 'eco-site eco-route-shell min-h-screen'}>{children}</div>;
@@ -110,7 +111,8 @@ const App = () => (
                     <Route path="/cookies" element={<Cookies />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/contact" element={<Contact />} />
-                    <Route path="/blog" element={<Blog />} />
+                    {/* No original posts yet: hidden from navigation until there are. */}
+                    <Route path="/blog" element={<Navigate to="/faq" replace />} />
                     <Route path="/careers" element={<Careers />} />
                     <Route path="/press" element={<Press />} />
                     <Route path="/partners" element={<Partners />} />

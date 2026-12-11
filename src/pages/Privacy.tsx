@@ -14,7 +14,7 @@ const Privacy: React.FC = () => {
             <Shield className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
-          <p className="text-gray-600">Last Updated: March 22, 2026</p>
+          <p className="text-gray-600">Last Updated: December 1, 2026</p>
         </div>
 
         {/* Content */}
@@ -155,6 +155,44 @@ const Privacy: React.FC = () => {
             </p>
           </section>
 
+          {/* POPIA */}
+          <section id="popia">
+            <div className="flex items-center gap-3 mb-4">
+              <Shield className="w-6 h-6 text-emerald-600" />
+              <h2 className="text-2xl font-bold text-gray-900">POPIA (South Africa)</h2>
+            </div>
+            <p className="text-gray-700 leading-relaxed mb-3">
+              EcobServe is based in Cape Town and processes personal information under the Protection of Personal Information Act (POPIA).
+              We are working towards full compliance and do not claim certification. This section says what we process, why, and how to exercise your rights.
+            </p>
+            <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
+              <li><strong>Information Officer:</strong> Estelle Kateregga, Founder &amp; CEO. Contact: <a href="mailto:privacy@ecobserve.com" className="text-emerald-600 hover:text-emerald-700 font-medium">privacy@ecobserve.com</a></li>
+              <li><strong>Account details</strong> (name, email, organisation): to provide the service, under contract. Kept until you delete your account.</li>
+              <li><strong>Sign-in security records</strong> (location and device, failed sign-ins): to detect unusual sign-ins, under our legitimate interest in security. Kept for 90 days.</li>
+              <li><strong>Product analytics:</strong> to improve the product, only with your consent through the cookie banner. Kept for 2 years.</li>
+              <li><strong>Payment records:</strong> for billing and tax, as the law requires. Kept for 5 years. Card details are handled by Paystack and never stored by EcobServe.</li>
+              <li><strong>Events, calculations and certificates:</strong> belong to your organisation and are kept for the life of the organisation.</li>
+            </ul>
+            <p className="text-gray-700 leading-relaxed mt-3">
+              <strong>Attendee travel survey.</strong> The survey is anonymous. It asks how a person travelled, the distance, whether the trip was a return trip, car occupancy and hotel nights and country.
+              It does not ask for a name or email address, and responses are stored without names, email addresses or IP addresses.
+            </p>
+            <p className="text-gray-700 leading-relaxed mt-3">
+              <strong>Your rights.</strong> You can ask to see, correct or delete personal information we hold about you, object to processing, or withdraw consent, by emailing
+              {' '}<a href="mailto:privacy@ecobserve.com" className="text-emerald-600 hover:text-emerald-700 font-medium">privacy@ecobserve.com</a>.
+              You can also download your data or delete your account under Settings, Privacy.
+            </p>
+            <p className="text-gray-700 leading-relaxed mt-3">
+              <strong>If something goes wrong.</strong> If personal information is accessed without authority, we will tell the Information Regulator and the people affected, as POPIA requires.
+            </p>
+            <p className="text-gray-700 leading-relaxed mt-3">
+              <strong>Complaints.</strong> You may complain to the Information Regulator of South Africa at{' '}
+              <a href="https://inforegulator.org.za/complaints/" className="text-emerald-600 hover:text-emerald-700 font-medium" rel="noopener noreferrer" target="_blank">inforegulator.org.za/complaints</a>
+              {' '}or <a href="mailto:enquiries@inforegulator.org.za" className="text-emerald-600 hover:text-emerald-700 font-medium">enquiries@inforegulator.org.za</a>.
+              We would like the chance to resolve it first.
+            </p>
+          </section>
+
           {/* GDPR & CCPA */}
           <section>
             <div className="flex items-center gap-3 mb-4">
@@ -202,7 +240,7 @@ const Privacy: React.FC = () => {
           <section>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">International Data Transfers</h2>
             <p className="text-gray-700 leading-relaxed">
-              Your information may be transferred to and maintained on servers located outside of your state, province, country, or other governmental jurisdiction where data protection laws may differ. We ensure appropriate safeguards are in place for such transfers, including Standard Contractual Clauses approved by the European Commission.
+              Your information may be transferred to and maintained on servers located outside of your state, province, country, or other governmental jurisdiction where data protection laws may differ. Some of our service providers, including Paystack, Sentry and OpenAI, may process personal information outside South Africa.
             </p>
           </section>
 
@@ -235,7 +273,6 @@ const Privacy: React.FC = () => {
               <p><strong>Email:</strong> <a href="mailto:privacy@ecobserve.com" className="text-emerald-600 hover:text-emerald-700">privacy@ecobserve.com</a></p>
               <p><strong>General Inquiries:</strong> <a href="mailto:info@ecobserve.com" className="text-emerald-600 hover:text-emerald-700">info@ecobserve.com</a></p>
               <p><strong>Address:</strong> 3 Church Road, Retreat, 7965, Cape Town, South Africa</p>
-              <p><strong>Phone:</strong> <a href="tel:+15551234567" className="text-emerald-600 hover:text-emerald-700">+1 (555) 123-4567</a></p>
             </div>
           </section>
         </div>

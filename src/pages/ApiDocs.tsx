@@ -2,8 +2,7 @@ import { Building2 as LuxuryBuilding2, LockKeyhole as LuxuryLockKeyhole } from '
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Code, Lock, Key, Book, Zap, Shield, Copy, Check, ExternalLink } from 'lucide-react';
-import Navbar from '../components/ecobserve/Navbar';
-import Footer from '../components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 import { useAuth } from '../contexts/AuthContext';
 import ApiKeyManager from '../components/features/ApiKeyManager';
 
@@ -592,7 +591,7 @@ const ApiDocs: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50">
-      <Navbar onNavigate={(section) => navigate(`/#${section}`)} activeSection="" />
+      <SiteHeader />
 
       <div className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -847,7 +846,7 @@ curl -X GET https://ecobserve.com/api/events \\
         </div>
       </div>
 
-      <Footer onNavigate={(section) => navigate(`/#${section}`)} />
+      <SiteFooter />
     </div>
   );
 };

@@ -97,6 +97,26 @@ const About: React.FC = () => {
           {/* Platform figures: live counts from the database, shown once there is enough data */}
           <PlatformStats />
 
+          {/* Team */}
+          <section className="bg-white rounded-3xl shadow-xl p-8 md:p-12">
+            <div className="flex items-center gap-3 mb-6">
+              <Users className="w-8 h-8 text-emerald-600" />
+              <h2 className="text-3xl font-bold text-gray-900">Who is behind EcobServe</h2>
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-gray-900">Estelle Kateregga</h3>
+              <p className="text-emerald-700 font-medium mb-2">Founder &amp; CEO</p>
+              <p className="text-gray-700">
+                Estelle founded EcobServe in Cape Town. She brings more than 15 years in events, hospitality and stakeholder engagement,
+                and is also the founder of Greenovation Events, a Cape Town sustainable event planning company.
+                She is the Information Officer for personal information held by EcobServe; see our <a href="/privacy" className="underline">Privacy Policy</a>.
+              </p>
+              <p className="text-gray-700 mt-3">
+                Questions about the method or the platform: <a href="mailto:info@ecobserve.com" className="underline">info@ecobserve.com</a>.
+              </p>
+            </div>
+          </section>
+
           {/* Where we are */}
           <section className="bg-white rounded-3xl shadow-xl p-8 md:p-12">
             <div className="flex items-center gap-3 mb-6">
@@ -148,10 +168,10 @@ const About: React.FC = () => {
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <a
-                href="/"
+                href="/register"
                 className="px-8 py-4 bg-white text-emerald-600 rounded-xl font-semibold hover:bg-emerald-50 transition-all shadow-lg"
               >
-                Start Free Demo
+                Start free
               </a>
               <a
                 href="/contact"

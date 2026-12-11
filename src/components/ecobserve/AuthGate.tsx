@@ -129,7 +129,7 @@ const AuthGate: React.FC<AuthGateProps> = ({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button onClick={() => navigate('/register')} className="eco-secondary whitespace-nowrap">
-            {requiredTier === 'explorer' ? 'Start free demo' : 'Create Free Account'}<ArrowRight className="w-4 h-4" aria-hidden="true" />
+            {requiredTier === 'explorer' ? 'Start free' : 'Create Free Account'}<ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
           <button onClick={() => navigate('/login')} className="eco-guide-link whitespace-nowrap">Sign In</button>
         </div>

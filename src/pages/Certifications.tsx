@@ -29,7 +29,7 @@ const Certifications: React.FC = () => {
       color: 'purple',
       description: 'Security, availability, and confidentiality controls',
       details: [
-        'Third-party audited security controls',
+        'Independent audit of security controls (planned)',
         'Availability of systems and services',
         'Processing integrity assurance',
         'Confidentiality protection'
@@ -171,7 +171,7 @@ const Certifications: React.FC = () => {
                   Data Encryption
                 </h3>
                 <p className="text-blue-50 text-sm">
-                  End-to-end encryption for data in transit (TLS 1.3) and at rest (AES-256)
+                  Data is sent over encrypted connections (TLS). Passwords are stored only as salted bcrypt hashes.
                 </p>
               </div>
               <div>
@@ -195,10 +195,10 @@ const Certifications: React.FC = () => {
               <div>
                 <h3 className="font-semibold mb-2 flex items-center gap-2">
                   <Zap className="w-5 h-5" />
-                  Regular Security Audits
+                  Security Checks
                 </h3>
                 <p className="text-blue-50 text-sm">
-                  Quarterly penetration testing and continuous vulnerability scanning
+                  Automated dependency-update checks and automated tests on every change. No external penetration test has been done yet; we will publish a summary when one is complete.
                 </p>
               </div>
               <div>
@@ -213,10 +213,10 @@ const Certifications: React.FC = () => {
               <div>
                 <h3 className="font-semibold mb-2 flex items-center gap-2">
                   <CheckCircle className="w-5 h-5" />
-                  Compliance Monitoring
+                  Claims Check
                 </h3>
                 <p className="text-blue-50 text-sm">
-                  Automated compliance checks and regular third-party audits
+                  An automated check stops unsupported claims, such as certifications we do not hold, from being published on this site.
                 </p>
               </div>
             </div>

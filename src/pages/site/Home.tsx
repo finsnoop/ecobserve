@@ -15,19 +15,19 @@ const sources = [
 
 /** What a customer gets, each backed by a shipped feature. */
 const outcomes = [
-  { icon: Trophy, tone: 'green', title: 'Win more briefs', text: 'Put a footprint estimate and reduction targets into your proposal. The bid pack PDF is built from your estimate in one click.' },
-  { icon: ClipboardCheck, tone: 'olive', title: "Answer your client's ESG questions", text: 'Corporate clients need event emissions for their Scope 3 reporting. Hand them a GHG Protocol, VSME and ISO 20121 reporting pack.' },
+  { icon: Trophy, tone: 'green', title: 'Win more briefs', text: 'Put a footprint estimate and reduction targets into your proposal. The bid pack PDF (Planner and above) is built from your estimate in one click.' },
+  { icon: ClipboardCheck, tone: 'olive', title: "Answer your client's ESG questions", text: 'Corporate clients need event emissions for their Scope 3 reporting. Hand them a GHG Protocol, VSME and ISO 20121 reporting pack (Impact Leader).' },
   { icon: Coins, tone: 'sand', title: 'Cut carbon and cost together', text: 'Recommendations ranked by impact, with cost, payback and South African tax incentives (Sections 12B and 12L) for each change.' },
-  { icon: Send, tone: 'green', title: 'Real data, without the chasing', text: 'Attendees answer an anonymous travel survey. Venues and caterers send their figures through secure links. Eventbrite answers import directly.' },
+  { icon: Send, tone: 'green', title: 'Real data, without the chasing', text: 'Attendees answer an anonymous travel survey. Venues and caterers send their figures through secure links. Eventbrite answers import directly (Planner and above).' },
 ];
 
 const deliverables = [
-  { icon: FileText, title: 'Client report', format: 'PDF', text: 'A clear summary of the footprint, the biggest sources and what changed, ready to send.' },
-  { icon: FileSpreadsheet, title: 'Reporting pack', format: 'Excel', text: 'GHG Protocol scopes, VSME and ISO 20121 tables, with every emission factor and its source.' },
-  { icon: Target, title: 'Bid pack', format: 'PDF', text: 'Estimate and targets per category for proposals, before anything is booked.' },
-  { icon: Link2, title: 'Client share link', format: 'Read-only', text: 'Clients see their events and results without needing an account.' },
-  { icon: BadgeCheck, title: 'Verifiable certificate', format: 'Online check', text: 'Each certificate has a number anyone can check on the EcobServe verify page.' },
-  { icon: MonitorPlay, title: 'Live venue screen', format: 'On site', text: 'Show travel-survey answers and the travel footprint so far on a screen at the venue.' },
+  { icon: FileText, title: 'Client report', format: 'PDF · Impact Leader', text: 'A clear summary of the footprint, the biggest sources and what changed, ready to send.' },
+  { icon: FileSpreadsheet, title: 'Reporting pack', format: 'Excel · Impact Leader', text: 'GHG Protocol scopes, VSME and ISO 20121 tables, with every emission factor and its source.' },
+  { icon: Target, title: 'Bid pack', format: 'PDF · Planner', text: 'Estimate and targets per category for proposals, before anything is booked.' },
+  { icon: Link2, title: 'Client share link', format: 'Read-only · Impact Leader', text: 'Clients see their events and results without needing an account.' },
+  { icon: BadgeCheck, title: 'Verifiable certificate', format: 'Online check · Planner', text: 'Each certificate has a number anyone can check on the EcobServe verify page.' },
+  { icon: MonitorPlay, title: 'Live venue screen', format: 'On site · Planner', text: 'Show travel-survey answers and the travel footprint so far on a screen at the venue.' },
 ];
 
 const features = [
@@ -60,8 +60,8 @@ const Home: React.FC = () => (
       <div className="s-container s-hero-grid">
         <div className="s-hero-copy">
           <span className="s-kicker s-enter">Event sustainability platform</span>
-          <h1 className="s-display s-enter d1">Prove your events are sustainable, <span className="s-serif s-grad">with numbers clients trust.</span></h1>
-          <p className="s-lede s-enter d2">EcobServe measures the footprint of every event from real attendee and supplier data, shows you where to cut, and produces the reports your clients and auditors ask for. Every figure traces back to a published source.</p>
+          <h1 className="s-display s-enter d1">Measure the footprint of your events, <span className="s-serif s-grad">with numbers clients can check.</span></h1>
+          <p className="s-lede s-enter d2">EcobServe measures the footprint of every event from real attendee and supplier data, shows you where to cut, and produces the reports your clients and auditors ask for. Detailed measurement uses published emission factors, each listed with its source. The free quick estimate uses documented EcobServe assumptions.</p>
           <div className="s-hero-cta s-enter d3">
             <Link to="/register" className="s-btn s-btn-ink">Start free <ArrowRight aria-hidden="true" /></Link>
             <Link to="/contact" className="s-btn s-btn-glass">Talk to us</Link>
@@ -69,7 +69,7 @@ const Home: React.FC = () => (
           <div className="s-hero-meta s-enter d4">
             <span><CreditCard aria-hidden="true" />Free to start, no card</span>
             <span><Globe2 aria-hidden="true" />Grid factors for all 54 African countries</span>
-            <span><ShieldCheck aria-hidden="true" />Published emission factors</span>
+            <span><ShieldCheck aria-hidden="true" />Published factors in detailed measurement</span>
           </div>
         </div>
         <div className="s-hero-stage">
@@ -203,7 +203,7 @@ const Home: React.FC = () => (
           <div className="s-statement-list">
             <div><span>01</span><div><b>Plan with numbers, not guesses</b><p>Estimate before you book, then refine as details firm up.</p></div></div>
             <div><span>02</span><div><b>Focus on what moves the needle</b><p>Travel, catering and venue energy are ranked by impact, so effort goes where it counts.</p></div></div>
-            <div><span>03</span><div><b>Show your work</b><p>Every figure traces back to a published emission factor and a stated assumption.</p></div></div>
+            <div><span>03</span><div><b>Show your work</b><p>Every figure shows its factor and its assumption. Detailed measurement lists the published source for each one.</p></div></div>
           </div>
         </div>
       </div>

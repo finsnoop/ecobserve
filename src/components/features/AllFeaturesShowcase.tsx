@@ -45,7 +45,7 @@ const AllFeaturesShowcase: React.FC = () => {
     },
     {
       title: 'Smart AI Recommendations',
-      description: 'Get GPT-powered personalized recommendations to reduce your event\'s environmental impact.',
+      description: 'Get AI-assisted personalised suggestions to reduce your event\'s environmental impact.',
       icon: Lightbulb,
       features: ['AI-powered suggestions', 'Alternative options', 'Impact predictions'],
     },
@@ -60,12 +60,6 @@ const AllFeaturesShowcase: React.FC = () => {
       description: 'Calculate South African tax benefits for your sustainable event investments.',
       icon: FileText,
       features: ['SA tax calculations', 'Incentive tracking', 'Compliance reports'],
-    },
-    {
-      title: 'Carbon Credit Contributions (coming soon)',
-      description: 'Retire credits from registry-listed projects, with the retirement serial on your report. Not yet available.',
-      icon: Globe,
-      features: ['Registry-listed projects', 'Retirement serials', 'Contribution, not neutrality, claims'],
     },
     {
       title: 'Supplier Carbon Tracking',
@@ -83,10 +77,10 @@ const AllFeaturesShowcase: React.FC = () => {
       features: ['Visual analytics', 'Trend analysis', 'Custom date ranges'],
     },
     {
-      title: 'Industry Benchmarking',
-      description: 'Compare your sustainability performance against industry standards and competitors.',
+      title: 'Benchmarking',
+      description: 'Compare per-attendee results with EcobServe reference bands, and with the median of EcobServe events of the same type once 10 are measured.',
       icon: TrendingUp,
-      features: ['Industry comparisons', 'Performance rankings', 'Best practice insights'],
+      features: ['Reference bands', 'Platform medians', 'Same-type comparison'],
     },
     {
       title: 'Portfolio Tracking',

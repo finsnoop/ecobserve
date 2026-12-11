@@ -97,7 +97,7 @@ const Product: React.FC = () => (
         <div className="s-head center" data-reveal>
           <span className="s-kicker">Plans</span>
           <h2 className="s-h2">Pick the depth you need.</h2>
-          <p className="s-lede">Every plan uses the same methodology. Higher tiers add volume, collaboration and reporting.</p>
+          <p className="s-lede">Explorer uses the quick estimate. Planner adds detailed measurement with published factors. Impact Leader adds client workspaces, exports and the reporting pack.</p>
         </div>
         <div className="s-table-wrap" data-reveal>
           <table className="s-table">
@@ -107,9 +107,13 @@ const Product: React.FC = () => (
                 ['Footprint calculator', 1, 1, 1, 1],
                 ['Basic recommendations', 1, 1, 1, 1],
                 ['Cost & savings with ROI', 0, 1, 1, 1],
-                ['AI recommendations', 0, 1, 1, 1],
+                ['AI recommendations (labelled as suggestions; report figures come from the calculation engine)', 0, 1, 1, 1],
+                ['Detailed measurement, travel survey, Eventbrite import, bid pack PDF', 0, 1, 1, 1],
                 ['Green score certificates', 0, 1, 1, 1],
                 ['Impact dashboard & benchmarks', 0, 0, 1, 1],
+                ['Client workspaces and read-only share links', 0, 0, 1, 1],
+                ['Reporting pack (Excel) and client report (PDF)', 0, 0, 1, 1],
+                ['ISO 20121 workspace and evidence pack', 0, 0, 1, 1],
                 ['Unlimited team members', 0, 0, 1, 1],
                 ['API & dedicated onboarding', 0, 0, 0, 1],
               ].map(([label, ...tiers]) => (
@@ -121,6 +125,10 @@ const Product: React.FC = () => (
             </tbody>
           </table>
         </div>
+        <p className="s-lede" style={{ textAlign: 'center', maxWidth: 720, margin: '24px auto 0' }}>
+          The Excel reporting pack and the client report PDF come with Impact Leader, alongside client workspaces, exports and the ISO 20121 workspace.
+          Planner includes detailed measurement, the bid pack PDF and the certificate.
+        </p>
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 40 }}>
           <Link to="/pricing" className="s-btn s-btn-ink">View pricing <ArrowRight aria-hidden="true" /></Link>
         </div>

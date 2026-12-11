@@ -83,14 +83,6 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li>
                 <button
-                  onClick={() => navigate('/blog')}
-                  className="text-gray-400 text-sm hover:text-emerald-400 transition-colors"
-                >
-                  Blog
-                </button>
-              </li>
-              <li>
-                <button
                   onClick={() => onNavigate('portfolio')}
                   className="text-gray-400 text-sm hover:text-emerald-400 transition-colors"
                 >

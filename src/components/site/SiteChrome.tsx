@@ -18,7 +18,6 @@ export const Logo: React.FC<{ to?: string }> = ({ to = '/' }) => (
 const resources = [
   { to: '/about', icon: Users, title: 'About us', text: 'Our mission and the team behind it' },
   { to: '/faq', icon: HelpCircle, title: 'FAQ', text: 'Answers to common questions' },
-  { to: '/blog', icon: BookOpen, title: 'Blog', text: 'Guides on lower-impact events' },
   { to: '/certifications', icon: Award, title: 'Certifications', text: 'Standards and compliance' },
   { to: '/partners', icon: Handshake, title: 'Partners', text: 'Work with EcobServe' },
   { to: '/press', icon: Newspaper, title: 'Press', text: 'News and media kit' },
@@ -133,7 +132,7 @@ export const SiteHeader: React.FC<{ onDark?: boolean }> = ({ onDark = false }) =
 const footerCols = [
   { title: 'Product', links: [['/how-it-works', 'How it works'], ['/product', 'Overview'], ['/product#measure', 'Footprint calculator'], ['/product#reduce', 'Recommendations'], ['/product#report', 'Reporting'], ['/pricing', 'Pricing']] },
   { title: 'Solutions', links: [['/solutions#planners', 'Planners & agencies'], ['/solutions#corporate', 'Corporate teams'], ['/solutions#venues', 'Venues'], ['/solutions#associations', 'Associations']] },
-  { title: 'Resources', links: [['/methodology', 'Methodology'], ['/faq', 'FAQ'], ['/blog', 'Blog'], ['/certifications', 'Certifications'], ['/api-docs', 'API docs']] },
+  { title: 'Resources', links: [['/methodology', 'Methodology'], ['/faq', 'FAQ'], ['/certifications', 'Certifications'], ['/api-docs', 'API docs']] },
   { title: 'Company', links: [['/about', 'About'], ['/careers', 'Careers'], ['/press', 'Press'], ['/partners', 'Partners'], ['/contact', 'Contact']] },
 ];
 

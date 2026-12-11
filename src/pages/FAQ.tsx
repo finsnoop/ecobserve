@@ -19,7 +19,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Getting Started',
     question: 'Do I need to create an account to use EcobServe?',
-    answer: 'You can try the calculator and read the methodology, guides and FAQ without an account. A free account lets you save your calculation and download a certificate. Saving more events, detailed measurement, exports and team features need a paid plan.'
+    answer: 'You can try the calculator and read the methodology, guides and FAQ without an account. A free account lets you save your calculation. Certificates, detailed measurement, exports and team features need a paid plan; the Pricing page shows which plan includes what.'
   },
   {
     category: 'Getting Started',
@@ -100,7 +100,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Impact Dashboard',
     question: 'Can I export reports?',
-    answer: 'Every saved event can produce a PDF certificate. On Impact Leader and Enterprise you can export all events as CSV or Excel, and download a reporting pack for each event as an Excel workbook: summary, categories, activity data, GHG Protocol scopes, VSME B3, ISO 20121 reporting items, plan versus actual, and every emission factor used with its source.'
+    answer: 'On Planner and above, every saved event can produce a PDF certificate and a bid pack PDF. On Impact Leader and Enterprise you can export all events as CSV or Excel, download a client report as a PDF, and download a reporting pack for each event as an Excel workbook: summary, categories, activity data, GHG Protocol scopes, VSME B3, ISO 20121 reporting items, plan versus actual, and every emission factor used with its source.'
   },
 
   // My Events
@@ -173,7 +173,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Technical',
     question: 'Can I integrate EcobServe with other tools?',
-    answer: 'Enterprise organisations can create API keys to read and write events, detailed calculations and exports from their own systems. Any plan with detailed measurement can import attendee travel from a CSV export of your ticketing platform. Direct integrations with specific ticketing or event platforms are not available yet.'
+    answer: 'Enterprise organisations can create API keys to read and write events, detailed calculations and exports from their own systems. Planner and above can import attendee travel from a CSV export of your ticketing platform, or directly from Eventbrite answers. Other ticketing platforms are not integrated yet, so use the CSV import for those.'
   },
   {
     category: 'Technical',

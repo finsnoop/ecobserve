@@ -527,7 +527,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
                   onClick={() => navigate('/register')}
                   className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl text-sm font-semibold hover:from-emerald-700 hover:to-teal-700 transition-all shadow-md shadow-emerald-200 whitespace-nowrap"
                 >
-                  Start Free Demo
+                  Start free
                 </button>
                 <button
                   onClick={() => navigate('/login')}
@@ -843,7 +843,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeSection }) => {
                   onClick={() => { navigate('/register'); setMobileOpen(false); }}
                   className="flex-1 px-3 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl text-sm font-semibold"
                 >
-                  Start Free Demo
+                  Start free
                 </button>
                 <button
                   onClick={() => { navigate('/login'); setMobileOpen(false); }}

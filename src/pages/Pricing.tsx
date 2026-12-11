@@ -110,10 +110,11 @@ const Pricing: React.FC = () => {
           '6 event calculations per year',
           'Cost & Savings Calculator with ROI',
           'Save & manage events (My Events)',
-          'Smart AI-powered recommendations (GPT)',
+          'AI-assisted recommendations (labelled as suggestions)',
           'Green Score Card certificates',
+          'Detailed measurement, attendee travel survey and bid pack PDF',
+          'Eventbrite and CSV import of attendee travel',
           'Tax Incentive Calculator (SA)',
-          'Carbon offset partners (coming soon)',
           'Sustainable supplier directory',
           'Benchmark Comparison',
           'Priority email support',
@@ -133,11 +134,14 @@ const Pricing: React.FC = () => {
         features: [
           'Everything in Planner',
           'Impact Dashboard with visual analytics',
-          'Industry benchmarking',
+          'Benchmarking against EcobServe events (once 10 are measured)',
           'Portfolio sustainability tracking',
           'UN SDG alignment reporting',
           'Unlimited team members',
           'AI-assisted executive reports',
+          'Client workspaces and read-only share links',
+          'Reporting pack (Excel) and client report (PDF)',
+          'ISO 20121 workspace and evidence pack',
           'Data export (CSV, Excel)',
           'Priority support',
           'Activity (audit) log',
@@ -292,7 +296,7 @@ const Pricing: React.FC = () => {
     const data = await response.json();
 
     if (data.success) {
-      alert('Subscription downgraded successfully!');
+      alert(data.message || 'Your plan change is scheduled.');
       await refreshSubscription();
       setDowngradeModal({ isOpen: false, plan: null });
     } else {

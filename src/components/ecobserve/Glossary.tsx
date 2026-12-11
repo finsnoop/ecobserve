@@ -93,8 +93,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   },
   {
     id: 'benchmarking',
-    term: 'Industry Benchmarking',
-    definition: 'Comparing your event\'s environmental performance against industry standards and similar events. This helps identify whether your emissions are above or below average and where improvements are needed.',
+    term: 'Benchmarking',
+    definition: 'Comparing your event\'s environmental performance against EcobServe reference bands and similar EcobServe events. This helps identify whether your emissions are above or below average and where improvements are needed.',
     category: 'metrics',
     relatedTerms: ['sustainability-score', 'carbon-intensity'],
     example: 'Your event emits 40 kg CO2e per attendee; the median of comparable EcobServe events is 55 kg.'
