@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import { validationResult, body, param } from 'express-validator';
 import * as organizationService from '../services/organization.service';
 import { logger } from '../utils/logger';
+import { audit } from '../utils/audit';
+import { revokeKeysCreatedBy } from '../services/api-key.service';
 
 export const createOrgValidation = [
   body('name').trim().isLength({ min: 1, max: 255 }).withMessage('Organization name required'),
@@ -137,6 +139,7 @@ export async function addMember(req: Request, res: Response) {
       req.body.roles
     );
 
+    await audit(req, 'org.member_added', 'user', req.body.userId, { after: { roles: req.body.roles } });
     return res.json({ message: 'Member added successfully' });
   } catch (error) {
     logger.error('Add member error:', error);
@@ -151,6 +154,8 @@ export async function removeMember(req: Request, res: Response) {
     }
 
     await organizationService.removeMember(req.organizationId, req.params.userId);
+    await revokeKeysCreatedBy(req.params.userId, req.organizationId);
+    await audit(req, 'org.member_removed', 'user', req.params.userId);
     return res.json({ message: 'Member removed successfully' });
   } catch (error) {
     logger.error('Remove member error:', error);

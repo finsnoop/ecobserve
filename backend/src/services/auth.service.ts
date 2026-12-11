@@ -1,11 +1,12 @@
-import bcrypt from 'bcryptjs';
+import { hashPassword, verifyPassword } from '../utils/password';
 import { query, transaction } from '../config/database';
 import { generateTokens, hashToken, verifyRefreshToken, JwtTokens, TokenPayload } from '../utils/jwt';
 import { config } from '../config';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'crypto';
 import { logger } from '../utils/logger';
 import { emailService } from './email.service';
 import { generateSecureToken } from '../utils/tokens';
+import { ssoRequiredFor } from './sso.service';
 
 export interface RegisterInput {
   email: string;
@@ -49,7 +50,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
     }
 
     // Hash password
-    const passwordHash = await bcrypt.hash(input.password, config.bcryptRounds);
+    const passwordHash = await hashPassword(input.password, config.bcryptRounds);
 
     // Create user
     const userResult = await client.query(
@@ -67,7 +68,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
       const orgResult = await client.query(
         `INSERT INTO organizations (name, slug)
          VALUES ($1, $2)
-         RETURNING id, name, slug`,
+         RETURNING id, name, slug, subscription_tier, subscription_expires_at`,
         [input.organizationName, `${slug}-${uuidv4().slice(0, 8)}`]
       );
       organization = orgResult.rows[0];
@@ -128,42 +129,69 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
         avatarUrl: user.avatar_url,
       },
       tokens,
-      organization: organization ? {
-        id: organization.id,
-        name: organization.name,
-        slug: organization.slug,
-      } : undefined,
+      organization: organization ? orgSummary(organization) : undefined,
     };
   });
 }
 
-export async function login(input: LoginInput): Promise<AuthResult> {
-  // Find user
+export class SsoRequiredError extends Error {
+  constructor() { super('Your organisation requires single sign-on. Use "Sign in with SSO".'); }
+}
+
+export class LoginLockedError extends Error {
+  constructor() { super('Too many failed sign-in attempts. Please wait 15 minutes and try again.'); }
+}
+
+async function recordLoginAttempt(email: string, ip: string | undefined, userAgent: string | undefined, success: boolean, reason?: string) {
+  try {
+    await query(
+      `INSERT INTO login_attempts (email, ip_address, user_agent, success, failure_reason) VALUES ($1, $2, $3, $4, $5)`,
+      [email, (ip || 'unknown').slice(0, 45), userAgent?.slice(0, 500) ?? null, success, reason ?? null]
+    );
+  } catch (error) {
+    logger.error('Failed to record login attempt', error);
+  }
+}
+
+export async function login(input: LoginInput, ctx: { ip?: string; userAgent?: string } = {}): Promise<AuthResult> {
+  const email = String(input.email || '').toLowerCase();
+
+  // Lockout: config.security.maxLoginAttempts failures within lockoutDuration.
+  const windowSeconds = Math.round(config.security.lockoutDuration / 1000);
+  const recent = await query<{ n: number }>(
+    `SELECT COUNT(*)::int AS n FROM login_attempts
+      WHERE email = $1 AND success = false AND created_at > NOW() - ($2 || ' seconds')::interval`,
+    [email, String(windowSeconds)]
+  );
+  if ((recent[0]?.n ?? 0) >= config.security.maxLoginAttempts) {
+    await recordLoginAttempt(email, ctx.ip, ctx.userAgent, false, 'locked');
+    throw new LoginLockedError();
+  }
+
+  if (await ssoRequiredFor(email)) {
+    throw new SsoRequiredError();
+  }
+
   const users = await query<any>(
     `SELECT id, email, password_hash, first_name, last_name, avatar_url, is_active
      FROM users WHERE email = $1`,
-    [input.email.toLowerCase()]
+    [email]
   );
-
-  if (users.length === 0) {
-    throw new Error('No account found with this email. Please sign up first.');
-  }
-
   const user = users[0];
 
-  if (!user.is_active) {
-    throw new Error('Account is deactivated');
-  }
-
-  // Verify password
-  const isValidPassword = await bcrypt.compare(input.password, user.password_hash);
-  if (!isValidPassword) {
+  // One generic message for unknown email, wrong password, OAuth-only account or
+  // deactivated account, so the response never reveals whether an email is registered.
+  const valid = !!user && !!user.password_hash && user.is_active &&
+    (await verifyPassword(String(input.password || ''), user.password_hash));
+  if (!valid) {
+    await recordLoginAttempt(email, ctx.ip, ctx.userAgent, false, !user ? 'unknown_email' : !user.is_active ? 'inactive' : 'bad_password');
     throw new Error('Invalid email or password');
   }
+  await recordLoginAttempt(email, ctx.ip, ctx.userAgent, true);
 
   // Get user's primary organization
   const orgs = await query<any>(
-    `SELECT o.id, o.name, o.slug 
+    `SELECT o.id, o.name, o.slug, o.subscription_tier, o.subscription_expires_at
      FROM organizations o
      JOIN user_organizations uo ON o.id = uo.organization_id
      WHERE uo.user_id = $1
@@ -195,7 +223,7 @@ export async function login(input: LoginInput): Promise<AuthResult> {
       avatarUrl: user.avatar_url,
     },
     tokens,
-    organization: organization ? { id: organization.id, name: organization.name, slug: organization.slug } : undefined,
+    organization: organization ? orgSummary(organization) : undefined,
   };
 }
 
@@ -318,7 +346,7 @@ export async function findOrCreateOAuthUser(
 
     // Get organization
     const orgs = await client.query(
-      `SELECT o.id, o.name, o.slug FROM organizations o
+      `SELECT o.id, o.name, o.slug, o.subscription_tier, o.subscription_expires_at FROM organizations o
        JOIN user_organizations uo ON o.id = uo.organization_id
        WHERE uo.user_id = $1 LIMIT 1`,
       [user.id]
@@ -337,7 +365,7 @@ export async function findOrCreateOAuthUser(
     return {
       user: { id: user.id, email: user.email, firstName: user.first_name, lastName: user.last_name, avatarUrl: user.avatar_url },
       tokens,
-      organization: organization ? { id: organization.id, name: organization.name, slug: organization.slug } : undefined,
+      organization: organization ? orgSummary(organization) : undefined,
     };
   });
 }
@@ -426,8 +454,8 @@ export async function resendVerificationEmail(email: string): Promise<void> {
     [user.id, verificationToken, expiresAt]
   );
 
-  // Send email
-  await emailService.sendVerificationEmail(user.email, user.first_name || '', verificationToken);
+  emailService.sendVerificationEmail(user.email, user.first_name || '', verificationToken)
+    .catch((err: unknown) => logger.error('Verification email failed', { userId: user.id, err }));
 }
 
 // ============================================
@@ -458,8 +486,10 @@ export async function requestPasswordReset(email: string, ipAddress?: string, us
     [user.id, resetToken, expiresAt, ipAddress, userAgent]
   );
 
-  // Send email
-  await emailService.sendPasswordResetEmail(user.email, user.first_name || '', resetToken);
+  // Send in the background: the caller's answer must not depend on whether the account exists
+  // (an email failure or the extra SMTP time would otherwise reveal it).
+  emailService.sendPasswordResetEmail(user.email, user.first_name || '', resetToken)
+    .catch((err: unknown) => logger.error('Password reset email failed', { userId: user.id, err }));
 
   // Log security event
   await query(
@@ -493,7 +523,7 @@ export async function resetPassword(token: string, newPassword: string): Promise
     }
 
     // Hash new password
-    const passwordHash = await bcrypt.hash(newPassword, config.bcryptRounds);
+    const passwordHash = await hashPassword(newPassword, config.bcryptRounds);
 
     // Update password
     await client.query(
@@ -526,3 +556,13 @@ export async function resetPassword(token: string, newPassword: string): Promise
   });
 }
 
+/** The organisation fields the app needs straight after sign-in, including the plan. */
+function orgSummary(o: { id: string; name: string; slug: string; subscription_tier?: string; subscription_expires_at?: Date | null }) {
+  return {
+    id: o.id,
+    name: o.name,
+    slug: o.slug,
+    subscriptionTier: o.subscription_tier || 'explorer',
+    subscriptionExpiresAt: o.subscription_expires_at ?? null,
+  };
+}

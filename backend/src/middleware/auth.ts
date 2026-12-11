@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { verifyAccessToken, TokenPayload } from '../utils/jwt';
 import { query } from '../config/database';
 import { logger } from '../utils/logger';
+import { verifyApiKey, KEY_PREFIX, API_KEY_PATHS } from '../services/api-key.service';
 
 export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -13,6 +14,31 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
     }
 
     const token = authHeader.split(' ')[1];
+
+    // Organisation API key (Enterprise). Limited to integration endpoints and to its scopes.
+    if (token?.startsWith(KEY_PREFIX)) {
+      const key = await verifyApiKey(token);
+      if (!key) {
+        res.status(401).json({ error: 'Invalid or revoked API key' });
+        return;
+      }
+      const path = req.originalUrl.split('?')[0];
+      if (!API_KEY_PATHS.some((p) => path === p || path.startsWith(p + '/'))) {
+        res.status(403).json({ error: 'API keys can only call the events, measurement and exports endpoints' });
+        return;
+      }
+      const needed = req.method === 'GET' || req.method === 'HEAD' ? 'events:read' : 'events:write';
+      if (!key.scopes.includes(needed)) {
+        res.status(403).json({ error: `This API key lacks the ${needed} scope` });
+        return;
+      }
+      req.user = { userId: key.userId, email: key.email, organizationId: key.organizationId };
+      req.organizationId = key.organizationId;
+      (req as any).apiKeyId = key.keyId;
+      next();
+      return;
+    }
+
     const payload = verifyAccessToken(token);
 
     if (!payload) {
@@ -44,6 +70,10 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
       if (membership.length > 0) {
         req.organizationId = orgId;
         req.user.organizationId = orgId;
+      } else if (req.headers['x-organization-id']) {
+        // An organisation was named explicitly and the user is not a member of it.
+        res.status(403).json({ error: 'You are not a member of this organisation' });
+        return;
       }
     }
 

@@ -1,12 +1,11 @@
 import React from 'react';
 import { Shield, Lock, Eye, Database, Globe, UserCheck, FileText, Mail } from 'lucide-react';
-import Navbar from '@/components/ecobserve/Navbar';
-import Footer from '@/components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 const Privacy: React.FC = () => {
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar onNavigate={() => {}} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-white">
+      <SiteHeader />
       <div className="bg-gradient-to-br from-gray-50 to-emerald-50 pt-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Header */}
@@ -15,7 +14,7 @@ const Privacy: React.FC = () => {
             <Shield className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
-          <p className="text-gray-600">Last Updated: March 22, 2026</p>
+          <p className="text-gray-600">Last Updated: December 1, 2026</p>
         </div>
 
         {/* Content */}
@@ -44,7 +43,7 @@ const Privacy: React.FC = () => {
                 <ul className="list-disc list-inside text-gray-700 space-y-1 ml-4">
                   <li>Name and contact information (email address, phone number)</li>
                   <li>Account credentials (username, password)</li>
-                  <li>Payment information (processed securely through Stripe)</li>
+                  <li>Payment information (processed by Paystack; EcobServe never sees or stores card numbers)</li>
                   <li>Event data and sustainability metrics</li>
                   <li>Profile information and preferences</li>
                 </ul>
@@ -99,7 +98,7 @@ const Privacy: React.FC = () => {
               We may share your information in the following circumstances:
             </p>
             <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
-              <li><strong>Service Providers:</strong> With third-party vendors who perform services on our behalf (e.g., Stripe for payments, AWS for hosting, OpenAI for AI features)</li>
+              <li><strong>Service Providers:</strong> With third-party vendors who perform services on our behalf (Paystack for payments, our cloud hosting provider, our email delivery provider, Sentry for error monitoring, and OpenAI for AI assistant features). Each processes personal information only on our instructions</li>
               <li><strong>Business Transfers:</strong> In connection with any merger, sale of company assets, financing, or acquisition</li>
               <li><strong>Legal Requirements:</strong> When required by law or to protect our rights and safety</li>
               <li><strong>With Your Consent:</strong> When you explicitly agree to share your information</li>
@@ -120,12 +119,12 @@ const Privacy: React.FC = () => {
               We implement appropriate technical and organizational measures to protect your personal information:
             </p>
             <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
-              <li>256-bit SSL encryption for data transmission</li>
-              <li>Encrypted data storage</li>
-              <li>Regular security audits and penetration testing</li>
-              <li>SOC 2 Type II and ISO 27001 certified infrastructure</li>
-              <li>Access controls and authentication requirements</li>
-              <li>Employee training on data protection</li>
+              <li>TLS encryption for all data in transit</li>
+              <li>Passwords stored only as salted bcrypt hashes</li>
+              <li>Optional two-factor authentication</li>
+              <li>Role-based access controls and organisation-level data separation</li>
+              <li>An audit log of security-relevant actions</li>
+              <li>Daily database backups</li>
             </ul>
             <p className="text-gray-700 leading-relaxed mt-3">
               However, no method of transmission over the Internet is 100% secure. While we strive to protect your personal information, we cannot guarantee its absolute security.
@@ -153,6 +152,44 @@ const Privacy: React.FC = () => {
             </ul>
             <p className="text-gray-700 leading-relaxed mt-3">
               To exercise these rights, please contact us at <a href="mailto:privacy@ecobserve.com" className="text-emerald-600 hover:text-emerald-700 font-medium">privacy@ecobserve.com</a>
+            </p>
+          </section>
+
+          {/* POPIA */}
+          <section id="popia">
+            <div className="flex items-center gap-3 mb-4">
+              <Shield className="w-6 h-6 text-emerald-600" />
+              <h2 className="text-2xl font-bold text-gray-900">POPIA (South Africa)</h2>
+            </div>
+            <p className="text-gray-700 leading-relaxed mb-3">
+              EcobServe is based in Cape Town and processes personal information under the Protection of Personal Information Act (POPIA).
+              We are working towards full compliance and do not claim certification. This section says what we process, why, and how to exercise your rights.
+            </p>
+            <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
+              <li><strong>Information Officer:</strong> Estelle Kateregga, Founder &amp; CEO. Contact: <a href="mailto:privacy@ecobserve.com" className="text-emerald-600 hover:text-emerald-700 font-medium">privacy@ecobserve.com</a></li>
+              <li><strong>Account details</strong> (name, email, organisation): to provide the service, under contract. Kept until you delete your account.</li>
+              <li><strong>Sign-in security records</strong> (location and device, failed sign-ins): to detect unusual sign-ins, under our legitimate interest in security. Kept for 90 days.</li>
+              <li><strong>Product analytics:</strong> to improve the product, only with your consent through the cookie banner. Kept for 2 years.</li>
+              <li><strong>Payment records:</strong> for billing and tax, as the law requires. Kept for 5 years. Card details are handled by Paystack and never stored by EcobServe.</li>
+              <li><strong>Events, calculations and certificates:</strong> belong to your organisation and are kept for the life of the organisation.</li>
+            </ul>
+            <p className="text-gray-700 leading-relaxed mt-3">
+              <strong>Attendee travel survey.</strong> The survey is anonymous. It asks how a person travelled, the distance, whether the trip was a return trip, car occupancy and hotel nights and country.
+              It does not ask for a name or email address, and responses are stored without names, email addresses or IP addresses.
+            </p>
+            <p className="text-gray-700 leading-relaxed mt-3">
+              <strong>Your rights.</strong> You can ask to see, correct or delete personal information we hold about you, object to processing, or withdraw consent, by emailing
+              {' '}<a href="mailto:privacy@ecobserve.com" className="text-emerald-600 hover:text-emerald-700 font-medium">privacy@ecobserve.com</a>.
+              You can also download your data or delete your account under Settings, Privacy.
+            </p>
+            <p className="text-gray-700 leading-relaxed mt-3">
+              <strong>If something goes wrong.</strong> If personal information is accessed without authority, we will tell the Information Regulator and the people affected, as POPIA requires.
+            </p>
+            <p className="text-gray-700 leading-relaxed mt-3">
+              <strong>Complaints.</strong> You may complain to the Information Regulator of South Africa at{' '}
+              <a href="https://inforegulator.org.za/complaints/" className="text-emerald-600 hover:text-emerald-700 font-medium" rel="noopener noreferrer" target="_blank">inforegulator.org.za/complaints</a>
+              {' '}or <a href="mailto:enquiries@inforegulator.org.za" className="text-emerald-600 hover:text-emerald-700 font-medium">enquiries@inforegulator.org.za</a>.
+              We would like the chance to resolve it first.
             </p>
           </section>
 
@@ -195,7 +232,7 @@ const Privacy: React.FC = () => {
           <section>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Data Retention</h2>
             <p className="text-gray-700 leading-relaxed">
-              We retain your personal information for as long as necessary to provide our services, comply with legal obligations, resolve disputes, and enforce our agreements. When you delete your account, we will delete or anonymize your personal information within 30 days, except where we are required to retain it for legal or regulatory purposes.
+              We keep personal information only as long as we need it. Sign-in location and device records are deleted after 90 days, failed sign-in records after 90 days, security event records after 1 year, product analytics events after 2 years, and the organisation activity log after 7 years. You can download your data or delete your account at any time under Settings → Privacy; deletion takes effect immediately, apart from records we must keep by law (such as payment records for tax purposes). Event results and certificates belong to your organisation and remain verifiable, without being linked to you.
             </p>
           </section>
 
@@ -203,7 +240,7 @@ const Privacy: React.FC = () => {
           <section>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">International Data Transfers</h2>
             <p className="text-gray-700 leading-relaxed">
-              Your information may be transferred to and maintained on servers located outside of your state, province, country, or other governmental jurisdiction where data protection laws may differ. We ensure appropriate safeguards are in place for such transfers, including Standard Contractual Clauses approved by the European Commission.
+              Your information may be transferred to and maintained on servers located outside of your state, province, country, or other governmental jurisdiction where data protection laws may differ. Some of our service providers, including Paystack, Sentry and OpenAI, may process personal information outside South Africa.
             </p>
           </section>
 
@@ -235,14 +272,13 @@ const Privacy: React.FC = () => {
             <div className="space-y-2 text-gray-700">
               <p><strong>Email:</strong> <a href="mailto:privacy@ecobserve.com" className="text-emerald-600 hover:text-emerald-700">privacy@ecobserve.com</a></p>
               <p><strong>General Inquiries:</strong> <a href="mailto:info@ecobserve.com" className="text-emerald-600 hover:text-emerald-700">info@ecobserve.com</a></p>
-              <p><strong>Address:</strong> 123 Green Street, San Francisco, CA 94102</p>
-              <p><strong>Phone:</strong> <a href="tel:+15551234567" className="text-emerald-600 hover:text-emerald-700">+1 (555) 123-4567</a></p>
+              <p><strong>Address:</strong> 3 Church Road, Retreat, 7965, Cape Town, South Africa</p>
             </div>
           </section>
         </div>
         </div>
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Leaf, Twitter, Linkedin, Github, Instagram, Mail, MapPin, Phone, ArrowUp } from 'lucide-react';
+import { Twitter, Linkedin, Github, Instagram, Mail, MapPin, ArrowUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BrandLogo, { getBrandName } from './BrandLogo';
 
@@ -15,45 +15,19 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="bg-gray-900 text-white">
-      {/* CTA Banner */}
-      <div className="border-b border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div>
-              <h3 className="text-2xl font-bold mb-2">Ready to make your events sustainable?</h3>
-              <p className="text-gray-400">Start calculating your environmental impact today — it's free.</p>
-            </div>
-            <button
-              onClick={() => onNavigate('calculator')}
-              className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-2xl font-semibold hover:from-emerald-600 hover:to-teal-600 transition-all shadow-lg shadow-emerald-500/20 whitespace-nowrap"
-            >
-              Start Free Calculator
-            </button>
-          </div>
-        </div>
-      </div>
-
+    <footer className="eco-footer bg-gray-900 text-white">
       {/* Main footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
+      <div className="eco-footer-main max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="eco-footer-grid grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
           {/* Brand */}
-          <div className="col-span-2 md:col-span-4 lg:col-span-1">
+          <div className="eco-footer-brand col-span-2 md:col-span-4 lg:col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center">
-                <Leaf className="w-5 h-5 text-white" />
-              </div>
-              <BrandLogo size="md" variant="white" />
+              <BrandLogo size="md" variant="white" showMark />
             </div>
             <p className="text-gray-400 text-sm mb-4 leading-relaxed">
-              The leading platform for measuring and reducing the environmental impact of events worldwide.
+              Measure, track and report your event’s footprint. Make every event a more considered one.
             </p>
-            <div className="flex flex-wrap gap-2 mb-6">
-              <span className="px-2 py-1 bg-emerald-900/50 text-emerald-400 text-xs rounded-full">Eco-Friendly</span>
-              <span className="px-2 py-1 bg-blue-900/50 text-blue-400 text-xs rounded-full">Observability</span>
-              <span className="px-2 py-1 bg-teal-900/50 text-teal-400 text-xs rounded-full">Service</span>
-            </div>
-            <div className="flex gap-3">
+            <div className="eco-social-links flex gap-3">
               {[
                 { icon: Twitter, href: 'https://twitter.com/ecobserve', label: 'Twitter' },
                 { icon: Linkedin, href: 'https://linkedin.com/company/ecobserve', label: 'LinkedIn' },
@@ -81,7 +55,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 { label: 'Impact', section: 'dashboard' },
                 { label: 'Recommendations', section: 'alternatives' },
                 { label: 'Green Score', section: 'score' },
-                { label: 'Success Stories', section: 'portfolio' },
+                { label: 'Event Portfolio', section: 'portfolio' },
               ].map((link) => (
                 <li key={link.label}>
                   <button
@@ -109,26 +83,10 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('resources')}
-                  className="text-gray-400 text-sm hover:text-emerald-400 transition-colors"
-                >
-                  Guides
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => navigate('/blog')}
-                  className="text-gray-400 text-sm hover:text-emerald-400 transition-colors"
-                >
-                  Blog
-                </button>
-              </li>
-              <li>
-                <button
                   onClick={() => onNavigate('portfolio')}
                   className="text-gray-400 text-sm hover:text-emerald-400 transition-colors"
                 >
-                  Case Studies
+                  Event Portfolio
                 </button>
               </li>
               <li>
@@ -207,15 +165,9 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   info@ecobserve.com
                 </a>
               </li>
-              <li className="flex items-center gap-2 text-gray-400 text-sm">
-                <Phone className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                <a href="tel:+27690448010" className="hover:text-emerald-400 transition-colors">
-                  +27 (069) 044 8010
-                </a>
-              </li>
               <li className="flex items-start gap-2 text-gray-400 text-sm">
                 <MapPin className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                <span>3 Church Road, Retreat, 7965, Cape Town, South Africa</span>
+                <span>Cape Town, South Africa</span>
               </li>
             </ul>
           </div>

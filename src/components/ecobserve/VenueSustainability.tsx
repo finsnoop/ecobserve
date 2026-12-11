@@ -1,3 +1,4 @@
+import { type LucideIcon, Landmark as MenuLandmark, Hotel as MenuHotel, Building2 as MenuBuilding2, TreeDeciduous as MenuTreeDeciduous, Lightbulb as MenuLightbulb, Theater as MenuTheater } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 import {
   Building2, Zap, Leaf, Droplets, Recycle, Train, MapPin,
@@ -16,13 +17,13 @@ interface VenueSustainabilityProps {
   onDataChange?: (data: VenueData) => void;
 }
 
-const VENUE_TYPES: { value: VenueType; label: string; icon: string; energyIntensity: string }[] = [
-  { value: 'convention-center', label: 'Convention Center', icon: '🏛️', energyIntensity: 'High' },
-  { value: 'hotel', label: 'Hotel/Conference Hotel', icon: '🏨', energyIntensity: 'Very High' },
-  { value: 'corporate-office', label: 'Corporate Office', icon: '🏢', energyIntensity: 'Medium' },
-  { value: 'outdoor', label: 'Outdoor Venue', icon: '🌳', energyIntensity: 'Low' },
-  { value: 'hybrid-space', label: 'Hybrid/Co-working', icon: '💡', energyIntensity: 'Low' },
-  { value: 'unique-venue', label: 'Unique/Museum', icon: '🎭', energyIntensity: 'Medium' },
+const VENUE_TYPES: { value: VenueType; label: string; icon: LucideIcon; energyIntensity: string }[] = [
+  { value: 'convention-center', label: 'Convention Center', icon: MenuLandmark, energyIntensity: 'High' },
+  { value: 'hotel', label: 'Hotel/Conference Hotel', icon: MenuHotel, energyIntensity: 'Very High' },
+  { value: 'corporate-office', label: 'Corporate Office', icon: MenuBuilding2, energyIntensity: 'Medium' },
+  { value: 'outdoor', label: 'Outdoor Venue', icon: MenuTreeDeciduous, energyIntensity: 'Low' },
+  { value: 'hybrid-space', label: 'Hybrid/Co-working', icon: MenuLightbulb, energyIntensity: 'Low' },
+  { value: 'unique-venue', label: 'Unique/Museum', icon: MenuTheater, energyIntensity: 'Medium' },
 ];
 
 const ENERGY_SOURCES: { value: EnergySource; label: string; factor: number; color: string }[] = [
@@ -31,10 +32,10 @@ const ENERGY_SOURCES: { value: EnergySource; label: string; factor: number; colo
   { value: 'onsite-solar', label: 'On-site Solar', factor: ENERGY_EMISSION_FACTORS['onsite-solar'], color: 'bg-amber-400' },
   { value: 'onsite-wind', label: 'On-site Wind', factor: ENERGY_EMISSION_FACTORS['onsite-wind'], color: 'bg-blue-400' },
   { value: 'mixed-renewable', label: 'Mixed Renewable', factor: ENERGY_EMISSION_FACTORS['mixed-renewable'], color: 'bg-teal-400' },
-  { value: 'carbon-neutral', label: 'Carbon Neutral', factor: ENERGY_EMISSION_FACTORS['carbon-neutral'], color: 'bg-emerald-600' },
+  { value: 'carbon-neutral', label: '100% Renewable (certified, e.g. I-REC)', factor: ENERGY_EMISSION_FACTORS['carbon-neutral'], color: 'bg-emerald-600' },
 ];
 
-const TRANSIT_OPTIONS = [
+const TRANSIT_OPTIONS: { value: 'excellent' | 'good' | 'limited' | 'none'; label: string; desc: string; score: number }[] = [
   { value: 'excellent', label: 'Excellent', desc: 'Metro/subway within 5 min walk', score: 100 },
   { value: 'good', label: 'Good', desc: 'Bus/tram within 10 min', score: 75 },
   { value: 'limited', label: 'Limited', desc: 'Some transit options', score: 40 },
@@ -161,7 +162,7 @@ const VenueSustainability: React.FC<VenueSustainabilityProps> = ({
                         : 'border-gray-200 hover:border-emerald-200'
                     }`}
                   >
-                    <div className="text-2xl mb-1">{venue.icon}</div>
+                    <venue.icon aria-hidden="true" className="w-6 h-6 mb-2" />
                     <div className="font-medium text-gray-900 text-sm">{venue.label}</div>
                     <div className="text-xs text-gray-500">Energy: {venue.energyIntensity}</div>
                   </button>
@@ -228,10 +229,11 @@ const VenueSustainability: React.FC<VenueSustainabilityProps> = ({
                   >
                     <div className={`w-3 h-3 rounded-full ${source.color} mb-2`} />
                     <div className="font-medium text-gray-900 text-sm">{source.label}</div>
-                    <div className="text-xs text-gray-500">{source.factor} kg/kWh</div>
+                    <div className="text-xs text-gray-500">{source.factor} kg/kWh{source.value === 'grid-standard' ? ' (world average)' : ' (assumption)'}</div>
                   </button>
                 ))}
               </div>
+              <p className="text-xs text-gray-500 mt-3">Grid: world average carbon intensity of electricity (Ember/Energy Institute via Our World in Data). Other values are EcobServe assumptions for comparison; use detailed measurement for your country's grid factor.</p>
             </div>
 
             {/* Public Transit */}

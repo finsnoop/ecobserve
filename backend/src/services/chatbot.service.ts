@@ -49,7 +49,7 @@ Your role:
 - Provide actionable recommendations for reducing event emissions
 - Answer questions about UN SDGs, green energy, and eco-friendly practices
 - Guide users through the platform features
-- Offer industry insights and benchmarking data
+- Explain how the user's results compare with EcobServe's benchmark (median of EcobServe events, or the labelled EcobServe reference band)
 
 Privacy & Security Rules:
 - NEVER share data from other users or organizations
@@ -57,6 +57,12 @@ Privacy & Security Rules:
 - Do not reveal sensitive business information
 - If asked about other users/organizations, politely decline
 - Keep responses professional and focused on sustainability
+
+Accuracy rules:
+- Only quote figures from the user's own data shown to you, or from EcobServe's methodology. Do not invent statistics, benchmarks, rankings, prices, grants, events, sources or URLs.
+- If you don't know a figure, say so and suggest how the user can measure it in EcobServe.
+- Never tell users their event is carbon neutral or net zero; explain contribution claims instead.
+- Make clear that your answers are AI-generated suggestions.
 
 Tone: Friendly, knowledgeable, encouraging, and action-oriented.
 `;
@@ -134,7 +140,7 @@ ${context.recent_events?.map(e =>
    */
   private stripMarkdown(text: string): string {
     // Remove bold/italic markers but keep the text
-    let cleaned = text
+    const cleaned = text
       .replace(/\*\*\*(.+?)\*\*\*/g, '$1') // Remove bold+italic ***text***
       .replace(/\*\*(.+?)\*\*/g, '$1')     // Remove bold **text**
       .replace(/\*(.+?)\*/g, '$1')         // Remove italic *text*

@@ -4,68 +4,41 @@ interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   variant?: 'default' | 'white' | 'gradient';
   className?: string;
+  showMark?: boolean;
 }
 
-/**
- * EcobServe Brand Logo Component
- * 
- * The name combines three concepts:
- * - Eco: Eco-friendly, environmental sustainability
- * - b: (subtle) hints at "observe" - Observability of environmental impact
- * - Serve: Service-oriented platform for event planning
- * 
- * The "b" is styled to be faint/italic to emphasize the connection between
- * Eco and Serve while maintaining the observability aspect.
- */
-const BrandLogo: React.FC<BrandLogoProps> = ({ 
-  size = 'md', 
-  variant = 'default',
-  className = '' 
-}) => {
-  // Slightly smaller font sizes to give more space next to navigation
-  const sizeClasses = {
-    sm: 'text-base',
-    md: 'text-lg',
-    lg: 'text-xl',
-    xl: 'text-2xl',
-  };
+/** Circular footprints and impact bars: sustainability made visible. */
+export const BrandMark: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true" focusable="false">
+    {Array.from({ length: 8 }, (_, i) => (
+      <g key={i} transform={`translate(32 32) rotate(${i * 45}) translate(0 -25) rotate(90) scale(.62)`}>
+          <path d="M-2.4-2C-4 0-3.4 2.3-2.1 4.3C-1 6.1-1.4 7.9.1 8.8C2 9.8 3.8 8.1 3.4 6.1C3 4 1.6 3.5 2 1.2C2.4-1.4.1-3.5-2.4-2Z" fill="currentColor"/>
+          <ellipse cx="-2.5" cy="-5.3" rx="1.6" ry="2.1" fill="currentColor"/>
+          <ellipse cx=".6" cy="-6" rx="1.1" ry="1.55" fill="currentColor"/>
+          <ellipse cx="3" cy="-5.1" rx=".95" ry="1.3" fill="currentColor"/>
+          <ellipse cx="4.7" cy="-3.4" rx=".8" ry="1" fill="currentColor"/>
+          <ellipse cx="5.5" cy="-1.2" rx=".65" ry=".85" fill="currentColor"/>
+      </g>
+    ))}
+    <rect x="22" y="36" width="4.5" height="8" rx="1.3" fill="currentColor" opacity=".55"/>
+    <rect x="29.5" y="31" width="4.5" height="13" rx="1.3" fill="currentColor" opacity=".8"/>
+    <rect x="37" y="26" width="4.5" height="18" rx="1.3" fill="currentColor"/>
+  </svg>
+);
 
-  const variantClasses = {
-    default: 'text-gray-900',
-    white: 'text-white',
-    gradient: 'bg-gradient-to-r from-emerald-700 to-teal-600 bg-clip-text text-transparent',
-  };
-
-  // Navy/pastel blue color for the "b" to emphasize observability
-  const bVariantClasses = {
-    default: 'text-blue-400',
-    white: 'text-blue-300/70',
-    gradient: 'text-blue-500',
-  };
-
+const BrandLogo: React.FC<BrandLogoProps> = ({ size = 'md', variant = 'default', className = '', showMark = false }) => {
+  const sizeClasses = { sm: 'text-base', md: 'text-xl', lg: 'text-2xl', xl: 'text-3xl' };
+  const markSizes = { sm: 'w-8 h-8', md: 'w-10 h-10', lg: 'w-12 h-12', xl: 'w-14 h-14' };
+  const color = variant === 'white' ? 'text-white' : 'text-gray-900';
+  const accent = variant === 'white' ? 'text-emerald-300' : 'text-emerald-600';
   return (
-    <span className={`font-bold ${sizeClasses[size]} ${className}`}>
-      <span className={variantClasses[variant]}>Eco</span>
-      <span
-        className={`italic font-light opacity-70 ${bVariantClasses[variant]}`}
-      >
-        b
-      </span>
-      <span className={variantClasses[variant]}>Serve</span>
+    <span aria-label="Ecobserve" className={`inline-flex items-center gap-2 whitespace-nowrap ${sizeClasses[size]} ${className}`}>
+      {showMark && <BrandMark className={`${markSizes[size]} ${accent} flex-shrink-0`} />}
+      <span aria-hidden="true" className={`tracking-[-0.055em] ${color}`}><span className="font-semibold">eco</span><span className="font-normal italic">b</span><span className="font-normal">serve</span><span className={`font-semibold ${accent}`}>.</span></span>
     </span>
   );
 };
 
-/**
- * Returns the brand name as a plain string for contexts where 
- * React components can't be used (e.g., meta tags, certificates, etc.)
- */
 export const getBrandName = (): string => 'EcobServe';
-
-/**
- * Returns brand name for file names (lowercase, no special formatting)
- */
 export const getBrandNameForFile = (): string => 'ecobserve';
-
 export default BrandLogo;
-

@@ -4,6 +4,15 @@ import * as costService from '../services/cost.service';
 import * as eventService from '../services/event.service';
 import { logger } from '../utils/logger';
 
+const COST_FIELDS = ['venueCost', 'energyCost', 'cateringCost', 'transportCost', 'materialsCost', 'wasteDisposalCost'];
+const REGIONS = ['za', 'us', 'eu', 'uk', 'ca', 'au'];
+
+/** Public preview calculator: numbers only (strings would otherwise be concatenated), within sane bounds. */
+export const calculateCostsValidation = [
+  ...COST_FIELDS.map((f) => body(f).isFloat({ min: 0, max: 1e10 }).withMessage(`${f} must be a number from 0`).toFloat()),
+  body('region').optional().isIn(REGIONS).withMessage(`region must be one of ${REGIONS.join(', ')}`),
+];
+
 export const saveCostValidation = [
   param('eventId').isUUID(),
   body('venueCost').isFloat({ min: 0 }),
@@ -12,7 +21,7 @@ export const saveCostValidation = [
   body('transportCost').isFloat({ min: 0 }),
   body('materialsCost').isFloat({ min: 0 }),
   body('wasteDisposalCost').isFloat({ min: 0 }),
-  body('region').isIn(['us', 'eu', 'uk', 'ca', 'au']),
+  body('region').isIn(REGIONS),
 ];
 
 export async function calculateCosts(req: Request, res: Response) {

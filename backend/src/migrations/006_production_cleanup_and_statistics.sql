@@ -25,28 +25,11 @@ CREATE TABLE IF NOT EXISTS platform_statistics (
 INSERT INTO platform_statistics (id) VALUES (1)
 ON CONFLICT (id) DO NOTHING;
 
--- 2. Clean up dummy/test data from events table
--- Keep the table structure but remove all test/dummy events
--- Note: TRUNCATE will cascade to dependent tables automatically
-TRUNCATE TABLE events CASCADE;
-
--- 3. Reset sequences to start fresh (if they exist)
--- This ensures new records start from ID 1
-DO $$
-BEGIN
-    -- Reset event-related sequences if they exist
-    IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'events_id_seq') THEN
-        ALTER SEQUENCE events_id_seq RESTART WITH 1;
-    END IF;
-
-    IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'event_carbon_data_id_seq') THEN
-        ALTER SEQUENCE event_carbon_data_id_seq RESTART WITH 1;
-    END IF;
-
-    IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'event_costs_id_seq') THEN
-        ALTER SEQUENCE event_costs_id_seq RESTART WITH 1;
-    END IF;
-END $$;
+-- 2. (Removed) This step used to run TRUNCATE TABLE events CASCADE and reset sequences
+-- to clear pre-launch test data. It has been removed so that this migration can never wipe
+-- customer events, for example if the migrations table is reset or the file is re-run against
+-- a restored database. Environments that already applied 006 are unaffected, because the
+-- runner skips migrations by filename. (production plan P0-19)
 
 -- ============================================
 -- Rollback (for reference - not auto-executed)

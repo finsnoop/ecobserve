@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 import { startVersionCheck, checkVersionBeforeLoad } from './utils/versionCheck'
+import { initMonitoring } from './lib/monitoring'
+
+initMonitoring();
 
 // Check version BEFORE loading the app to catch stale caches
 checkVersionBeforeLoad().then(() => {

@@ -2,8 +2,9 @@ import { Router } from 'express';
 import * as organizationController from '../controllers/organization.controller';
 import { authenticate, requireOrganization } from '../middleware/auth';
 import { loadUserPermissions, requirePermission } from '../middleware/rbac';
+import { uuidParams } from '../middleware/params';
 
-const router = Router();
+const router = uuidParams(Router());
 
 // All routes require authentication
 router.use(authenticate);

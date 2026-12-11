@@ -1,6 +1,7 @@
 import { query } from '../config/database';
 import { logger } from '../utils/logger';
 import { sendEmail } from './email.service';
+import { config } from '../config';
 import geoip from 'geoip-lite';
 
 interface LoginTrackingData {
@@ -67,8 +68,11 @@ export async function trackUserLogin(data: LoginTrackingData): Promise<void> {
       ]
     );
 
-    // Send email notification to admin (always)
-    await sendLoginNotificationEmail(data, isSuspicious);
+    // Alert only on suspicious sign-ins, and only to a configured security address: emailing every
+    // sign-in sent customers' personal data to one inbox and opened an SMTP connection per login.
+    if (isSuspicious && config.securityAlertEmail) {
+      sendLoginNotificationEmail(data, isSuspicious).catch((err) => logger.error('Suspicious-login alert email failed', err));
+    }
 
     logger.info(`User login tracked: ${data.email} from ${data.ipAddress}${isSuspicious ? ' [SUSPICIOUS]' : ''}`);
   } catch (error) {
@@ -84,12 +88,12 @@ async function detectSuspiciousLogin(data: LoginTrackingData): Promise<boolean> 
   try {
     // Get user's login history
     const history = await query(
-      `SELECT DISTINCT
-        location_country, location_city, device_fingerprint, ip_address
-      FROM user_login_tracking
-      WHERE user_id = $1
-      ORDER BY login_timestamp DESC
-      LIMIT 10`,
+      `SELECT DISTINCT location_country, location_city, device_fingerprint, ip_address
+         FROM (SELECT location_country, location_city, device_fingerprint, ip_address
+                 FROM user_login_tracking
+                WHERE user_id = $1
+                ORDER BY login_timestamp DESC
+                LIMIT 10) recent`,
       [data.userId]
     );
 
@@ -98,7 +102,7 @@ async function detectSuspiciousLogin(data: LoginTrackingData): Promise<boolean> 
       return false;
     }
 
-    let suspiciousReasons: string[] = [];
+    const suspiciousReasons: string[] = [];
 
     // Check for new country
     const knownCountries = new Set(history.map((h: any) => h.location_country).filter(Boolean));
@@ -249,7 +253,7 @@ async function sendLoginNotificationEmail(data: LoginTrackingData, isSuspicious:
   `;
 
   await sendEmail({
-    to: 'estelle.kateregga@greenovationevents.com',
+    to: config.securityAlertEmail,
     subject: isSuspicious
       ? `🚨 SUSPICIOUS LOGIN: ${data.email} from ${locationStr}`
       : `🔔 New Login: ${data.email} from ${locationStr}`,

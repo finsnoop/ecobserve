@@ -1,8 +1,11 @@
 // API Client for EcobServe Backend
 import { getDeviceFingerprint } from '@/lib/fingerprint';
+import { hasAnalyticsConsent, onConsentChange } from '@/lib/consent';
 
 // Use relative path for production (nginx will proxy), absolute for local dev
 const API_URL = import.meta.env.VITE_API_URL || '/api';
+/** API base for any direct fetch() in the app (e.g. https://api.example.com/api or /api). */
+export const API_BASE = API_URL;
 
 interface ApiResponse<T> {
   data?: T;
@@ -13,27 +16,41 @@ let accessToken: string | null = null;
 let organizationId: string | null = null;
 let deviceFingerprint: string | null = null;
 
-// Initialize device fingerprint on app load
-getDeviceFingerprint().then(fp => {
-  deviceFingerprint = fp;
-}).catch(err => {
-  console.error('Failed to initialize device fingerprint:', err);
+// Device fingerprinting runs only with analytics consent (POPIA/GDPR).
+function initFingerprintIfConsented() {
+  if (!hasAnalyticsConsent() || deviceFingerprint) return;
+  getDeviceFingerprint().then(fp => {
+    deviceFingerprint = fp;
+  }).catch(err => {
+    console.error('Failed to initialize device fingerprint:', err);
+  });
+}
+initFingerprintIfConsented();
+onConsentChange((c) => {
+  if (c === 'analytics') initFingerprintIfConsented();
+  else deviceFingerprint = null;
 });
 
 // Token management
+// The access token lives in memory only, never in localStorage, so injected scripts or
+// browser extensions cannot read it from storage. The session survives a page reload
+// through the httpOnly refresh-token cookie (see restoreSession).
+const SESSION_HINT = 'ecobserve:has-session'; // a flag only; never a token
+
 export function setAccessToken(token: string | null) {
   accessToken = token;
-  if (token) {
-    localStorage.setItem('accessToken', token);
-  } else {
+  try {
     localStorage.removeItem('accessToken');
-  }
+    if (token) localStorage.setItem(SESSION_HINT, '1');
+    else localStorage.removeItem(SESSION_HINT);
+  } catch { /* storage unavailable */ }
+}
+
+function hasSessionHint(): boolean {
+  try { return localStorage.getItem(SESSION_HINT) === '1'; } catch { return true; }
 }
 
 export function getAccessToken(): string | null {
-  if (!accessToken) {
-    accessToken = localStorage.getItem('accessToken');
-  }
   return accessToken;
 }
 
@@ -144,23 +161,51 @@ export const authApi = {
   async me() {
     return apiFetch<any>('/auth/me');
   },
+
+  ssoStart(email: string) {
+    return apiFetch<{ url: string }>('/auth/sso/start', { method: 'POST', body: JSON.stringify({ email }) });
+  },
 };
 
+// Single-flight: refresh tokens rotate on use, so concurrent refreshes would race.
+let refreshInFlight: Promise<boolean> | null = null;
+
 async function refreshToken(): Promise<boolean> {
-  try {
-    const response = await fetch(`${API_URL}/auth/refresh`, {
-      method: 'POST',
-      credentials: 'include',
-    });
-    if (response.ok) {
-      const data = await response.json();
-      setAccessToken(data.accessToken);
-      return true;
+  if (refreshInFlight) return refreshInFlight;
+  refreshInFlight = (async () => {
+    try {
+      const response = await fetch(`${API_URL}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setAccessToken(data.accessToken);
+        return true;
+      }
+    } catch (error) {
+      console.error('Token refresh failed:', error);
     }
-  } catch (error) {
-    console.error('Token refresh failed:', error);
+    return false;
+  })();
+  try {
+    return await refreshInFlight;
+  } finally {
+    refreshInFlight = null;
   }
-  return false;
+}
+
+/**
+ * Obtain an access token from the refresh cookie. On page load this only runs when the user has
+ * signed in on this browser before (avoids a pointless 401 for anonymous visitors); the OAuth/SSO
+ * callback passes force = true.
+ */
+export async function restoreSession(force = false): Promise<boolean> {
+  if (getAccessToken()) return true;
+  if (!force && !hasSessionHint()) return false;
+  const ok = await refreshToken();
+  if (!ok) { try { localStorage.removeItem(SESSION_HINT); } catch { /* ignore */ } }
+  return ok;
 }
 
 function clearAuth() {
@@ -182,6 +227,30 @@ export const eventsApi = {
   delete: (id: string) => apiFetch(`/events/${id}`, { method: 'DELETE' }),
   
   saveCarbonData: (id: string, data: any) => apiFetch(`/events/${id}/carbon`, { method: 'POST', body: JSON.stringify(data) }),
+};
+
+// Certificates API (Planner and above)
+export const certificatesApi = {
+  /** Issue a verifiable certificate for a saved event. Figures are recalculated on the server. */
+  issue: (eventId: string) =>
+    apiFetch<{ success: boolean; data: { certificate: { certificateNumber: string; verifyUrl: string; score: number } } }>(
+      '/planner/certificate', { method: 'POST', body: JSON.stringify({ eventId }) }
+    ),
+
+  /** Download the latest certificate PDF for an event. Returns null if unavailable. */
+  async downloadPdf(eventId: string): Promise<Blob | null> {
+    const headers: Record<string, string> = {};
+    const token = getAccessToken();
+    const orgId = getOrganizationId();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (orgId) headers['X-Organization-Id'] = orgId;
+    try {
+      const res = await fetch(`${API_URL}/planner/certificate/${encodeURIComponent(eventId)}/pdf`, { headers, credentials: 'include' });
+      return res.ok ? await res.blob() : null;
+    } catch {
+      return null;
+    }
+  },
 };
 
 // Costs API
@@ -320,3 +389,129 @@ export const api = {
     method: 'DELETE',
   }),
 };
+
+// Privacy & data rights (POPIA / GDPR) and the organisation activity log
+export const privacyApi = {
+  exportData: () => apiFetch<Record<string, unknown>>('/settings/export'),
+  deleteAccount: (password: string) =>
+    apiFetch<{ success: boolean }>('/settings/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ password, confirm: 'DELETE' }),
+    }),
+  getOrgPrivacy: () => apiFetch<{ benchmarkOptOut: boolean }>('/settings/organization-privacy'),
+  setOrgPrivacy: (benchmarkOptOut: boolean) => apiFetch<{ benchmarkOptOut: boolean }>('/settings/organization-privacy', { method: 'PUT', body: JSON.stringify({ benchmarkOptOut }) }),
+  getAuditLog: (limit = 100, offset = 0) =>
+    apiFetch<{ entries: Array<{ id: string; action: string; resource_type: string; user_email: string | null; ip_address: string | null; created_at: string }> }>(
+      `/settings/audit-log?limit=${limit}&offset=${offset}`
+    ),
+};
+
+/** Clear the in-memory session after the account is deleted. */
+export function clearSession() {
+  clearAuth();
+}
+
+// Detailed measurement (methodology v2)
+export const measurementApi = {
+  save: (eventId: string, inputs: unknown) =>
+    apiFetch<{ id: string; mode: string; results: any }>(`/measurement/events/${encodeURIComponent(eventId)}/footprints`, { method: 'POST', body: JSON.stringify(inputs) }),
+  list: (eventId: string) => apiFetch<{ footprints: any[] }>(`/measurement/events/${encodeURIComponent(eventId)}/footprints`),
+  get: (footprintId: string) => apiFetch<{ footprint: any }>(`/measurement/footprints/${encodeURIComponent(footprintId)}`),
+  compare: (eventId: string) => apiFetch<any>(`/measurement/events/${encodeURIComponent(eventId)}/compare`),
+  createSurvey: (eventId: string) => apiFetch<{ token: string; isOpen: boolean }>(`/measurement/events/${encodeURIComponent(eventId)}/survey`, { method: 'POST' }),
+  surveySummary: (eventId: string) => apiFetch<any>(`/measurement/events/${encodeURIComponent(eventId)}/survey`),
+  setSurveyOpen: (eventId: string, isOpen: boolean) =>
+    apiFetch<{ isOpen: boolean }>(`/measurement/events/${encodeURIComponent(eventId)}/survey`, { method: 'PATCH', body: JSON.stringify({ isOpen }) }),
+  importSurvey: (eventId: string, csv: string) =>
+    apiFetch<{ imported: number }>(`/measurement/events/${encodeURIComponent(eventId)}/survey/import`, { method: 'POST', body: JSON.stringify({ csv }) }),
+  importEventbrite: (eventId: string, body: { token: string; eventbriteEventId: string; modeQuestion: string; distanceQuestion: string; nightsQuestion?: string }) =>
+    apiFetch<{ attendees: number; imported: number; skipped: number }>(`/measurement/events/${encodeURIComponent(eventId)}/survey/import-eventbrite`, { method: 'POST', body: JSON.stringify(body) }),
+  createSupplierRequest: (eventId: string, body: { supplierName: string; supplierType: string; message?: string }) =>
+    apiFetch<{ request: any }>(`/measurement/events/${encodeURIComponent(eventId)}/supplier-requests`, { method: 'POST', body: JSON.stringify(body) }),
+  listSupplierRequests: (eventId: string) => apiFetch<{ requests: any[] }>(`/measurement/events/${encodeURIComponent(eventId)}/supplier-requests`),
+  cancelSupplierRequest: (id: string) => apiFetch<{ success: boolean }>(`/measurement/supplier-requests/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
+// Public (no login) forms
+export const publicApi = {
+  getSurvey: (token: string) => apiFetch<any>(`/public/surveys/${encodeURIComponent(token)}`),
+  submitSurvey: (token: string, body: unknown) => apiFetch<{ success: boolean }>(`/public/surveys/${encodeURIComponent(token)}/responses`, { method: 'POST', body: JSON.stringify(body) }),
+  getSupplierRequest: (token: string) => apiFetch<any>(`/public/supplier-requests/${encodeURIComponent(token)}`),
+  submitContact: (body: unknown) => apiFetch<{ success: boolean }>('/public/contact', { method: 'POST', body: JSON.stringify(body) }),
+  submitSupplierRequest: (token: string, body: unknown) => apiFetch<{ success: boolean }>(`/public/supplier-requests/${encodeURIComponent(token)}`, { method: 'POST', body: JSON.stringify(body) }),
+};
+
+// Carbon credit contributions (registry-retired only)
+export const creditsApi = {
+  projects: () => apiFetch<{ success: boolean; data: any[] }>('/planner/carbon-offsets'),
+  forEvent: (eventId: string) => apiFetch<{ success: boolean; data: any[] }>(`/planner/carbon-offsets/event/${encodeURIComponent(eventId)}`),
+  buy: (eventId: string, offsetId: number, tonsPurchased: number) =>
+    apiFetch<{ success: boolean; data: { authorizationUrl: string } }>('/planner/carbon-offsets/purchase', { method: 'POST', body: JSON.stringify({ eventId, offsetId, tonsPurchased }) }),
+};
+
+// ISO 20121:2024 management-system records
+export const isoApi = {
+  list: () => apiFetch<any>('/iso20121'),
+  create: (body: any) => apiFetch<any>('/iso20121', { method: 'POST', body: JSON.stringify(body) }),
+  update: (id: string, body: any) => apiFetch<any>(`/iso20121/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) }),
+  remove: (id: string) => apiFetch<any>(`/iso20121/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
+// Client workspaces (agencies)
+export const clientsApi = {
+  list: () => apiFetch<{ clients: any[] }>('/clients'),
+  create: (name: string, contactName?: string) => apiFetch<{ client: any }>('/clients', { method: 'POST', body: JSON.stringify({ name, contactName }) }),
+  remove: (id: string) => apiFetch<{ success: boolean }>(`/clients/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  assignEvent: (eventId: string, clientId: string | null) => apiFetch<{ success: boolean }>(`/clients/events/${encodeURIComponent(eventId)}`, { method: 'PUT', body: JSON.stringify({ clientId }) }),
+  events: (id: string) => apiFetch<{ events: any[] }>(`/clients/${encodeURIComponent(id)}/events`),
+  shareLink: (id: string) => apiFetch<{ token: string; expires_at: string }>(`/clients/${encodeURIComponent(id)}/share-link`, { method: 'POST' }),
+  revokeLinks: (id: string) => apiFetch<{ success: boolean }>(`/clients/${encodeURIComponent(id)}/share-link`, { method: 'DELETE' }),
+  publicView: (token: string) => apiFetch<any>(`/public/clients/${encodeURIComponent(token)}`),
+};
+
+// Single sign-on administration (Enterprise)
+export const ssoApi = {
+  get: () => apiFetch<any>('/settings/sso'),
+  save: (body: { issuerUrl: string; clientId: string; clientSecret?: string; enabled: boolean; enforceSso: boolean }) => apiFetch<any>('/settings/sso', { method: 'PUT', body: JSON.stringify(body) }),
+  addDomain: (domain: string) => apiFetch<any>('/settings/sso/domains', { method: 'POST', body: JSON.stringify({ domain }) }),
+  removeDomain: (id: string) => apiFetch<any>(`/settings/sso/domains/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  verifyDomain: (id: string) => apiFetch<any>(`/settings/sso/domains/${encodeURIComponent(id)}/verify`, { method: 'POST' }),
+};
+
+// Enterprise API keys
+export const apiKeysApi = {
+  list: () => apiFetch<{ keys: any[] }>('/settings/api-keys'),
+  create: (name: string, scopes: string[]) => apiFetch<{ key: any; secret: string }>('/settings/api-keys', { method: 'POST', body: JSON.stringify({ name, scopes }) }),
+  revoke: (id: string) => apiFetch<{ success: boolean }>(`/settings/api-keys/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
+/** Download an authenticated file (CSV/Excel exports) and save it in the browser. */
+export async function downloadAuthenticated(endpoint: string, fallbackName: string): Promise<string | null> {
+  const doFetch = () => {
+    const headers: Record<string, string> = {};
+    const token = getAccessToken();
+    const orgId = getOrganizationId();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (orgId) headers['X-Organization-Id'] = orgId;
+    return fetch(`${API_URL}${endpoint}`, { headers, credentials: 'include' });
+  };
+  try {
+    let res = await doFetch();
+    if (res.status === 401 && (await refreshToken())) res = await doFetch();
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      return body.error || body.message || 'Download failed';
+    }
+    const blob = await res.blob();
+    const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || fallbackName;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+    return null;
+  } catch {
+    return 'Network error. Please check your connection.';
+  }
+}

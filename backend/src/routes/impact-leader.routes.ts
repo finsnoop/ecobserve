@@ -1,10 +1,17 @@
 import { Router } from 'express';
+import { aiBudget } from '../middleware/ai-budget';
 import * as impactLeaderController from '../controllers/impact-leader.controller';
 import * as chatbotController from '../controllers/chatbot.controller';
 import { authenticate } from '../middleware/auth';
 import { requireTier } from '../middleware/subscription';
+import { uuidParams } from '../middleware/params';
+import openaiService from '../services/openai.service';
 
-const router = Router();
+/** AI-generated content needs an OpenAI key; without one, say so instead of failing with 500. */
+const aiReady = (_req: any, res: any, next: any) =>
+  openaiService.isConfigured() ? next() : res.status(503).json({ error: 'AI-generated research and reports are not available right now.' });
+
+const router = uuidParams(Router());
 
 /**
  * All Impact Leader routes require authentication and Impact Leader tier
@@ -24,7 +31,7 @@ router.get('/dashboard', impactLeaderController.getDashboard);
  * @desc    Generate AI-powered industry research and benchmarking
  * @access  Impact Leader tier
  */
-router.post('/research', impactLeaderController.generateResearch);
+router.post('/research', aiReady, aiBudget, impactLeaderController.generateResearch);
 
 /**
  * @route   GET /api/impact-leader/chat/history
@@ -38,7 +45,7 @@ router.get('/chat/history', chatbotController.getConversationHistory);
  * @desc    Send message to AI chatbot
  * @access  Impact Leader tier
  */
-router.post('/chat', chatbotController.sendMessage);
+router.post('/chat', aiBudget, chatbotController.sendMessage);
 
 /**
  * @route   DELETE /api/impact-leader/chat
@@ -66,7 +73,7 @@ router.get('/monitor/:eventId', impactLeaderController.monitorEvent);
  * @desc    Generate executive report for board meetings
  * @access  Impact Leader tier
  */
-router.post('/reports/generate', impactLeaderController.generateReport);
+router.post('/reports/generate', aiReady, aiBudget, impactLeaderController.generateReport);
 
 /**
  * @route   POST /api/impact-leader/badge/generate

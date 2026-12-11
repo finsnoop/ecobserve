@@ -1,8 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Award, Shield, CheckCircle, Lock, Globe, FileText, Users, Zap } from 'lucide-react';
-import Navbar from '../components/ecobserve/Navbar';
-import Footer from '../components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 const Certifications: React.FC = () => {
   const navigate = useNavigate();
@@ -30,15 +29,15 @@ const Certifications: React.FC = () => {
       color: 'purple',
       description: 'Security, availability, and confidentiality controls',
       details: [
-        'Third-party audited security controls',
+        'Independent audit of security controls (planned)',
         'Availability of systems and services',
         'Processing integrity assurance',
         'Confidentiality protection'
       ]
     },
     {
-      name: 'GDPR Compliant',
-      status: 'Compliant',
+      name: 'GDPR',
+      status: 'In Progress',
       category: 'Data Privacy',
       icon: Globe,
       color: 'emerald',
@@ -51,8 +50,8 @@ const Certifications: React.FC = () => {
       ]
     },
     {
-      name: 'POPIA Compliant',
-      status: 'Compliant',
+      name: 'POPIA',
+      status: 'In Progress',
       category: 'Data Privacy (South Africa)',
       icon: FileText,
       color: 'teal',
@@ -69,24 +68,19 @@ const Certifications: React.FC = () => {
   const upcomingCertifications = [
     {
       name: 'B Corp Certification',
-      timeline: '2026 Q3',
+      timeline: 'Planned',
       description: 'Certification for businesses meeting high standards of social and environmental performance'
     },
     {
-      name: 'Carbon Neutral Certification',
-      timeline: '2026 Q4',
-      description: 'Third-party verification of our carbon neutral operations'
-    },
-    {
       name: 'Green Business Bureau',
-      timeline: '2027 Q1',
+      timeline: 'Planned',
       description: 'Recognition for sustainable business practices'
     }
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
-      <Navbar onNavigate={(section) => navigate(`/#${section}`)} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+      <SiteHeader />
 
       <div className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -177,7 +171,7 @@ const Certifications: React.FC = () => {
                   Data Encryption
                 </h3>
                 <p className="text-blue-50 text-sm">
-                  End-to-end encryption for data in transit (TLS 1.3) and at rest (AES-256)
+                  Data is sent over encrypted connections (TLS). Passwords are stored only as salted bcrypt hashes.
                 </p>
               </div>
               <div>
@@ -201,10 +195,10 @@ const Certifications: React.FC = () => {
               <div>
                 <h3 className="font-semibold mb-2 flex items-center gap-2">
                   <Zap className="w-5 h-5" />
-                  Regular Security Audits
+                  Security Checks
                 </h3>
                 <p className="text-blue-50 text-sm">
-                  Quarterly penetration testing and continuous vulnerability scanning
+                  Automated dependency-update checks and automated tests on every change. No external penetration test has been done yet; we will publish a summary when one is complete.
                 </p>
               </div>
               <div>
@@ -213,16 +207,16 @@ const Certifications: React.FC = () => {
                   Incident Response
                 </h3>
                 <p className="text-blue-50 text-sm">
-                  24/7 monitoring with documented incident response procedures
+                  Automated uptime and error monitoring with a documented incident response procedure
                 </p>
               </div>
               <div>
                 <h3 className="font-semibold mb-2 flex items-center gap-2">
                   <CheckCircle className="w-5 h-5" />
-                  Compliance Monitoring
+                  Claims Check
                 </h3>
                 <p className="text-blue-50 text-sm">
-                  Automated compliance checks and regular third-party audits
+                  An automated check stops unsupported claims, such as certifications we do not hold, from being published on this site.
                 </p>
               </div>
             </div>
@@ -340,7 +334,7 @@ const Certifications: React.FC = () => {
         </div>
       </div>
 
-      <Footer onNavigate={(section) => navigate(`/#${section}`)} />
+      <SiteFooter />
     </div>
   );
 };

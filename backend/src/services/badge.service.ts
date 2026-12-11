@@ -5,13 +5,14 @@ import crypto from 'crypto';
 interface Badge {
   id: string;
   organization_id: string;
-  badge_type: 'carbon_neutral' | 'eco_certified' | 'sustainability_leader' | 'green_event';
+  /** Only "measured": the badge states what was measured, never a neutrality or certification claim. */
+  badge_type: 'measured';
   level: 'bronze' | 'silver' | 'gold' | 'platinum';
   metrics: {
-    total_carbon_offset: number;
-    events_count: number;
-    carbon_reduction_percentage: number;
-    sdg_alignment_count: number;
+    events_measured: number;
+    total_measured_kg: number;
+    retired_credits_t: number;
+    avg_data_quality: number | null;
   };
   verification_code: string;
   issued_at: string;
@@ -108,81 +109,24 @@ class BadgeService {
     const dimensions = sizeMap[size];
     const baseUrl = process.env.FRONTEND_URL || 'https://ecobserve.com';
 
-    const html = `
-<!-- EcobServe Sustainability Badge -->
-<div id="ecobserve-badge-${badgeId}" class="ecobserve-badge"></div>
-<script src="${baseUrl}/badge-widget.js" data-badge-id="${badgeId}" data-theme="${theme}" data-size="${size}" data-show-metrics="${showMetrics}"></script>
-`.trim();
-
-    const javascript = `
-(function() {
-  const badgeId = '${badgeId}';
-  const theme = '${theme}';
-  const size = '${size}';
-  const showMetrics = ${showMetrics};
-  
-  // Fetch badge data
-  fetch('${baseUrl}/api/badges/${badgeId}/public')
-    .then(res => res.json())
-    .then(data => {
-      const container = document.getElementById('ecobserve-badge-${badgeId}');
-      if (!container) return;
-      
-      // Render badge
-      container.innerHTML = \`
-        <div class="ecobserve-badge-container" style="width: ${dimensions.width}px; height: ${dimensions.height}px;">
-          <img src="${baseUrl}/badges/\${data.badge_type}-\${data.level}.svg" alt="Sustainability Badge" />
-          \${showMetrics ? \`
-            <div class="badge-metrics">
-              <p>Carbon Offset: \${data.metrics.total_carbon_offset} kg</p>
-              <p>Events: \${data.metrics.events_count}</p>
-            </div>
-          \` : ''}
-          <a href="${baseUrl}/verify/\${data.verification_code}" target="_blank">Verify</a>
-        </div>
-      \`;
-    });
-})();
-`.trim();
-
-    const css = `
-.ecobserve-badge-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: ${theme === 'dark' ? '#1a1a1a' : '#ffffff'};
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-}
-
-.ecobserve-badge-container img {
-  max-width: 100%;
-  height: auto;
-}
-
-.badge-metrics {
-  margin-top: 12px;
-  text-align: center;
-  color: ${theme === 'dark' ? '#ffffff' : '#333333'};
-  font-size: 14px;
-}
-
-.ecobserve-badge-container a {
-  margin-top: 8px;
-  color: #10b981;
-  text-decoration: none;
-  font-size: 12px;
-}
-`.trim();
+    const r = await pool.query('SELECT * FROM sustainability_badges WHERE id = $1 AND is_active = true', [badgeId]);
+    if (!r.rows.length) throw new Error('Badge not found');
+    const b = r.rows[0];
+    const m = typeof b.metrics === 'string' ? JSON.parse(b.metrics) : b.metrics;
+    const dark = theme === 'dark';
+    const css = `.ecobserve-badge{font-family:system-ui,sans-serif;width:${dimensions.width}px;min-height:${Math.round(dimensions.height / 2)}px;border-radius:12px;padding:14px;box-sizing:border-box;background:${dark ? '#12302a' : '#f3faf6'};color:${dark ? '#e8f5ee' : '#12302a'};border:1px solid ${dark ? '#2d5a4e' : '#cfe6da'}}.ecobserve-badge a{color:inherit}`;
+    const metricsHtml = showMetrics
+      ? `<p style="margin:6px 0 0;font-size:13px">${m.events_measured} events measured · ${Math.round(m.total_measured_kg / 100) / 10} t CO₂e measured${m.retired_credits_t > 0 ? ` · ${m.retired_credits_t} t of credits retired` : ''}</p>`
+      : '';
+    const html = `<!-- EcobServe badge: states what was measured. Not a certification or a carbon-neutral claim. -->
+<div class="ecobserve-badge"><strong>Measured with EcobServe</strong> <span style="text-transform:capitalize">· ${b.level}</span>${metricsHtml}
+<p style="margin:6px 0 0;font-size:11px"><a href="${baseUrl}/verify/${b.verification_code}" target="_blank" rel="noopener">Verify</a></p></div>`;
 
     return {
       html,
-      javascript,
+      javascript: '',
       css,
-      preview_url: `${baseUrl}/badge-preview/${badgeId}?theme=${theme}&size=${size}`,
+      preview_url: `${baseUrl}/verify/${b.verification_code}`,
     };
   }
 
@@ -190,58 +134,52 @@ class BadgeService {
    * Get organization metrics for badge calculation
    */
   private async getOrganizationMetrics(organizationId: string) {
+    // Real figures only: events with a saved calculation, their measured total, credits that are
+    // actually retired on a registry, and the average data-quality score of detailed results.
     const result = await pool.query(`
-      SELECT 
-        COUNT(*) as events_count,
-        COALESCE(SUM(carbon_offset), 0) as total_carbon_offset,
-        COALESCE(SUM(total_carbon), 0) as total_carbon,
-        CASE 
-          WHEN SUM(total_carbon) > 0 
-          THEN (SUM(carbon_offset) / SUM(total_carbon)) * 100
-          ELSE 0
-        END as carbon_reduction_percentage
-      FROM events
-      WHERE organization_id = $1
-        AND deleted_at IS NULL
+      WITH latest_v2 AS (
+        SELECT DISTINCT ON (event_id) event_id, total_kg, data_quality_score
+          FROM event_footprints WHERE organization_id = $1 ORDER BY event_id, created_at DESC
+      )
+      SELECT
+        COUNT(*) FILTER (WHERE v2.total_kg IS NOT NULL OR ecd.carbon_kg IS NOT NULL)::int AS events_measured,
+        COALESCE(SUM(COALESCE(v2.total_kg, ecd.carbon_kg)), 0)::float AS total_measured_kg,
+        AVG(v2.data_quality_score)::float AS avg_data_quality,
+        (SELECT COALESCE(SUM(tons_purchased), 0)::float FROM offset_purchases
+          WHERE organization_id = $1 AND status = 'retired' AND registry_retirement_serial IS NOT NULL) AS retired_credits_t
+      FROM events e
+      LEFT JOIN latest_v2 v2 ON v2.event_id = e.id
+      LEFT JOIN event_carbon_data ecd ON ecd.event_id = e.id
+      WHERE e.organization_id = $1
     `, [organizationId]);
-
-    const data = result.rows[0];
-
+    const d = result.rows[0];
     return {
-      total_carbon_offset: parseFloat(data.total_carbon_offset),
-      events_count: parseInt(data.events_count),
-      carbon_reduction_percentage: parseFloat(data.carbon_reduction_percentage),
-      sdg_alignment_count: 5, // Placeholder
+      events_measured: d.events_measured,
+      total_measured_kg: Math.round(d.total_measured_kg),
+      retired_credits_t: Math.round(d.retired_credits_t * 1000) / 1000,
+      avg_data_quality: d.avg_data_quality === null ? null : Math.round(d.avg_data_quality),
     };
   }
 
   /**
    * Determine badge type and level based on metrics
    */
-  private determineBadgeLevel(metrics: any): { badge_type: Badge['badge_type']; level: Badge['level'] } {
-    const { carbon_reduction_percentage, events_count, total_carbon_offset } = metrics;
-
-    // Determine level
+  private determineBadgeLevel(metrics: Badge['metrics']): { badge_type: Badge['badge_type']; level: Badge['level'] } {
+    // Level reflects how much and how well the organisation measures, not a claim about impact.
+    const n = metrics.events_measured;
+    const q = metrics.avg_data_quality ?? 0;
     let level: Badge['level'] = 'bronze';
-    if (carbon_reduction_percentage >= 75 && events_count >= 20) level = 'platinum';
-    else if (carbon_reduction_percentage >= 50 && events_count >= 10) level = 'gold';
-    else if (carbon_reduction_percentage >= 25 && events_count >= 5) level = 'silver';
-
-    // Determine type
-    let badge_type: Badge['badge_type'] = 'eco_certified';
-    if (carbon_reduction_percentage >= 100) badge_type = 'carbon_neutral';
-    else if (level === 'platinum' || level === 'gold') badge_type = 'sustainability_leader';
-
-    return { badge_type, level };
+    if (n >= 20 && q >= 70) level = 'platinum';
+    else if (n >= 10 && q >= 50) level = 'gold';
+    else if (n >= 5) level = 'silver';
+    return { badge_type: 'measured', level };
   }
 
   /**
    * Generate verification code
    */
   private generateVerificationCode(organizationId: string): string {
-    const hash = crypto.createHash('sha256');
-    hash.update(`${organizationId}-${Date.now()}-${Math.random()}`);
-    return hash.digest('hex').substring(0, 16).toUpperCase();
+    return crypto.randomBytes(8).toString('hex').toUpperCase();
   }
 
   /**
@@ -260,7 +198,7 @@ class BadgeService {
     const row = result.rows[0];
     return {
       ...row,
-      metrics: JSON.parse(row.metrics),
+      metrics: typeof row.metrics === 'string' ? JSON.parse(row.metrics) : row.metrics,
     };
   }
 }

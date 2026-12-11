@@ -1,7 +1,8 @@
+import { createHash } from 'crypto';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import type { StringValue } from 'ms';
 import { config } from '../config';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'crypto';
 
 export interface TokenPayload {
   userId: string;
@@ -86,7 +87,6 @@ function parseExpiry(expiry: string): number {
 }
 
 export function hashToken(token: string): string {
-  const crypto = require('crypto');
-  return crypto.createHash('sha256').update(token).digest('hex');
+  return createHash('sha256').update(token).digest('hex');
 }
 

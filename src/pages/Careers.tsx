@@ -1,15 +1,15 @@
+import { ArrowUpRight as LuxuryArrowUpRight, ChartNoAxesCombined as LuxuryChartNoAxesCombined, Globe2 as LuxuryGlobe2, Leaf as LuxuryLeaf, Lightbulb as LuxuryLightbulb, Monitor as LuxuryMonitor, Sprout as LuxurySprout, TrendingUp as LuxuryTrendingUp } from 'lucide-react';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Briefcase, Heart, Globe, TrendingUp, Mail, Bell } from 'lucide-react';
-import Navbar from '../components/ecobserve/Navbar';
-import Footer from '../components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 const Careers: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
-      <Navbar onNavigate={(section) => navigate(`/#${section}`)} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+      <SiteHeader />
 
       <div className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -93,19 +93,19 @@ const Careers: React.FC = () => {
             <h2 className="text-3xl font-bold mb-6">Why EcobServe?</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h3 className="font-semibold mb-2">🌍 Meaningful Work</h3>
+                <h3 className="font-semibold mb-2"><LuxuryGlobe2 aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Meaningful Work</h3>
                 <p className="text-emerald-50">Contribute to real climate action and help organizations measure and reduce their carbon footprint.</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">🚀 Growth Opportunity</h3>
+                <h3 className="font-semibold mb-2"><LuxuryArrowUpRight aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Growth Opportunity</h3>
                 <p className="text-emerald-50">Be part of a growing startup in the sustainability tech space with room for professional development.</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">💡 Innovation Culture</h3>
+                <h3 className="font-semibold mb-2"><LuxuryLightbulb aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Innovation Culture</h3>
                 <p className="text-emerald-50">Work with modern technologies and contribute to product decisions that shape the platform's future.</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">🌱 Sustainability Focus</h3>
+                <h3 className="font-semibold mb-2"><LuxurySprout aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Sustainability Focus</h3>
                 <p className="text-emerald-50">Join a company that practices what it preaches and leads by example in environmental responsibility.</p>
               </div>
             </div>
@@ -119,28 +119,28 @@ const Careers: React.FC = () => {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                <span className="text-xl">💻</span>
+                <span className="text-xl"><LuxuryMonitor aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></span>
                 <div>
                   <h4 className="font-semibold text-gray-900">Software Engineering</h4>
                   <p className="text-sm text-gray-600">Full-stack, Frontend, Backend, DevOps</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                <span className="text-xl">🌿</span>
+                <span className="text-xl"><LuxuryLeaf aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></span>
                 <div>
                   <h4 className="font-semibold text-gray-900">Sustainability Science</h4>
                   <p className="text-sm text-gray-600">Carbon accounting, Environmental analysis</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                <span className="text-xl">📊</span>
+                <span className="text-xl"><LuxuryChartNoAxesCombined aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></span>
                 <div>
                   <h4 className="font-semibold text-gray-900">Product & Design</h4>
                   <p className="text-sm text-gray-600">Product management, UX/UI design</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                <span className="text-xl">📈</span>
+                <span className="text-xl"><LuxuryTrendingUp aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /></span>
                 <div>
                   <h4 className="font-semibold text-gray-900">Business Development</h4>
                   <p className="text-sm text-gray-600">Sales, Partnerships, Customer success</p>
@@ -151,7 +151,7 @@ const Careers: React.FC = () => {
         </div>
       </div>
 
-      <Footer onNavigate={(section) => navigate(`/#${section}`)} />
+      <SiteFooter />
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { eventBelongsToOrg } from '../utils/ownership';
 import impactDashboardService from '../services/impact-dashboard.service';
 import aiResearchService from '../services/ai-research.service';
 import eventMonitoringService from '../services/event-monitoring.service';
@@ -73,6 +74,12 @@ export async function monitorEvent(req: Request, res: Response): Promise<void> {
 
     if (!eventId) {
       res.status(400).json({ error: 'Event ID required' });
+      return;
+    }
+
+    const organizationId = req.organizationId || req.user?.organizationId;
+    if (!(await eventBelongsToOrg(eventId, organizationId))) {
+      res.status(404).json({ error: 'Event not found' });
       return;
     }
 

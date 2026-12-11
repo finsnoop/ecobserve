@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import * as enterpriseController from '../controllers/enterprise.controller';
 import { authenticate, requireOrganization } from '../middleware/auth';
-import { loadUserPermissions, requirePermission } from '../middleware/rbac';
+import { loadUserPermissions } from '../middleware/rbac';
+import { uuidParams } from '../middleware/params';
+import { requirePlatformAdmin } from '../middleware/platform-admin';
 
-const router = Router();
+const router = uuidParams(Router());
 
 // All routes require authentication
 router.use(authenticate);
@@ -39,7 +41,7 @@ router.get('/onboarding/my', enterpriseController.getMyOnboarding);
  */
 router.get(
   '/onboarding',
-  requirePermission('admin:access'),
+  requirePlatformAdmin, // every organisation's answers: EcobServe staff only
   enterpriseController.getOnboardingSubmissions
 );
 

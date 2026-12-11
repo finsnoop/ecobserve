@@ -1,12 +1,11 @@
 import React from 'react';
 import { FileText, CheckCircle, XCircle, AlertTriangle, Scale, CreditCard, Mail } from 'lucide-react';
-import Navbar from '@/components/ecobserve/Navbar';
-import Footer from '@/components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 const Terms: React.FC = () => {
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar onNavigate={() => {}} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-white">
+      <SiteHeader />
       <div className="bg-gradient-to-br from-gray-50 to-blue-50 pt-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Header */}
@@ -64,9 +63,9 @@ const Terms: React.FC = () => {
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Available Plans</h3>
                 <ul className="list-disc list-inside text-gray-700 space-y-1 ml-4">
                   <li><strong>Explorer (Free):</strong> Basic carbon calculator with limited features</li>
-                  <li><strong>Planner ($29/month):</strong> Full dashboard, recommendations, and API access</li>
-                  <li><strong>Impact Leader ($99/month):</strong> Portfolio tracking, UN SDG alignment, custom reports</li>
-                  <li><strong>Enterprise (Custom):</strong> White-label, dedicated support, custom integrations</li>
+                  <li><strong>Planner (R499/month):</strong> Cost & savings calculator, AI recommendations, certificates and detailed measurement</li>
+                  <li><strong>Impact Leader (R1,999/month):</strong> Impact dashboard, CSV/Excel exports, reporting pack and activity log</li>
+                  <li><strong>Enterprise (Custom):</strong> API keys, dedicated onboarding and contract terms</li>
                 </ul>
               </div>
 
@@ -132,6 +131,9 @@ const Terms: React.FC = () => {
                 <p className="text-gray-700 leading-relaxed">
                   You retain ownership of any content you submit to the Service ("User Content"). By submitting User Content, you grant us a worldwide, non-exclusive, royalty-free license to use, reproduce, modify, and display your User Content solely to provide and improve the Service. You represent that you have all necessary rights to grant this license.
                 </p>
+                <p className="text-gray-700 leading-relaxed mt-3">
+                  <strong>Benchmarks.</strong> EcobServe may include your events' per-attendee results in anonymised, aggregated benchmarks (medians by event type, published only when at least 10 events contribute). No organisation, event name or individual figure is ever disclosed. An organisation owner or admin can opt out under Settings, Privacy.
+                </p>
               </div>
             </div>
           </section>
@@ -190,7 +192,7 @@ const Terms: React.FC = () => {
               <li>Accuracy, reliability, or completeness of carbon calculations</li>
             </ul>
             <p className="text-gray-700 leading-relaxed mt-3">
-              While we use industry-standard emission factors (DEFRA, EPA), carbon calculations are estimates and should not be considered exact measurements. We recommend consulting with certified sustainability professionals for critical decisions.
+              While detailed measurement uses published emission factors (UK DESNZ, Ember/Energy Institute grid data) and quick estimates use documented EcobServe assumptions, carbon calculations are estimates and should not be considered exact measurements. We recommend consulting with certified sustainability professionals for critical decisions.
             </p>
           </section>
 
@@ -306,7 +308,7 @@ const Terms: React.FC = () => {
         </div>
         </div>
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 };

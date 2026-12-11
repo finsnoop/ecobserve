@@ -3,6 +3,13 @@ import { query } from '../config/database';
 import { logger } from '../utils/logger';
 import { body, validationResult } from 'express-validator';
 
+/** Page and limit from the query string, clamped so junk input cannot reach SQL as NaN. */
+function paging(page: unknown, limit: unknown) {
+  const pageNum = Math.max(1, Math.floor(Number(page)) || 1);
+  const limitNum = Math.min(100, Math.max(1, Math.floor(Number(limit)) || 20));
+  return { pageNum, limitNum, offset: (pageNum - 1) * limitNum };
+}
+
 /**
  * Submit Enterprise Onboarding Questionnaire
  */
@@ -105,7 +112,7 @@ export async function submitOnboarding(req: Request, res: Response): Promise<voi
 export async function getOnboardingSubmissions(req: Request, res: Response) {
   try {
     const { status, page = 1, limit = 20 } = req.query;
-    const offset = (Number(page) - 1) * Number(limit);
+    const { pageNum, limitNum, offset } = paging(page, limit);
 
     let whereClause = '1=1';
     const params: any[] = [];
@@ -119,14 +126,14 @@ export async function getOnboardingSubmissions(req: Request, res: Response) {
       `SELECT eo.*, 
               o.name as organization_name,
               u.email as user_email,
-              u.full_name as user_name
+              NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') as user_name
        FROM enterprise_onboarding eo
        LEFT JOIN organizations o ON eo.organization_id = o.id
        LEFT JOIN users u ON eo.user_id = u.id
        WHERE ${whereClause}
        ORDER BY eo.created_at DESC
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, Number(limit), offset]
+      [...params, limitNum, offset]
     );
 
     const countResult = await query(
@@ -138,8 +145,8 @@ export async function getOnboardingSubmissions(req: Request, res: Response) {
       success: true,
       data: results,
       pagination: {
-        page: Number(page),
-        limit: Number(limit),
+        page: pageNum,
+        limit: limitNum,
         total: parseInt(countResult[0].total),
       },
     });
@@ -247,10 +254,12 @@ export async function submitFeatureRequest(req: Request, res: Response): Promise
 export async function getFeatureRequests(req: Request, res: Response) {
   try {
     const { status, category, page = 1, limit = 20 } = req.query;
-    const offset = (Number(page) - 1) * Number(limit);
+    const { pageNum, limitNum, offset } = paging(page, limit);
 
     let whereClause = '1=1';
     const params: any[] = [];
+    // $1 is the caller's organisation; other organisations' requests are shown without names or emails.
+    params.push(req.organizationId);
 
     if (status) {
       params.push(status);
@@ -263,10 +272,11 @@ export async function getFeatureRequests(req: Request, res: Response) {
     }
 
     const results = await query(
-      `SELECT fr.*,
-              u.email as user_email,
-              u.full_name as user_name,
-              o.name as organization_name,
+      `SELECT fr.id, fr.title, fr.description, fr.category, fr.priority, fr.status, fr.votes, fr.created_at, fr.updated_at,
+              (fr.organization_id = $1) as is_own,
+              CASE WHEN fr.organization_id = $1 THEN u.email END as user_email,
+              CASE WHEN fr.organization_id = $1 THEN NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') END as user_name,
+              CASE WHEN fr.organization_id = $1 THEN o.name END as organization_name,
               (SELECT COUNT(*) FROM feature_request_votes WHERE feature_request_id = fr.id) as vote_count
        FROM feature_requests fr
        LEFT JOIN users u ON fr.user_id = u.id
@@ -274,11 +284,11 @@ export async function getFeatureRequests(req: Request, res: Response) {
        WHERE ${whereClause}
        ORDER BY vote_count DESC, fr.created_at DESC
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, Number(limit), offset]
+      [...params, limitNum, offset]
     );
 
     const countResult = await query(
-      `SELECT COUNT(*) as total FROM feature_requests WHERE ${whereClause}`,
+      `SELECT COUNT(*) as total FROM feature_requests WHERE ${whereClause} AND $1::uuid IS NOT NULL`,
       params
     );
 
@@ -286,8 +296,8 @@ export async function getFeatureRequests(req: Request, res: Response) {
       success: true,
       data: results,
       pagination: {
-        page: Number(page),
-        limit: Number(limit),
+        page: pageNum,
+        limit: limitNum,
         total: parseInt(countResult[0].total),
       },
     });
@@ -305,6 +315,12 @@ export async function voteFeatureRequest(req: Request, res: Response): Promise<v
     }
 
     const { id } = req.params;
+
+    const exists = await query('SELECT 1 FROM feature_requests WHERE id = $1', [id]);
+    if (!exists.length) {
+      res.status(404).json({ error: 'Feature request not found' });
+      return;
+    }
 
     // Check if already voted
     const existingVote = await query(
@@ -432,10 +448,10 @@ export async function submitBugReport(req: Request, res: Response): Promise<void
 export async function getBugReports(req: Request, res: Response) {
   try {
     const { status, severity, page = 1, limit = 20 } = req.query;
-    const offset = (Number(page) - 1) * Number(limit);
+    const { pageNum, limitNum, offset } = paging(page, limit);
 
-    let whereClause = '1=1';
-    const params: any[] = [];
+    const params: any[] = [req.organizationId];
+    let whereClause = 'organization_id = $1';
 
     if (status) {
       params.push(status);
@@ -450,7 +466,7 @@ export async function getBugReports(req: Request, res: Response) {
     const results = await query(
       `SELECT br.*,
               u.email as user_email,
-              u.full_name as user_name,
+              NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') as user_name,
               o.name as organization_name
        FROM bug_reports br
        LEFT JOIN users u ON br.user_id = u.id
@@ -465,7 +481,7 @@ export async function getBugReports(req: Request, res: Response) {
          END,
          br.created_at DESC
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, Number(limit), offset]
+      [...params, limitNum, offset]
     );
 
     const countResult = await query(
@@ -477,8 +493,8 @@ export async function getBugReports(req: Request, res: Response) {
       success: true,
       data: results,
       pagination: {
-        page: Number(page),
-        limit: Number(limit),
+        page: pageNum,
+        limit: limitNum,
         total: parseInt(countResult[0].total),
       },
     });

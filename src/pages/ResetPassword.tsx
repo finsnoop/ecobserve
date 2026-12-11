@@ -38,9 +38,8 @@ export default function ResetPassword() {
     setIsLoading(true);
 
     try {
-      const apiUrl = window.location.hostname === 'localhost'
-        ? 'http://localhost:8035'
-        : `${window.location.protocol}//${window.location.hostname}`;
+      // Same API base as the rest of the app (VITE_API_URL, e.g. https://api.example.com/api or /api).
+      const apiUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/api\/?$/, '');
 
       const response = await fetch(`${apiUrl}/api/auth/reset-password`, {
         method: 'POST',

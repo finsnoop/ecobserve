@@ -1,3 +1,4 @@
+import { type LucideIcon, Beef as MenuBeef, Utensils as MenuUtensils, Fish as MenuFish, Salad as MenuSalad, Sprout as MenuSprout, Leaf as MenuLeaf } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 import {
   Utensils, Leaf, Package, Recycle, Gift, TreeDeciduous, MapPin,
@@ -17,13 +18,13 @@ interface CateringMaterialsProps {
   onDataChange?: (data: { catering: CateringData; materialsLevel: MaterialLevel; hasSwagBags: boolean }) => void;
 }
 
-const MEAL_TYPES: { value: MealType; label: string; emissions: number; icon: string; color: string }[] = [
-  { value: 'full-meat', label: 'Full Meat Menu', emissions: MEAL_EMISSION_FACTORS['full-meat'], icon: '🥩', color: 'bg-red-100 border-red-300' },
-  { value: 'mixed-meat-veg', label: 'Mixed Menu', emissions: MEAL_EMISSION_FACTORS['mixed-meat-veg'], icon: '🍽️', color: 'bg-amber-100 border-amber-300' },
-  { value: 'pescatarian', label: 'Pescatarian', emissions: MEAL_EMISSION_FACTORS['pescatarian'], icon: '🐟', color: 'bg-blue-100 border-blue-300' },
-  { value: 'vegetarian', label: 'Vegetarian', emissions: MEAL_EMISSION_FACTORS['vegetarian'], icon: '🥗', color: 'bg-green-100 border-green-300' },
-  { value: 'vegan', label: 'Vegan', emissions: MEAL_EMISSION_FACTORS['vegan'], icon: '🌱', color: 'bg-emerald-100 border-emerald-300' },
-  { value: 'local-organic', label: 'Local & Organic', emissions: MEAL_EMISSION_FACTORS['local-organic'], icon: '🌿', color: 'bg-teal-100 border-teal-300' },
+const MEAL_TYPES: { value: MealType; label: string; emissions: number; icon: LucideIcon; color: string }[] = [
+  { value: 'full-meat', label: 'Full Meat Menu', emissions: MEAL_EMISSION_FACTORS['full-meat'], icon: MenuBeef, color: 'bg-red-100 border-red-300' },
+  { value: 'mixed-meat-veg', label: 'Mixed Menu', emissions: MEAL_EMISSION_FACTORS['mixed-meat-veg'], icon: MenuUtensils, color: 'bg-amber-100 border-amber-300' },
+  { value: 'pescatarian', label: 'Pescatarian', emissions: MEAL_EMISSION_FACTORS['pescatarian'], icon: MenuFish, color: 'bg-blue-100 border-blue-300' },
+  { value: 'vegetarian', label: 'Vegetarian', emissions: MEAL_EMISSION_FACTORS['vegetarian'], icon: MenuSalad, color: 'bg-green-100 border-green-300' },
+  { value: 'vegan', label: 'Vegan', emissions: MEAL_EMISSION_FACTORS['vegan'], icon: MenuSprout, color: 'bg-emerald-100 border-emerald-300' },
+  { value: 'local-organic', label: 'Local & Organic', emissions: MEAL_EMISSION_FACTORS['local-organic'], icon: MenuLeaf, color: 'bg-teal-100 border-teal-300' },
 ];
 
 const MATERIALS_LEVELS: { value: MaterialLevel; label: string; description: string; reduction: number }[] = [
@@ -142,7 +143,7 @@ const CateringMaterials: React.FC<CateringMaterialsProps> = ({
                         : 'border-gray-200 hover:border-amber-200'
                     }`}
                   >
-                    <div className="text-2xl mb-1">{meal.icon}</div>
+                    <meal.icon aria-hidden="true" className="w-6 h-6 mb-2" />
                     <div className="font-medium text-gray-900 text-sm">{meal.label}</div>
                     <div className="text-xs text-gray-500">{meal.emissions} kg/meal</div>
                   </button>

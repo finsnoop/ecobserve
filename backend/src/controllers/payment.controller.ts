@@ -103,6 +103,12 @@ export async function verifyPayment(req: Request, res: Response) {
       return res.status(400).json({ error: 'Payment reference is required' });
     }
 
+    // A reference is only visible to the organisation that started the payment.
+    const owned = await pool.query('SELECT 1 FROM payment_transactions WHERE reference = $1 AND organization_id = $2', [reference, req.organizationId]);
+    if (owned.rows.length === 0) {
+      return res.status(404).json({ error: 'Payment not found' });
+    }
+
     const result = await paymentService.verifyPayment(pool, { reference });
 
     return res.json({
@@ -111,7 +117,8 @@ export async function verifyPayment(req: Request, res: Response) {
     });
   } catch (error: any) {
     logger.error('Verify payment controller error:', error);
-    return res.status(500).json({ error: error.message || 'Failed to verify payment' });
+    // Paystack unreachable or refusing: report an upstream problem without internal details.
+    return res.status(502).json({ error: 'Payment provider could not confirm this payment. Please try again shortly.' });
   }
 }
 
@@ -148,13 +155,16 @@ export async function paymentCallback(req: Request, res: Response) {
  */
 export async function paystackWebhook(req: Request, res: Response) {
   try {
-    // Verify webhook signature
-    const hash = crypto
-      .createHmac('sha512', config.paystack.secretKey)
-      .update(JSON.stringify(req.body))
-      .digest('hex');
-
-    if (hash !== req.headers['x-paystack-signature']) {
+    // Verify webhook signature over the exact bytes Paystack signed, in constant time.
+    const signature = req.headers['x-paystack-signature'];
+    const rawBody: Buffer | undefined = (req as any).rawBody;
+    if (!config.paystack.secretKey || typeof signature !== 'string' || !rawBody) {
+      logger.warn('Webhook rejected: missing secret, signature or body');
+      return res.status(401).json({ error: 'Invalid signature' });
+    }
+    const expected = Buffer.from(crypto.createHmac('sha512', config.paystack.secretKey).update(rawBody).digest('hex'), 'utf8');
+    const received = Buffer.from(signature, 'utf8');
+    if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) {
       logger.warn('Invalid webhook signature');
       return res.status(401).json({ error: 'Invalid signature' });
     }
@@ -247,13 +257,20 @@ export async function cancelSubscription(req: Request, res: Response) {
       return res.status(400).json({ error: 'Organization context required' });
     }
 
-    await paymentService.cancelSubscription(pool, req.organizationId);
+    const { accessUntil } = await paymentService.cancelSubscription(pool, req.organizationId);
 
     return res.json({
       success: true,
-      message: 'Subscription cancelled successfully'
+      message: 'Subscription cancelled. You keep your plan until the end of the period you have paid for.',
+      accessUntil,
     });
   } catch (error: any) {
+    if (error instanceof paymentService.NoSubscriptionError) {
+      return res.status(400).json({ error: 'There is no self-service subscription to cancel. Enterprise contracts are changed through your EcobServe contact.' });
+    }
+    if (error instanceof paymentService.BillingProviderError) {
+      return res.status(502).json({ error: 'We could not confirm the cancellation with Paystack, so nothing was changed. Please try again shortly.' });
+    }
     logger.error('Cancel subscription error:', error);
     return res.status(500).json({ error: 'Failed to cancel subscription' });
   }
@@ -288,12 +305,16 @@ export async function downgradeSubscription(req: Request, res: Response) {
     );
 
     if (!result.success) {
-      return res.status(400).json({ error: result.error });
+      return res.status(result.status || 400).json({ error: result.error });
     }
 
     return res.json({
       success: true,
-      message: 'Subscription downgraded successfully'
+      accessUntil: result.accessUntil,
+      checkoutRequired: result.checkoutRequired,
+      message: result.checkoutRequired
+        ? 'Billing for your current plan has stopped. You keep it until the end of the period you have paid for; subscribe to the new plan from the Pricing page to continue on it after that.'
+        : 'Billing has stopped. You keep your current plan until the end of the period you have paid for, then move to Explorer.'
     });
   } catch (error: any) {
     logger.error('Downgrade subscription error:', error);

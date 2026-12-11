@@ -65,6 +65,7 @@ export interface TaxIncentive {
   maxCredit: number;
   estimatedValue: number;
   eligibilityCriteria: string[];
+  sourceUrl?: string;
 }
 
 // ============================================
@@ -75,7 +76,7 @@ export interface TaxIncentive {
 // These values should match the database defaults in migration 014.
 
 const CARBON_PRICES: Record<string, number> = {
-  za: 0.159,    // R159/ton (South Africa Carbon Tax 2026)
+  za: 0.308,    // R308/t SA carbon tax from 1 Jan 2026. Server source of truth: carbon_price_schedule (migration 018)
   us: 0.025,    // $25/tonne (voluntary market average)
   eu: 0.085,    // €85/tonne (EU ETS)
   uk: 0.075,    // £75/tonne (UK ETS)
@@ -102,7 +103,7 @@ const WASTE_COSTS: Record<string, number> = {
 };
 
 // Dynamic savings factors based on sustainability implementation level
-// Source: Event Industry Council Sustainability Report, GMIC Green Meeting Guidelines
+// EcobServe planning assumptions (share of the maximum saving achieved at each level); not taken from a published source.
 const SUSTAINABILITY_MULTIPLIERS = {
   basic: 0.4,       // Basic sustainability measures
   moderate: 0.7,    // Moderate implementation
@@ -169,7 +170,7 @@ export function calculateCostSavings(
 ): CostSavingsResult {
   const region = costInputs.region || 'us';
   const sustainabilityMultiplier = SUSTAINABILITY_MULTIPLIERS[costInputs.sustainabilityLevel || 'moderate'];
-  const attendees = costInputs.attendeeCount || carbonInputs.venue.attendees || 100;
+  const attendees = costInputs.attendeeCount || carbonInputs.fnb.guests || carbonInputs.transport.attendees || 100;
   const duration = costInputs.eventDurationHours || (carbonInputs.venue.duration * 8) || 8;
 
   // Calculate total traditional costs
@@ -360,8 +361,9 @@ export function calculateCostSavings(
   const waterCost = WATER_COSTS[region] || WATER_COSTS.us;
   const wasteCost = WASTE_COSTS[region] || WASTE_COSTS.us;
 
-  // Carbon value includes social cost of carbon ($51/tonne EPA) + market price
-  const socialCostOfCarbon = 0.051; // $51/tonne
+  // Carbon value = market price, plus the US EPA social cost of carbon ($51/t) only where
+  // prices are in USD. Adding a USD figure to ZAR, EUR or other prices would mix currencies.
+  const socialCostOfCarbon = region === 'us' ? 0.051 : 0;
   const carbonValueSaved = Math.round(carbonResult.carbonKg * (carbonPrice + socialCostOfCarbon));
   const waterValueSaved = Math.round(carbonResult.waterLiters * waterCost);
   const wasteValueSaved = Math.round(carbonResult.wasteKg * wasteCost);
@@ -432,127 +434,32 @@ export function calculateCostSavings(
 // Import API for fetching incentives from backend
 import { incentivesApi } from '../services/api';
 
-// Fallback tax incentives (used when API is unavailable or user is not authenticated)
-// NOTE: The system fetches real incentives from the database via API.
-// These are fallback values only and should match database records.
+// Incentives with a verifiable source only (kept in step with migration 021). Values are not
+// estimated here: a credible estimate needs the investment and kWh saved, which the Tax Incentive
+// Calculator asks for. Earlier versions listed unsourced incentives and "estimated values" derived
+// from the green score; both were removed (Nov 2026).
 const FALLBACK_INCENTIVES: Omit<TaxIncentive, 'estimatedValue'>[] = [
-  // South Africa
   {
     id: 'za-section-12l',
-    name: 'Section 12L Energy Efficiency Tax Incentive',
-    description: 'R0.95 per kWh saved through energy efficiency improvements',
+    name: 'Section 12L energy-efficiency savings allowance',
+    description: 'A deduction per kWh of verified energy saved (R0.95/kWh per the 2015 amendment; confirm the rate in force with SARS). Available until 31 December 2030.',
     region: 'za',
     category: 'energy',
-    percentageCredit: 95,
-    maxCredit: 18000000,
-    eligibilityCriteria: ['Achieve measurable energy savings', 'Submit application to SANEDI'],
+    percentageCredit: 0,
+    maxCredit: 0,
+    eligibilityCriteria: ['Savings measured and verified by a SANEDI-accredited professional', 'Project registered on the SANEDI 12L portal'],
+    sourceUrl: 'https://www.gov.za/news/media-statements/deputy-minister-samantha-graham-mar%C3%A9-extension-deadline-section-12l-tax',
   },
   {
     id: 'za-section-12b',
-    name: 'Section 12B Renewable Energy Depreciation',
-    description: '50% accelerated depreciation in year 1 for renewable energy equipment',
+    name: 'Section 12B renewable energy allowance',
+    description: '100% in the first year for solar PV up to 1 MW; otherwise 50% / 30% / 20% over three years (SARS guide IT39).',
     region: 'za',
     category: 'energy',
-    percentageCredit: 50,
-    maxCredit: 50000000,
-    eligibilityCriteria: ['Install renewable energy equipment', 'Equipment must be new'],
-  },
-  {
-    id: 'za-carbon-tax-allowance',
-    name: 'Carbon Tax Basic Tax-Free Allowance',
-    description: '60% tax-free allowance on carbon emissions',
-    region: 'za',
-    category: 'carbon',
-    percentageCredit: 60,
-    maxCredit: 10000000,
-    eligibilityCriteria: ['Register as carbon taxpayer', 'Submit annual emissions report'],
-  },
-  // United States
-  {
-    id: 'us-renewable-credit',
-    name: 'Renewable Energy Tax Credit',
-    description: 'Federal tax credit for using renewable energy at events',
-    region: 'us',
-    category: 'energy',
-    percentageCredit: 30,
-    maxCredit: 10000,
-    eligibilityCriteria: ['Use 80%+ renewable energy', 'Events over 100 attendees'],
-  },
-  {
-    id: 'us-carbon-offset',
-    name: 'Carbon Offset Deduction',
-    description: 'Deduction for verified carbon offset purchases',
-    region: 'us',
-    category: 'carbon',
-    percentageCredit: 15,
-    maxCredit: 5000,
-    eligibilityCriteria: ['Purchase verified carbon offsets', 'Document emissions reduced'],
-  },
-  // European Union
-  {
-    id: 'eu-green-event',
-    name: 'EU Green Event Certification Grant',
-    description: 'Grant for events meeting EU sustainability standards',
-    region: 'eu',
-    category: 'general',
-    percentageCredit: 25,
-    maxCredit: 15000,
-    eligibilityCriteria: ['Meet EU Ecolabel standards', 'Complete certification process'],
-  },
-  // United Kingdom
-  {
-    id: 'uk-energy-savings',
-    name: 'UK Energy Savings Opportunity Scheme',
-    description: 'Compliance credit for energy-efficient events',
-    region: 'uk',
-    category: 'energy',
-    percentageCredit: 20,
-    maxCredit: 8000,
-    eligibilityCriteria: ['Submit energy audit', 'Implement efficiency measures'],
-  },
-  // Canada
-  {
-    id: 'ca-green-business',
-    name: 'Canada Green Business Credit',
-    description: 'Federal credit for sustainable business practices',
-    region: 'ca',
-    category: 'general',
-    percentageCredit: 15,
-    maxCredit: 7500,
-    eligibilityCriteria: ['Register as green business', 'Annual sustainability reporting'],
-  },
-  // Australia
-  {
-    id: 'au-emissions-reduction',
-    name: 'Emissions Reduction Fund',
-    description: 'Credits for verified emissions reduction projects',
-    region: 'au',
-    category: 'carbon',
-    percentageCredit: 25,
-    maxCredit: 12000,
-    eligibilityCriteria: ['Register project with Clean Energy Regulator', 'Achieve verified reductions'],
-  },
-  // Nigeria
-  {
-    id: 'ng-renewable-energy-credit',
-    name: 'Pioneer Status Tax Holiday',
-    description: '100% tax holiday for renewable energy projects',
-    region: 'ng',
-    category: 'energy',
-    percentageCredit: 100,
-    maxCredit: 500000000,
-    eligibilityCriteria: ['Invest in renewable energy', 'Register with NIPC'],
-  },
-  // Kenya
-  {
-    id: 'ke-vat-exemption',
-    name: 'VAT Exemption on Solar Equipment',
-    description: 'VAT exemption on solar and renewable energy equipment',
-    region: 'ke',
-    category: 'energy',
-    percentageCredit: 16,
-    maxCredit: 10000000,
-    eligibilityCriteria: ['Purchase certified solar equipment', 'Equipment for business use'],
+    percentageCredit: 0,
+    maxCredit: 0,
+    eligibilityCriteria: ['Renewable generation asset (wind, solar, hydro up to 30 MW, biomass)', 'Brought into use for the first time by the taxpayer in a trade'],
+    sourceUrl: 'https://www.sars.gov.za/legal-pub-guide-it39-guide-on-the-allowances-and-deductions-relating-to-assets-used-in-the-generation-of-electricity',
   },
 ];
 
@@ -570,31 +477,15 @@ export async function fetchTaxIncentives(region?: string): Promise<TaxIncentive[
     console.error('Failed to fetch incentives from API:', error);
   }
   // Fallback to local data
-  return getApplicableTaxIncentives(region || 'us', { carbonKg: 0, waterLiters: 0, wasteKg: 0, greenScore: 50, breakdown: { venue: 0, fnb: 0, transport: 0, materials: 0 } });
+  return getApplicableTaxIncentives(region || 'za', { carbonKg: 0, waterLiters: 0, wasteKg: 0, greenScore: 50, breakdown: { venue: 0, fnb: 0, transport: 0, materials: 0 } });
 }
 
-// Local calculation (for demo/preview mode when not authenticated)
+// Sourced incentives for a region. No value is estimated here (see note above).
 export function getApplicableTaxIncentives(
   region: string,
-  carbonResult: FootprintResult
+  _carbonResult: FootprintResult
 ): TaxIncentive[] {
-  const regionIncentives = FALLBACK_INCENTIVES.filter(
-    (inc) => inc.region === region || inc.region === 'global'
-  );
-
-  return regionIncentives.map((incentive) => {
-    // Estimate value based on carbon savings and green score
-    const baseValue = carbonResult.greenScore >= 80
-      ? incentive.maxCredit
-      : carbonResult.greenScore >= 60
-        ? incentive.maxCredit * 0.7
-        : incentive.maxCredit * 0.4;
-
-    return {
-      ...incentive,
-      estimatedValue: Math.round(Math.min(baseValue, incentive.maxCredit)),
-    };
-  });
+  return FALLBACK_INCENTIVES.filter((inc) => inc.region === region).map((inc) => ({ ...inc, estimatedValue: 0 }));
 }
 
 export function formatCurrency(amount: number, currency: string = 'USD'): string {

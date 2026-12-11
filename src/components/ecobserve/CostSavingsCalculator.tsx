@@ -357,10 +357,10 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
                           onChange={(e) => setCostInputs(prev => ({ ...prev, sustainabilityLevel: e.target.value as any }))}
                           className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-semibold"
                         >
-                          <option value="basic">🌱 Basic</option>
-                          <option value="moderate">🌿 Moderate</option>
-                          <option value="advanced">🌳 Advanced</option>
-                          <option value="comprehensive">🏆 Comprehensive</option>
+                          <option value="basic"> Basic</option>
+                          <option value="moderate"> Moderate</option>
+                          <option value="advanced"> Advanced</option>
+                          <option value="comprehensive"> Comprehensive</option>
                         </select>
                       </div>
                     </div>
@@ -495,14 +495,14 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
                     </div>
                     <div>
                       <h3 className="text-2xl font-bold text-white">Tax Incentives & Credits</h3>
-                      <p className="text-amber-100 text-sm">Based on your sustainability initiatives</p>
+                      <p className="text-amber-100 text-sm">Incentives with a published source; estimate their value in the Tax Incentive Calculator</p>
                     </div>
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                   <div className="bg-white/20 backdrop-blur-sm rounded-2xl px-6 py-4 text-center">
-                    <div className="text-4xl font-black text-white">{maskValue(formatCurrency(totalIncentives))}</div>
-                    <div className="text-amber-100 text-sm mt-1">Total Estimated Credits</div>
+                    <div className="text-4xl font-black text-white">{taxIncentives.length}</div>
+                    <div className="text-amber-100 text-sm mt-1">{taxIncentives.length === 1 ? 'incentive found' : 'incentives found'}</div>
                   </div>
                   <select
                     value={costInputs.region}
@@ -520,6 +520,9 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
             {/* Incentive Cards Grid */}
             {taxIncentives.length > 0 ? (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {taxIncentives.length === 0 && (
+                  <p className="text-sm text-gray-600 col-span-full">No incentives with a published source are listed for this region yet. South African incentives (Sections 12L and 12B) are listed under South Africa.</p>
+                )}
                 {taxIncentives.map((incentive, index) => {
                   const categoryConfig = {
                     energy: { bg: 'from-blue-500 to-cyan-500', light: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200', icon: Zap },
@@ -546,7 +549,9 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
                             </span>
                           </div>
                           <div className="bg-white/20 backdrop-blur-sm rounded-lg px-3 py-1">
-                            <span className="text-lg font-bold">{maskValue(formatCurrency(incentive.estimatedValue))}</span>
+                            {incentive.sourceUrl
+                              ? <a href={incentive.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline">Source</a>
+                              : <span className="text-sm font-semibold">Source pending</span>}
                           </div>
                         </div>
                       </div>
@@ -600,18 +605,18 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
                     <Sparkles className="w-7 h-7 text-amber-300" />
                   </div>
                   <div>
-                    <h4 className="text-xl font-bold mb-1">Total Potential Incentives</h4>
+                    <h4 className="text-xl font-bold mb-1">Tax incentives</h4>
                     <p className="text-emerald-100 text-sm">
-                      Based on your event's green score of <span className="font-bold text-white">{carbonResult.greenScore}/100</span>
+                      Incentives listed only where we hold a published source
                     </p>
                     <p className="text-emerald-200 text-xs mt-1">
-                      💡 Higher sustainability measures = higher incentives!
+                       Eligibility depends on verified savings and qualifying assets, not on the score.
                     </p>
                   </div>
                 </div>
                 <div className="bg-white/20 backdrop-blur-sm rounded-2xl px-8 py-5 text-center">
-                  <div className="text-4xl sm:text-5xl font-black">{maskValue(formatCurrency(totalIncentives))}</div>
-                  <div className="text-emerald-100 text-sm mt-1">estimated annual value</div>
+                  <div className="text-2xl sm:text-3xl font-black">Not estimated here</div>
+                  <div className="text-emerald-100 text-sm mt-1">use the Tax Incentive Calculator with your investment and kWh saved</div>
                 </div>
               </div>
             </div>
@@ -794,7 +799,7 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
                     { label: 'Total ROI', value: `${maskValue(savingsResult.roiPercentage)}%`, icon: Percent, color: 'bg-white/20' },
                     { label: 'NPV (3-Year)', value: maskValue(formatCurrency(savingsResult.netPresentValue)), icon: TrendingUp, color: 'bg-white/20' },
                     { label: 'Economic Benefit', value: maskValue(formatCurrency(savingsResult.totalEconomicBenefit)), icon: DollarSign, color: 'bg-white/20' },
-                    { label: 'With Incentives', value: maskValue(formatCurrency(savingsResult.totalEconomicBenefit + totalIncentives)), icon: Sparkles, color: 'bg-amber-400/30' },
+                    { label: 'Incentives', value: 'Estimate separately', icon: Sparkles, color: 'bg-amber-400/30' },
                   ].map((metric, index) => (
                     <div
                       key={metric.label}
@@ -812,7 +817,7 @@ const CostSavingsCalculator: React.FC<CostSavingsCalculatorProps> = ({
                 {/* Call to Action */}
                 <div className="mt-6 pt-6 border-t border-white/20 text-center">
                   <p className="text-emerald-100 mb-3">
-                    🌱 Going sustainable saves you <span className="font-bold text-white">{maskValue(formatCurrency(savingsResult.totalSavings))}</span> per event
+                     Going sustainable saves you <span className="font-bold text-white">{maskValue(formatCurrency(savingsResult.totalSavings))}</span> per event
                   </p>
                   <button
                     onClick={() => setActiveTab('calculator')}

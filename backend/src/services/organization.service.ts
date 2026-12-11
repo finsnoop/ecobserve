@@ -1,7 +1,7 @@
 import { query, transaction } from '../config/database';
 import { invalidateCachePattern, getCache, setCache } from '../config/redis';
 import { logger } from '../utils/logger';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'crypto';
 
 export interface OrganizationInput {
   name: string;

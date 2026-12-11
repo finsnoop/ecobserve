@@ -38,8 +38,8 @@ interface AIRecommendation {
  * Generate AI-powered sustainability recommendations using GPT
  */
 export async function generateAIRecommendations(
-  eventId: number,
-  organizationId: number,
+  eventId: string | null,
+  organizationId: string,
   inputs: EventInputs,
   carbonFootprint: number
 ): Promise<AIRecommendation[]> {

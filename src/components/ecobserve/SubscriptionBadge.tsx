@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Zap, Crown, Rocket } from 'lucide-react';
+import { getPlanIcon } from '@/lib/planIcons';
 
 interface SubscriptionBadgeProps {
   tier: 'explorer' | 'planner' | 'impact' | 'enterprise';
@@ -15,28 +15,28 @@ const SubscriptionBadge: React.FC<SubscriptionBadgeProps> = ({
   const config = {
     explorer: {
       label: 'Explorer',
-      icon: Sparkles,
+      icon: getPlanIcon('explorer'),
       gradient: 'from-gray-500 to-gray-600',
       bg: 'bg-gray-100',
       text: 'text-gray-700',
     },
     planner: {
       label: 'Planner',
-      icon: Zap,
+      icon: getPlanIcon('planner'),
       gradient: 'from-emerald-500 to-teal-500',
       bg: 'bg-emerald-100',
       text: 'text-emerald-700',
     },
     impact: {
       label: 'Impact Leader',
-      icon: Crown,
+      icon: getPlanIcon('impact'),
       gradient: 'from-purple-500 to-pink-500',
       bg: 'bg-purple-100',
       text: 'text-purple-700',
     },
     enterprise: {
       label: 'Enterprise',
-      icon: Rocket,
+      icon: getPlanIcon('enterprise'),
       gradient: 'from-blue-500 to-cyan-500',
       bg: 'bg-blue-100',
       text: 'text-blue-700',
@@ -60,7 +60,7 @@ const SubscriptionBadge: React.FC<SubscriptionBadgeProps> = ({
 
   return (
     <div className={`inline-flex items-center gap-1.5 ${tierConfig.bg} ${tierConfig.text} rounded-full font-semibold ${sizeClasses[size]}`}>
-      {showIcon && <Icon className={iconSizes[size]} />}
+      {showIcon && <Icon className={iconSizes[size]} strokeWidth={1.5} aria-hidden="true" />}
       <span>{tierConfig.label}</span>
     </div>
   );

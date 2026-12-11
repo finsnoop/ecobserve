@@ -1,5 +1,6 @@
+import { API_BASE } from '@/services/api';
 import React, { useEffect, useState } from 'react';
-import { Lightbulb, TrendingDown, DollarSign, Zap, Leaf, Car, Package, Trash2, Building2 } from 'lucide-react';
+import { Lightbulb, TrendingDown, DollarSign, Zap, Leaf, Car, Package, Trash2, Building2, RefreshCw } from 'lucide-react';
 import { EventInputs } from '@/lib/carbonData';
 
 interface BasicRecommendation {
@@ -15,6 +16,7 @@ interface BasicRecommendation {
 
 interface BasicRecommendationsProps {
   inputs: EventInputs;
+  showEmptyState?: boolean;
 }
 
 const categoryIcons = {
@@ -36,7 +38,7 @@ const difficultyLabels = {
   'medium': { label: 'Medium', color: 'text-amber-600', bg: 'bg-amber-50' },
 };
 
-const BasicRecommendations: React.FC<BasicRecommendationsProps> = ({ inputs }) => {
+const BasicRecommendations: React.FC<BasicRecommendationsProps> = ({ inputs, showEmptyState = false }) => {
   const [recommendations, setRecommendations] = useState<BasicRecommendation[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalSavings, setTotalSavings] = useState(0);
@@ -48,7 +50,7 @@ const BasicRecommendations: React.FC<BasicRecommendationsProps> = ({ inputs }) =
   const generateRecommendations = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/recommendations/generate', {
+      const response = await fetch(`${API_BASE}/recommendations/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -85,7 +87,8 @@ const BasicRecommendations: React.FC<BasicRecommendationsProps> = ({ inputs }) =
   }
 
   if (recommendations.length === 0) {
-    return null;
+    if (!showEmptyState) return null;
+    return <section className="eco-recommendations-empty"><Lightbulb size={25} strokeWidth={1.4} /><div><span className="experience-kicker">YOUR NEXT DECISION</span><h2>A clearer way forward.</h2><p>We couldn’t load recommendations for this event right now. Your event details are still here — try again in a moment.</p><button className="experience-button" onClick={generateRecommendations}>Try recommendations again <RefreshCw size={15} /></button></div></section>;
   }
 
   return (

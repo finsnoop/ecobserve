@@ -1,3 +1,4 @@
+import { FACTOR_SET } from '@shared/factors';
 // Pre-Assessment Calculator Data and Utilities
 // Industry-leading emission factors based on GHG Protocol, ISO 14064, and latest research
 
@@ -107,9 +108,11 @@ export interface VenueData {
   publicTransitAccess: 'excellent' | 'good' | 'limited' | 'none';
 }
 
-// Energy source emission factors (kg CO2e per kWh)
+// Energy source emission factors (kg CO2e per kWh) for the pre-assessment.
+// Grid = world average from the shared factor library (Ember/Energy Institute via Our World in Data).
+// The other values are EcobServe assumptions for illustration, shown as such in the UI.
 export const ENERGY_EMISSION_FACTORS: Record<EnergySource, number> = {
-  'grid-standard': 0.42,
+  'grid-standard': FACTOR_SET.grid.WORLD.value,
   'grid-renewable': 0.10,
   'onsite-solar': 0.05,
   'onsite-wind': 0.03,

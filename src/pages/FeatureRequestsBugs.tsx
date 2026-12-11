@@ -1,3 +1,4 @@
+import { getAccessToken, API_BASE } from '@/services/api';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lightbulb, Bug, ThumbsUp, Send, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
@@ -96,9 +97,9 @@ const FeatureRequestsBugs: React.FC = () => {
 
   const fetchFeatureRequests = async () => {
     try {
-      const response = await fetch('/api/enterprise/feature-requests', {
+      const response = await fetch(`${API_BASE}/enterprise/feature-requests`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+          Authorization: `Bearer ${getAccessToken()}`,
         },
       });
       if (response.ok) {
@@ -112,9 +113,9 @@ const FeatureRequestsBugs: React.FC = () => {
 
   const fetchBugReports = async () => {
     try {
-      const response = await fetch('/api/enterprise/bug-reports', {
+      const response = await fetch(`${API_BASE}/enterprise/bug-reports`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+          Authorization: `Bearer ${getAccessToken()}`,
         },
       });
       if (response.ok) {
@@ -129,11 +130,11 @@ const FeatureRequestsBugs: React.FC = () => {
   const submitFeatureRequest = async () => {
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/enterprise/feature-requests', {
+      const response = await fetch(`${API_BASE}/enterprise/feature-requests`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+          Authorization: `Bearer ${getAccessToken()}`,
         },
         body: JSON.stringify(featureFormData),
       });
@@ -167,11 +168,11 @@ const FeatureRequestsBugs: React.FC = () => {
   const submitBugReport = async () => {
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/enterprise/bug-reports', {
+      const response = await fetch(`${API_BASE}/enterprise/bug-reports`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+          Authorization: `Bearer ${getAccessToken()}`,
         },
         body: JSON.stringify(bugFormData),
       });
@@ -203,10 +204,10 @@ const FeatureRequestsBugs: React.FC = () => {
 
   const voteFeatureRequest = async (id: string) => {
     try {
-      const response = await fetch(`/api/enterprise/feature-requests/${id}/vote`, {
+      const response = await fetch(`${API_BASE}/enterprise/feature-requests/${id}/vote`, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+          Authorization: `Bearer ${getAccessToken()}`,
         },
       });
       if (response.ok) {

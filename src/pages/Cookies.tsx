@@ -1,54 +1,43 @@
 import React, { useState } from 'react';
 import { Cookie, Check, X, Settings, Info, Mail } from 'lucide-react';
-import Navbar from '@/components/ecobserve/Navbar';
-import Footer from '@/components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
+import { hasAnalyticsConsent, setConsent } from '@/lib/consent';
 
 const Cookies: React.FC = () => {
+  // Analytics maps to the real consent setting used by the app (src/lib/consent.ts).
+  // EcobServe sets no marketing cookies; preference storage (theme, tour) is part of the service.
   const [preferences, setPreferences] = useState({
     essential: true, // Always true, cannot be disabled
-    analytics: true,
+    analytics: hasAnalyticsConsent(),
     marketing: false,
     preferences: true,
   });
 
   const handleToggle = (category: keyof typeof preferences) => {
-    if (category === 'essential') return; // Cannot disable essential cookies
-    setPreferences(prev => ({ ...prev, [category]: !prev[category] }));
+    if (category !== 'analytics') return; // essential and preferences are needed; no marketing cookies exist
+    setPreferences(prev => ({ ...prev, analytics: !prev.analytics }));
   };
 
   const handleSavePreferences = () => {
-    // Save to localStorage
-    localStorage.setItem('cookiePreferences', JSON.stringify(preferences));
-    alert('Cookie preferences saved successfully!');
+    setConsent(preferences.analytics ? 'analytics' : 'necessary');
+    alert('Cookie preferences saved.');
   };
 
   const handleAcceptAll = () => {
-    const allAccepted = {
-      essential: true,
-      analytics: true,
-      marketing: true,
-      preferences: true,
-    };
-    setPreferences(allAccepted);
-    localStorage.setItem('cookiePreferences', JSON.stringify(allAccepted));
-    alert('All cookies accepted!');
+    setPreferences(p => ({ ...p, analytics: true }));
+    setConsent('analytics');
+    alert('Analytics allowed.');
   };
 
   const handleRejectNonEssential = () => {
-    const essentialOnly = {
-      essential: true,
-      analytics: false,
-      marketing: false,
-      preferences: false,
-    };
-    setPreferences(essentialOnly);
-    localStorage.setItem('cookiePreferences', JSON.stringify(essentialOnly));
-    alert('Non-essential cookies rejected!');
+    setPreferences(p => ({ ...p, analytics: false }));
+    setConsent('necessary');
+    alert('Only necessary cookies will be used.');
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar onNavigate={() => {}} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-white">
+      <SiteHeader />
       <div className="bg-gradient-to-br from-gray-50 to-orange-50 pt-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Header */}
@@ -111,7 +100,7 @@ const Cookies: React.FC = () => {
                       Help us understand how visitors interact with our platform by collecting and reporting information anonymously. This helps us improve our service.
                     </p>
                     <div className="text-sm text-gray-500">
-                      <strong>Examples:</strong> Google Analytics, usage statistics, performance monitoring
+                      <strong>Examples:</strong> product usage events (e.g. upgrade clicks) and device recognition used to spot unusual sign-ins
                     </div>
                   </div>
                   <div className="ml-4">
@@ -210,10 +199,10 @@ const Cookies: React.FC = () => {
               We use the following third-party services that may set cookies:
             </p>
             <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
-              <li><strong>Google Analytics:</strong> Website analytics and usage tracking</li>
-              <li><strong>Stripe:</strong> Payment processing and fraud prevention</li>
-              <li><strong>Supabase:</strong> Authentication and database services</li>
-              <li><strong>OpenAI:</strong> AI-powered recommendations</li>
+              <li><strong>Paystack:</strong> payment processing. Paystack sets its own cookies on its checkout page.</li>
+              <li><strong>Sentry:</strong> error monitoring. Sets no cookies; error reports exclude form contents and passwords.</li>
+              <li><strong>FingerprintJS (open-source library):</strong> runs in your browser only if you allow analytics; nothing is sent to FingerprintJS.</li>
+              <li><strong>OpenAI:</strong> processes the text of AI assistant questions on our servers. Sets no cookies.</li>
             </ul>
             <p className="text-gray-700 leading-relaxed mt-4">
               These third parties have their own privacy policies. We recommend reviewing them to understand how they use cookies.
@@ -254,9 +243,8 @@ const Cookies: React.FC = () => {
                 <strong>Persistent Cookies:</strong> Remain on your device for a set period or until you delete them. We use persistent cookies for:
               </p>
               <ul className="list-disc list-inside text-gray-700 space-y-1 ml-4">
-                <li>Authentication (up to 30 days)</li>
-                <li>Preferences (up to 1 year)</li>
-                <li>Analytics (up to 2 years)</li>
+                <li>Authentication: the refreshToken cookie (httpOnly), up to 7 days</li>
+                <li>Your cookie choice and display preferences: stored in your browser until you clear them</li>
               </ul>
             </div>
           </section>
@@ -281,7 +269,7 @@ const Cookies: React.FC = () => {
             <div className="space-y-2 text-gray-700">
               <p><strong>Email:</strong> <a href="mailto:privacy@ecobserve.com" className="text-orange-600 hover:text-orange-700">privacy@ecobserve.com</a></p>
               <p><strong>General Inquiries:</strong> <a href="mailto:info@ecobserve.com" className="text-orange-600 hover:text-orange-700">info@ecobserve.com</a></p>
-              <p><strong>Address:</strong> 123 Green Street, San Francisco, CA 94102</p>
+              <p><strong>Address:</strong> 3 Church Road, Retreat, 7965, Cape Town, South Africa</p>
             </div>
             <div className="mt-4 pt-4 border-t border-orange-200">
               <p className="text-sm text-gray-600">
@@ -293,7 +281,7 @@ const Cookies: React.FC = () => {
         </div>
         </div>
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 };

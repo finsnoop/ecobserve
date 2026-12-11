@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Settings as SettingsIcon, Eye, EyeOff, Scale, DollarSign, Check, Loader2, ChevronDown, Search, Palette } from 'lucide-react';
 import { useSettings, THEMES } from '../../contexts/SettingsContext';
 import { ThemeType } from '../../services/api';
+import PrivacySettings from './PrivacySettings';
+import SsoSettings from './SsoSettings';
 
 interface SettingsProps {
   onClose?: () => void;
@@ -266,6 +268,14 @@ const Settings: React.FC<SettingsProps> = ({ onClose }) => {
           <p className="text-xs text-gray-500 mt-2">
             Choose a color theme for the application interface
           </p>
+        </div>
+
+        <div className="pt-6 border-t border-gray-100">
+          <PrivacySettings />
+        </div>
+
+        <div className="pt-6 border-t border-gray-100">
+          <SsoSettings />
         </div>
       </div>
     </div>

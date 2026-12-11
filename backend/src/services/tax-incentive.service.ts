@@ -1,65 +1,103 @@
 import { query } from '../config/database';
 import { logger } from '../utils/logger';
+import { getCarbonPrice } from './carbon-price.service';
+import { gridFactor } from '../shared/factors';
 
 interface TaxIncentiveInput {
-  eventId: number;
-  organizationId: number;
+  eventId: string;
+  organizationId: string;
   carbonReductionKg: number;
   investmentAmountZar: number;
   taxYear?: string;
 }
 
 interface TaxIncentiveResult {
+  /** Section 12L deduction from taxable income (not cash). */
   section12lDeduction: number;
+  /** Section 12B first-year allowance, deducted from taxable income (not cash). */
   section12bAllowance: number;
+  /** Estimated tax saved: deductions x corporate income tax rate. */
   totalTaxBenefit: number;
   breakdown: {
     energyEfficiencyAllowance: number;
     renewableEnergyDeduction: number;
+    section12lTaxSaving: number;
+    section12bTaxSaving: number;
+    /**
+     * Avoided carbon cost at the SA carbon tax rate. A real tax saving only for registered
+     * carbon-tax payers; otherwise an indicator of cost passed through in energy prices.
+     * Not included in totalTaxBenefit.
+     */
     carbonTaxSavings: number;
+    carbonPricePerTonne: number | null;
+    carbonPriceYear: number | null;
+    carbonPriceSource: string | null;
+    corporateTaxRate: number;
   };
+  assumptions: string[];
   recommendations: string[];
 }
 
+/** SA corporate income tax rate (27% for years of assessment ending on or after 31 March 2023). */
+const CORPORATE_TAX_RATE = 0.27;
+/** Section 12L allowance per kWh saved (2015 amendment, reported by Cliffe Dekker Hofmeyr; confirm with SARS). */
+const SECTION_12L_RAND_PER_KWH = 0.95;
+/** South African grid factor from the shared factor library (kg CO2e per kWh, with its source). */
+const ZA_GRID = gridFactor('ZA');
+const ESKOM_GRID_KG_PER_KWH = ZA_GRID.value;
+
 /**
- * Calculate South African tax incentives for carbon reduction
- * Based on:
- * - Section 12L: Energy Efficiency Tax Incentive
- * - Section 12B: Accelerated Depreciation for Renewable Energy
- * - Carbon Tax Act savings
+ * Estimate South African tax incentives for carbon reduction.
+ * - Section 12L: energy efficiency allowance per kWh saved (needs SANEDI-registered M&V).
+ * - Section 12B: accelerated capital allowance for renewable energy assets.
+ * - Carbon tax: avoided carbon cost at the scheduled rate (reported separately).
+ * These are planning estimates; eligibility and current validity must be confirmed with SARS
+ * or a tax practitioner.
  */
 export async function calculateTaxIncentives(input: TaxIncentiveInput): Promise<TaxIncentiveResult> {
   try {
-    const carbonReductionTons = input.carbonReductionKg / 1000;
-    
-    // Section 12L: Energy Efficiency Tax Incentive
-    // R0.95 per kWh saved (converted from carbon reduction)
-    // Assume 0.95 kg CO2 per kWh (Eskom grid average)
-    const kWhSaved = input.carbonReductionKg / 0.95;
-    const section12lDeduction = kWhSaved * 0.95; // R0.95 per kWh
+    const carbonReductionKg = Math.max(0, Number(input.carbonReductionKg) || 0);
+    const investment = Math.max(0, Number(input.investmentAmountZar) || 0);
+    const carbonReductionTons = carbonReductionKg / 1000;
 
-    // Section 12B: Accelerated Depreciation (50% in year 1, 30% year 2, 20% year 3)
-    // Applies to renewable energy equipment
-    const renewableInvestment = input.investmentAmountZar * 0.3; // Assume 30% is renewable
-    const section12bAllowance = renewableInvestment * 0.50; // First year 50%
+    const kWhSaved = carbonReductionKg / ESKOM_GRID_KG_PER_KWH;
+    const section12lDeduction = kWhSaved * SECTION_12L_RAND_PER_KWH;
 
-    // Carbon Tax Savings
-    // South Africa Carbon Tax: R144 per ton CO2e (2024 rate, increases annually)
-    const carbonTaxRate = 159; // R159 per ton (2026 estimated rate)
-    const carbonTaxSavings = carbonReductionTons * carbonTaxRate;
+    const renewableInvestment = investment * 0.3; // assumption: 30% of investment is renewable equipment
+    const section12bAllowance = renewableInvestment * 0.5; // first-year 50% (assets over 1 MW: 50/30/20)
 
-    // Total Tax Benefit
-    const totalTaxBenefit = section12lDeduction + section12bAllowance + carbonTaxSavings;
+    const section12lTaxSaving = section12lDeduction * CORPORATE_TAX_RATE;
+    const section12bTaxSaving = section12bAllowance * CORPORATE_TAX_RATE;
 
-    // Breakdown
+    const price = await getCarbonPrice('za');
+    const carbonTaxSavings = price ? carbonReductionTons * price.ratePerTonne : 0;
+
+    const totalTaxBenefit = section12lTaxSaving + section12bTaxSaving;
+
     const breakdown = {
       energyEfficiencyAllowance: section12lDeduction,
       renewableEnergyDeduction: section12bAllowance,
-      carbonTaxSavings: carbonTaxSavings
+      section12lTaxSaving,
+      section12bTaxSaving,
+      carbonTaxSavings,
+      carbonPricePerTonne: price?.ratePerTonne ?? null,
+      carbonPriceYear: price?.year ?? null,
+      carbonPriceSource: price?.sourceUrl ?? null,
+      corporateTaxRate: CORPORATE_TAX_RATE,
     };
 
+    const assumptions = [
+      `kWh saved estimated from carbon reduction at ${ESKOM_GRID_KG_PER_KWH} kg CO2e/kWh (SA grid: ${ZA_GRID.source}, ${ZA_GRID.year}).`,
+      'Section 12L runs to 31 December 2030 (Department of Electricity and Energy, 14 Aug 2025) and needs measurement and verification by a SANEDI-accredited professional. The R0.95/kWh rate is from the 2015 amendment as reported by Cliffe Dekker Hofmeyr; confirm the rate in force with SARS.',
+      'EcobServe assumption: 30% of the investment is renewable energy equipment. Section 12B (SARS guide IT39) allows 100% in year one for solar PV up to 1 MW, otherwise 50%/30%/20%; the estimate uses the 50% first-year rate.',
+      `Tax saving = deduction x ${CORPORATE_TAX_RATE * 100}% corporate income tax rate.`,
+      price
+        ? `Avoided carbon cost uses the ${price.year} SA carbon tax rate of R${price.ratePerTonne}/t and is a direct saving only for registered carbon-tax payers.`
+        : 'No carbon price on file; avoided carbon cost not calculated.',
+    ];
+
     // Recommendations
-    const recommendations = generateRecommendations(input, carbonReductionTons);
+    const recommendations = generateRecommendations({ ...input, investmentAmountZar: investment }, carbonReductionTons);
 
     // Save to database
     await query(
@@ -70,13 +108,13 @@ export async function calculateTaxIncentives(input: TaxIncentiveInput): Promise<
       [
         input.eventId,
         input.organizationId,
-        input.carbonReductionKg,
-        input.investmentAmountZar,
+        carbonReductionKg,
+        investment,
         section12lDeduction,
         section12bAllowance,
         totalTaxBenefit,
         input.taxYear || getCurrentTaxYear(),
-        JSON.stringify({ breakdown, recommendations })
+        JSON.stringify({ breakdown, assumptions, recommendations })
       ]
     );
 
@@ -87,6 +125,7 @@ export async function calculateTaxIncentives(input: TaxIncentiveInput): Promise<
       section12bAllowance,
       totalTaxBenefit,
       breakdown,
+      assumptions,
       recommendations
     };
 
@@ -104,7 +143,7 @@ function generateRecommendations(input: TaxIncentiveInput, carbonReductionTons: 
 
   if (carbonReductionTons >= 1) {
     recommendations.push(
-      'Qualify for Section 12L Energy Efficiency Tax Incentive - submit application to SANEDI'
+      'You may qualify for the Section 12L energy efficiency allowance: it needs a SANEDI-registered measurement and verification report'
     );
   }
 
@@ -125,7 +164,7 @@ function generateRecommendations(input: TaxIncentiveInput, carbonReductionTons: 
   );
 
   recommendations.push(
-    'Consult with a tax professional to optimize your carbon tax liability and claim all eligible deductions'
+    'Confirm eligibility with a registered tax practitioner before claiming; these figures are estimates'
   );
 
   return recommendations;
@@ -149,10 +188,10 @@ function getCurrentTaxYear(): string {
 /**
  * Get tax incentive calculation by event ID
  */
-export async function getTaxIncentiveByEventId(eventId: number): Promise<any> {
+export async function getTaxIncentiveByEventId(eventId: string, organizationId: string): Promise<any> {
   const result = await query(
-    'SELECT * FROM event_tax_calculations WHERE event_id = $1 ORDER BY created_at DESC LIMIT 1',
-    [eventId]
+    'SELECT * FROM event_tax_calculations WHERE event_id = $1 AND organization_id = $2 ORDER BY created_at DESC LIMIT 1',
+    [eventId, organizationId]
   );
   return result[0] || null;
 }
@@ -160,7 +199,7 @@ export async function getTaxIncentiveByEventId(eventId: number): Promise<any> {
 /**
  * Get all tax incentives for an organization
  */
-export async function getTaxIncentivesByOrganization(organizationId: number, taxYear?: string): Promise<any[]> {
+export async function getTaxIncentivesByOrganization(organizationId: string, taxYear?: string): Promise<any[]> {
   let sql = 'SELECT * FROM event_tax_calculations WHERE organization_id = $1';
   const params: any[] = [organizationId];
 

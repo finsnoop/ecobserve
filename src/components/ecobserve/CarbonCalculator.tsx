@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { getScoreTier, benchmarkForVenue } from '@/lib/carbonData';
 import {
   Building2, UtensilsCrossed, Car, Package, ChevronRight, ChevronLeft,
   Zap, TreePine, Droplets, Trash2, Check, TrendingDown, TrendingUp,
@@ -18,17 +19,6 @@ interface CarbonCalculatorProps {
 }
 
 const COLORS = ['#10b981', '#f59e0b', '#3b82f6', '#8b5cf6'];
-
-// Industry benchmarks per category (kg CO2e for 100 attendees, 1 day event)
-const INDUSTRY_BENCHMARKS = {
-  venue: { indoor: 150, outdoor: 50, hybrid: 100, virtual: 10 },
-  fnb: { vegan: 150, vegetarian: 250, mixed: 450, meat_heavy: 700 },
-  transport: { public: 125, mixed: 375, car: 525, flight: 1275 },
-  materials: { none: 0, minimal: 50, standard: 150, premium: 300 },
-};
-
-// Carbon credit pricing (per tonne CO2e)
-const CARBON_CREDIT_PRICE = 35; // Gold Standard average
 
 // Animated counter hook
 const useAnimatedValue = (value: number, duration: number = 600) => {
@@ -121,18 +111,13 @@ const CarbonCalculator: React.FC<CarbonCalculatorProps> = ({ onComplete, inputs,
 
   // Business calculations
   const carbonTonnes = result.carbonKg / 1000;
-  const offsetCost = carbonTonnes * CARBON_CREDIT_PRICE;
   const perAttendeeCarbon = result.carbonKg / (inputs.fnb.guests || 100);
 
-  // Industry benchmark comparison
+  // EcobServe reference band for this event type (set by EcobServe; not an industry dataset)
   const industryAvg = useMemo(() => {
-    const avgVenue = INDUSTRY_BENCHMARKS.venue.indoor;
-    const avgFnb = INDUSTRY_BENCHMARKS.fnb.mixed;
-    const avgTransport = INDUSTRY_BENCHMARKS.transport.mixed;
-    const avgMaterials = INDUSTRY_BENCHMARKS.materials.standard;
-    const guestMultiplier = inputs.fnb.guests / 100;
-    return Math.round((avgVenue + avgFnb + avgTransport + avgMaterials) * guestMultiplier * inputs.venue.duration);
-  }, [inputs.fnb.guests, inputs.venue.duration]);
+    const ref = benchmarkForVenue(inputs.venue.type);
+    return Math.round(ref.average * Math.max(inputs.fnb.guests || 0, inputs.transport.attendees || 0, 1));
+  }, [inputs.fnb.guests, inputs.transport.attendees, inputs.venue.type]);
 
   const percentBelowAvg = useMemo(() => {
     if (result.carbonKg >= industryAvg) return 0;
@@ -493,36 +478,19 @@ const CarbonCalculator: React.FC<CarbonCalculatorProps> = ({ onComplete, inputs,
         <div className={`text-center mb-12 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-700 rounded-full text-sm font-medium mb-4 shadow-sm">
             <Sparkles className="w-4 h-4 animate-pulse" />
-            Real-time Business Intelligence Calculator
+            01 / Measure your event
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            Calculate Your Event's{' '}
-            <span className="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-              Carbon Footprint
-            </span>
+            Bring your event into focus.
           </h2>
           <p className="text-gray-600 max-w-3xl mx-auto text-lg">
-            Get instant environmental impact metrics, cost estimates, industry benchmarks, and actionable reduction strategies — all updating in real-time as you configure your event.
+            Four steps to a clearer picture. Add your venue, catering, transport and materials — your footprint updates as you go.
           </p>
           <div className="mt-4 flex justify-center">
             <GlossaryButton variant="inline" initialFilter="calculator" />
           </div>
 
-          {/* Quick Stats Banner */}
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-gray-100">
-              <Target className="w-4 h-4 text-emerald-500" />
-              <span className="text-sm text-gray-600">Industry Benchmarking</span>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-gray-100">
-              <DollarSign className="w-4 h-4 text-emerald-500" />
-              <span className="text-sm text-gray-600">Offset Cost Estimation</span>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-gray-100">
-              <Lightbulb className="w-4 h-4 text-emerald-500" />
-              <span className="text-sm text-gray-600">Smart Recommendations</span>
-            </div>
-          </div>
+
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
@@ -620,15 +588,15 @@ const CarbonCalculator: React.FC<CarbonCalculatorProps> = ({ onComplete, inputs,
                     <div className="text-sm text-slate-400">Per Attendee</div>
                     <div className="text-lg font-semibold">{maskValue(convertValue(perAttendeeCarbon, 'weight').toFixed(1))} {getUnit('weight')} CO₂</div>
                   </div>
-                  <div className={`text-xs px-2 py-1 rounded-full ${perAttendeeCarbon < 8 ? 'bg-emerald-500/20 text-emerald-400' : perAttendeeCarbon < 12 ? 'bg-amber-500/20 text-amber-400' : 'bg-red-500/20 text-red-400'}`}>
-                    {perAttendeeCarbon < 8 ? 'Excellent' : perAttendeeCarbon < 12 ? 'Average' : 'High'}
+                  <div className={`text-xs px-2 py-1 rounded-full ${result.greenScore >= 75 ? 'bg-emerald-500/20 text-emerald-400' : result.greenScore >= 60 ? 'bg-amber-500/20 text-amber-400' : 'bg-red-500/20 text-red-400'}`}>
+                    {getScoreTier(result.greenScore).name}
                   </div>
                 </div>
 
                 {/* Industry Benchmark Comparison */}
                 <div className="p-3 bg-white/5 rounded-xl">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-slate-400">vs Industry Average</span>
+                    <span className="text-sm text-slate-400">vs EcobServe reference band</span>
                     <span className={`text-sm font-semibold ${percentBelowAvg > 0 ? 'text-emerald-400' : 'text-amber-400'}`}>
                       {percentBelowAvg > 0 ? `${maskValue(percentBelowAvg)}% below` : `${maskValue(Math.abs(Math.round(((result.carbonKg - industryAvg) / industryAvg) * 100)))}% above`}
                     </span>
@@ -645,35 +613,8 @@ const CarbonCalculator: React.FC<CarbonCalculatorProps> = ({ onComplete, inputs,
                   </div>
                   <div className="flex justify-between mt-1 text-xs text-slate-500">
                     <span>Your Event: {maskValue(Math.round(convertValue(result.carbonKg, 'weight')).toLocaleString())} {getUnit('weight')}</span>
-                    <span>Avg: {maskValue(Math.round(convertValue(industryAvg, 'weight')).toLocaleString())} {getUnit('weight')}</span>
+                    <span>Reference: {maskValue(Math.round(convertValue(industryAvg, 'weight')).toLocaleString())} {getUnit('weight')}</span>
                   </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Carbon Offset Cost Card */}
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl transition-shadow">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-green-100 to-emerald-100 rounded-xl flex items-center justify-center">
-                  <DollarSign className="w-5 h-5 text-emerald-600" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-gray-700">Carbon Offset Cost</h3>
-                  <p className="text-xs text-gray-500">Gold Standard Credits</p>
-                </div>
-              </div>
-              <div className="flex items-baseline gap-2 mb-3">
-                <span className="text-3xl font-bold text-gray-900">{maskValue(formatCurrency(Math.round(offsetCost)))}</span>
-                <span className="text-sm text-gray-500">to offset</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2 bg-gray-50 rounded-lg">
-                  <div className="text-gray-500">Per Attendee</div>
-                  <div className="font-semibold text-gray-700">${(offsetCost / (inputs.fnb.guests || 100)).toFixed(2)}</div>
-                </div>
-                <div className="p-2 bg-gray-50 rounded-lg">
-                  <div className="text-gray-500">Per Day</div>
-                  <div className="font-semibold text-gray-700">${(offsetCost / (inputs.venue.duration || 1)).toFixed(2)}</div>
                 </div>
               </div>
             </div>
@@ -699,10 +640,10 @@ const CarbonCalculator: React.FC<CarbonCalculatorProps> = ({ onComplete, inputs,
                 </div>
                 <div className="flex-1">
                   <div className="text-lg font-semibold">
-                    {result.greenScore >= 80 ? '🏆 Excellent' : result.greenScore >= 60 ? '✅ Good' : result.greenScore >= 40 ? '⚠️ Fair' : '🔴 Needs Work'}
+                    {getScoreTier(result.greenScore).name} tier
                   </div>
                   <div className="text-emerald-200 text-sm mb-2">
-                    {result.greenScore >= 80 ? 'Top 10% sustainable events' : result.greenScore >= 60 ? 'Above industry average' : 'Room for improvement'}
+                    {getScoreTier(result.greenScore).summary}
                   </div>
                   {totalPotentialSavings > 0 && (
                     <div className="text-xs bg-white/20 rounded-full px-3 py-1 inline-flex items-center gap-1">

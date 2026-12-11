@@ -25,7 +25,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definition: 'The practice of compensating for carbon emissions by funding projects that reduce or remove an equivalent amount of CO2 from the atmosphere. Common offset projects include reforestation, renewable energy installations, and methane capture programs.',
     category: 'recommendation',
     relatedTerms: ['carbon-footprint', 'carbon-credits', 'net-zero'],
-    example: 'Purchasing carbon credits to offset 2 tonnes of CO2e from your event by funding a wind farm project.'
+    example: 'Retiring 2 verified credits on a registry to fund a wind farm project, reported as a contribution alongside the measured footprint.'
   },
   {
     id: 'sustainability-score',
@@ -57,7 +57,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definition: 'A standardized unit that expresses the impact of different greenhouse gases in terms of the amount of CO2 that would have the same global warming potential. This allows for consistent comparison and calculation.',
     category: 'calculator',
     relatedTerms: ['greenhouse-gases', 'carbon-footprint'],
-    example: '1 kg of methane = 25 kg CO2e; 1 kg of nitrous oxide = 298 kg CO2e.'
+    example: 'Using IPCC AR6 100-year values: 1 kg of fossil methane = 29.8 kg CO2e; 1 kg of nitrous oxide = 273 kg CO2e.'
   },
   {
     id: 'carbon-credits',
@@ -78,18 +78,26 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     id: 'net-zero',
     term: 'Net Zero',
-    definition: 'Achieving a balance between the amount of greenhouse gas emissions produced and the amount removed from the atmosphere. This is accomplished by reducing emissions as much as possible and offsetting remaining emissions.',
+    definition: 'A state in which an organisation has cut its emissions as deeply as possible (typically 90% or more, in line with the SBTi Net-Zero Standard) and neutralises only the small residual amount with permanent carbon removals. Buying offsets for a single event does not make that event "net zero". In the EU, offset-based "carbon neutral" claims about products and services are banned from 27 September 2026 (Directive (EU) 2024/825).',
     category: 'recommendation',
-    relatedTerms: ['carbon-offsetting', 'carbon-neutral'],
-    example: 'A net-zero event reduces emissions by 80% through sustainable practices and offsets the remaining 20%.'
+    relatedTerms: ['carbon-offsetting', 'contribution-claim'],
+    example: 'Instead of "this event was carbon neutral", say "this event emitted 42 t CO2e, 30% less than our 2025 baseline, and we funded the retirement of 42 verified carbon credits (registry serial …)".'
+  },
+  {
+    id: 'contribution-claim',
+    term: 'Contribution Claim',
+    definition: 'A way of describing the purchase of carbon credits as funding climate action beyond your own footprint, without claiming the credits cancel out your emissions. It is the approach recommended for events, alongside reporting the measured footprint and reductions.',
+    category: 'recommendation',
+    relatedTerms: ['carbon-credits', 'net-zero'],
+    example: 'We measured 42 t CO2e and contributed to a verified reforestation project by retiring 42 credits.'
   },
   {
     id: 'benchmarking',
-    term: 'Industry Benchmarking',
-    definition: 'Comparing your event\'s environmental performance against industry standards and similar events. This helps identify whether your emissions are above or below average and where improvements are needed.',
+    term: 'Benchmarking',
+    definition: 'Comparing your event\'s environmental performance against EcobServe reference bands and similar EcobServe events. This helps identify whether your emissions are above or below average and where improvements are needed.',
     category: 'metrics',
-    relatedTerms: ['sustainability-score', 'percentile-ranking'],
-    example: 'Your event is in the top 25% of similar conferences for sustainability performance.'
+    relatedTerms: ['sustainability-score', 'carbon-intensity'],
+    example: 'Your event emits 40 kg CO2e per attendee; the median of comparable EcobServe events is 55 kg.'
   },
   {
     id: 'water-footprint',
@@ -97,7 +105,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definition: 'The total volume of freshwater used directly and indirectly to produce goods and services for an event. This includes water for food production, venue operations, and manufacturing of materials.',
     category: 'calculator',
     relatedTerms: ['environmental-impact', 'resource-consumption'],
-    example: 'A meat-heavy meal requires 10x more water than a plant-based meal.'
+    example: 'Beef has a much larger water footprint per kilogram than most plant foods (Water Footprint Network).'
   },
   {
     id: 'waste-diversion',
@@ -113,7 +121,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definition: 'Energy from sources that naturally replenish, such as solar, wind, hydro, and geothermal. Using renewable energy for venue power significantly reduces carbon emissions.',
     category: 'recommendation',
     relatedTerms: ['carbon-footprint', 'venue-emissions'],
-    example: 'Switching from grid power to solar can reduce venue emissions by 85%.'
+    example: 'Venue electricity emissions = kWh × the grid factor. Electricity covered by certified renewable certificates counts as zero in the market-based figure.'
   },
   {
     id: 'plant-based-catering',
@@ -121,7 +129,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definition: 'Food and beverage options that exclude or minimize animal products. Plant-based meals have significantly lower carbon, water, and land footprints compared to meat-based options.',
     category: 'recommendation',
     relatedTerms: ['carbon-footprint', 'food-emissions'],
-    example: 'A vegan meal produces 75% less emissions than a beef-based meal.'
+    example: 'In EcobServe factor set 2026.1 a vegan meal is 1.1 kg CO2e and a beef meal 7.0 kg CO2e (Poore & Nemecek 2018; Scarborough et al. 2023).'
   },
   {
     id: 'carbon-intensity',
@@ -129,7 +137,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definition: 'The amount of carbon emissions per unit of activity, such as kg CO2e per attendee or per dollar spent. Lower carbon intensity indicates more efficient resource use.',
     category: 'metrics',
     relatedTerms: ['carbon-footprint', 'efficiency-metrics'],
-    example: 'Your event has a carbon intensity of 15 kg CO2e per attendee, 40% below industry average.'
+    example: 'An event emitting 15,000 kg CO2e with 1,000 attendees has a carbon intensity of 15 kg CO2e per attendee.'
   },
 ];
 

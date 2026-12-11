@@ -4,8 +4,9 @@ import { authenticate, requireOrganization } from '../middleware/auth';
 import { calculatorRateLimiter } from '../middleware/rate-limiter';
 import { loadUserPermissions, requirePermission } from '../middleware/rbac';
 import { enforceSubscriptionLimits, requireActiveSubscription } from '../middleware/subscription';
+import { uuidParams } from '../middleware/params';
 
-const router = Router();
+const router = uuidParams(Router());
 
 // All event routes require authentication and organization context
 router.use(authenticate);

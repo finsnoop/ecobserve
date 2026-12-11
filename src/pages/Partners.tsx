@@ -1,15 +1,15 @@
+import { ArrowUpRight as LuxuryArrowUpRight, BriefcaseBusiness as LuxuryBriefcaseBusiness, Globe2 as LuxuryGlobe2, Handshake as LuxuryHandshake } from 'lucide-react';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Handshake, Mail, Users, TrendingUp, Globe, Zap } from 'lucide-react';
-import Navbar from '../components/ecobserve/Navbar';
-import Footer from '../components/ecobserve/Footer';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteChrome';
 
 const Partners: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-emerald-50">
-      <Navbar onNavigate={(section) => navigate(`/#${section}`)} activeSection="" />
+    <div className="mk-content-page min-h-screen bg-gradient-to-br from-gray-50 to-emerald-50">
+      <SiteHeader />
 
       <div className="pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -95,7 +95,7 @@ const Partners: React.FC = () => {
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Carbon Offset Providers</h3>
                 <p className="text-gray-600 text-sm">
-                  Verified carbon credit providers and offset programs that help events achieve carbon neutrality.
+                  Carbon credit programmes listed on recognised registries, for organisers who want to make a climate contribution alongside measured reductions.
                 </p>
               </div>
 
@@ -126,19 +126,19 @@ const Partners: React.FC = () => {
             <h2 className="text-3xl font-bold mb-6">Why Partner with EcobServe?</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h3 className="font-semibold mb-2">🌍 Shared Mission</h3>
+                <h3 className="font-semibold mb-2"><LuxuryGlobe2 aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Shared Mission</h3>
                 <p className="text-emerald-50">Collaborate on meaningful climate action and sustainable event management initiatives.</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">🚀 Growing Platform</h3>
+                <h3 className="font-semibold mb-2"><LuxuryArrowUpRight aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Growing Platform</h3>
                 <p className="text-emerald-50">Be part of an innovative platform serving event organizers worldwide.</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">💼 Business Opportunities</h3>
+                <h3 className="font-semibold mb-2"><LuxuryBriefcaseBusiness aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Business Opportunities</h3>
                 <p className="text-emerald-50">Access new markets and collaborate on joint solutions for sustainable events.</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">🤝 Strategic Collaboration</h3>
+                <h3 className="font-semibold mb-2"><LuxuryHandshake aria-hidden="true" className="inline-block w-4 h-4 align-middle mr-1.5" /> Strategic Collaboration</h3>
                 <p className="text-emerald-50">Work together on product development, research, and market expansion.</p>
               </div>
             </div>
@@ -170,7 +170,7 @@ const Partners: React.FC = () => {
         </div>
       </div>
 
-      <Footer onNavigate={(section) => navigate(`/#${section}`)} />
+      <SiteFooter />
     </div>
   );
 };

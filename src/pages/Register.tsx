@@ -1,15 +1,15 @@
-import { useState } from 'react';
+import AuthLayout from '@/components/auth/AuthLayout';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Leaf, Loader2, Home, ArrowLeft } from 'lucide-react';
+import { Loader2, ArrowLeft, Check, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function Register() {
   const [email, setEmail] = useState('');
+  const [step, setStep] = useState(1);
+  const [formError, setFormError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -20,30 +20,49 @@ export default function Register() {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  useEffect(() => {
+    document.getElementById('auth-heading')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [step]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
+    if (step === 1) {
+      setStep(2);
+      return;
+    }
     
     if (password !== confirmPassword) {
+      setFormError('Your passwords don’t match. Please check and try again.');
       toast({ title: 'Error', description: 'Passwords do not match', variant: 'destructive' });
       return;
     }
 
     if (password.length < 8) {
+      setFormError('Use at least 8 characters for your password.');
       toast({ title: 'Error', description: 'Password must be at least 8 characters', variant: 'destructive' });
+      return;
+    }
+
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+      setFormError('Include an uppercase letter, a lowercase letter and a number in your password.');
       return;
     }
 
     setIsLoading(true);
 
     try {
-      const result = await register(email, password, firstName, lastName, organizationName || undefined);
+      const result = await register(email, password, firstName.trim() || undefined, lastName.trim() || undefined, organizationName.trim() || undefined);
       if (result.success) {
         toast({ title: 'Welcome!', description: 'Your account has been created successfully.' });
         navigate('/');
       } else {
+        setFormError(result.error || 'We couldn’t create your workspace. Please try again.');
         toast({ title: 'Registration failed', description: result.error || 'Could not create account', variant: 'destructive' });
       }
     } catch (error) {
+      setFormError('Something went wrong. Please try again.');
       toast({ title: 'Error', description: 'An unexpected error occurred', variant: 'destructive' });
     } finally {
       setIsLoading(false);
@@ -51,70 +70,50 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-emerald-100 dark:from-gray-900 dark:to-gray-800 p-4">
-      {/* Home Button - Fixed Top Left */}
-      <Link
-        to="/"
-        className="fixed top-4 left-4 z-50 flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-green-200 dark:border-green-800 group"
-      >
-        <Home className="h-5 w-5 text-green-600 group-hover:text-green-700" />
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover:text-green-700">Home</span>
-      </Link>
-
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
-            <Link to="/" className="p-3 bg-green-100 dark:bg-green-900 rounded-full hover:bg-green-200 dark:hover:bg-green-800 transition-colors cursor-pointer">
-              <Leaf className="h-8 w-8 text-green-600 dark:text-green-400" />
-            </Link>
-          </div>
-          <CardTitle className="text-2xl">Create Your Account</CardTitle>
-          <CardDescription>Start planning sustainable events today</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="firstName">First Name</Label>
-                <Input id="firstName" placeholder="John" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={isLoading} />
+    <AuthLayout
+      title={step === 1 ? 'Create your account' : 'Set your password'}
+      subtitle={step === 1 ? 'Measure your first event free. No card needed.' : `Almost done. This is the password for ${email}.`}
+      aside={{ prompt: 'Already have an account?', label: 'Sign in', to: '/login' }}
+      footnote={<>By creating an account you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy policy</Link>.</>}
+    >
+      <div className="auth-steps" aria-hidden="true"><span data-on="true" /><span data-on={step === 2} /></div>
+      <p className="auth-step-label">Step {step} of 2 · {step === 1 ? 'About you' : 'Your password'}</p>
+      {step === 1 && (
+        <ul className="auth-perks">
+          <li><Check aria-hidden="true" />Footprint estimate for your first event</li>
+          <li><Check aria-hidden="true" />Recommendations ranked by impact</li>
+          <li><Check aria-hidden="true" />Upgrade only when you need reports for clients</li>
+        </ul>
+      )}
+      <form onSubmit={handleSubmit} className="auth-form">
+        {step === 1 ? (
+          <>
+            <div className="auth-row">
+              <div className="auth-field"><label className="auth-label" htmlFor="firstName">First name</label><input className="auth-input" id="firstName" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={isLoading} /></div>
+              <div className="auth-field"><label className="auth-label" htmlFor="lastName">Last name</label><input className="auth-input" id="lastName" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={isLoading} /></div>
+            </div>
+            <div className="auth-field"><label className="auth-label" htmlFor="email">Work email</label><input className="auth-input" id="email" type="email" autoComplete="email" placeholder="you@organisation.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} /></div>
+            <div className="auth-field"><label className="auth-label" htmlFor="organization">Organisation <small>Optional</small></label><input className="auth-input" id="organization" autoComplete="organization" placeholder="Your company or agency" value={organizationName} onChange={(e) => setOrganizationName(e.target.value)} disabled={isLoading} /></div>
+          </>
+        ) : (
+          <>
+            <div className="auth-field">
+              <label className="auth-label" htmlFor="password">Password</label>
+              <div className="auth-password">
+                <input className="auth-input" id="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} aria-describedby="password-guidance" disabled={isLoading} />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastName">Last Name</Label>
-                <Input id="lastName" placeholder="Doe" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={isLoading} />
-              </div>
+              <p className="auth-hint" id="password-guidance">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</p>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email *</Label>
-              <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="organization">Organization Name</Label>
-              <Input id="organization" placeholder="Your Company" value={organizationName} onChange={(e) => setOrganizationName(e.target.value)} disabled={isLoading} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password *</Label>
-              <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={isLoading} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password *</Label>
-              <Input id="confirmPassword" type="password" placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required disabled={isLoading} />
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full bg-green-600 hover:bg-green-700" disabled={isLoading}>
-              {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating account...</> : 'Create Account'}
-            </Button>
-            <p className="text-sm text-muted-foreground text-center">
-              Already have an account?{' '}
-              <Link to="/login" className="text-green-600 hover:underline font-medium">Sign in</Link>
-            </p>
-            <Link to="/" className="text-sm text-muted-foreground hover:text-green-600 hover:underline text-center flex items-center justify-center gap-1">
-              <ArrowLeft className="h-4 w-4" /> Back to Home
-            </Link>
-          </CardFooter>
-        </form>
-      </Card>
-    </div>
+            <div className="auth-field"><label className="auth-label" htmlFor="confirmPassword">Confirm password</label><input className="auth-input" id="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} disabled={isLoading} /></div>
+          </>
+        )}
+        {formError && <p className="auth-error" role="alert">{formError}</p>}
+        <button type="submit" className="auth-btn auth-btn--primary" disabled={isLoading}>
+          {isLoading ? <><Loader2 className="animate-spin" /> Creating your account…</> : step === 1 ? 'Continue' : 'Create account'}
+        </button>
+        {step === 2 && <button className="auth-link-btn" type="button" onClick={() => setStep(1)} disabled={isLoading}><ArrowLeft size={14} aria-hidden="true" /> Back to your details</button>}
+      </form>
+    </AuthLayout>
   );
 }
-

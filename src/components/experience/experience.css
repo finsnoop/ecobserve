@@ -1,0 +1,288 @@
+/* Ecobserve experience: original typography, organic colour, precise spatial depth. */
+.eco-site .experience-kicker { display: flex; align-items: center; gap: 9px; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.7; font-weight: 400; letter-spacing: .12em; color: #7e8d64; }
+.experience-kicker > span:empty { width: 5px; height: 5px; border-radius: 50%; background: #a6b77b; box-shadow: 0 0 0 4px #a6b77b12; }
+.impact-scene { width: 100%; max-width: 540px; height: 440px; position: relative; display: grid; place-items: center; isolation: isolate; }
+.impact-scene::before { content: ''; position: absolute; inset: 5%; background: radial-gradient(ellipse,#b8c88a20,transparent 67%); z-index: -1; }
+.impact-planet { width: 58%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1px #b7ccac30,0 0 80px #a5c58d12; }
+.impact-planet img { width: 100%; height: 100%; object-fit: cover; animation: experience-earth-turn 90s linear infinite; transform: scale(1.25); filter: saturate(.65); }
+.impact-orbit { position: absolute; width: 90%; aspect-ratio: 1; border: 1px solid #c3cfae25; border-radius: 50%; z-index: -1; }
+.impact-orbit-one { transform: rotate(-30deg) scaleY(.45); }
+.impact-orbit-two { transform: rotate(34deg) scaleY(.75); width: 93%; }
+.impact-orbit-three { width: 77%; border-style: dashed; border-color: #c3cfae16; }
+.impact-axis { position: absolute; background: linear-gradient(90deg,transparent,#c3cfae22,transparent); z-index: -1; }
+.impact-axis-x { width: 100%; height: 1px; }
+.impact-axis-y { width: 1px; height: 94%; background: linear-gradient(transparent,#c3cfae22,transparent); }
+.impact-coordinate { position: absolute; display: flex; gap: 7px; align-items: center; font-family: 'JetBrains Mono',monospace; font-size: 9px; color: #c6cfb8; letter-spacing: .02em; }
+.impact-coordinate-top { top: 4%; left: 6%; }
+.impact-coordinate-bottom { bottom: 5%; right: 4%; }
+.impact-signal { position: absolute; left: 1%; bottom: 19%; display: flex; align-items: center; gap: 10px; padding: 13px 17px; border: 1px solid #d0dbc22b; border-radius: 9px; background: #1d3029bb; backdrop-filter: blur(16px); box-shadow: 0 15px 35px #07170d24; color: #c1cdb3; font-size: 10px; line-height: 1.7; animation: experience-float 8s ease-in-out infinite; }
+.impact-signal svg { color: #b8c88a; }
+.impact-signal strong { font-weight: 400; color: #eff0e3; }
+.impact-orbit-point { position: absolute; right: 9%; top: 26%; width: 5px; height: 5px; border-radius: 50%; background: #c2cf9a; box-shadow: 0 0 0 5px #c2cf9a10,0 0 18px #c2cf9a66; }
+@keyframes experience-earth-turn { from { transform: rotate(0) scale(1.25); } to { transform: rotate(360deg) scale(1.25); } }
+@keyframes experience-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes experience-reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+/* A single connected space, from entry to the personal studio. */
+.eco-site .eco-entry { display: grid; grid-template-columns: 1.08fr 1fr; min-height: 100svh; background: #f0f1e8; color: #25372e; }
+.eco-entry-world { position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; background: #172c24; padding: 38px 48px 25px; isolation: isolate; }
+.eco-entry-landscape { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% center; opacity: .13; filter: saturate(.5); z-index: -2; }
+.eco-entry-world::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg,#13281ff0 0%,#172c2440 55%,#172c24f0),radial-gradient(ellipse at 65% 50%,transparent,#172c2466); }
+.eco-site .eco-entry-world .text-white { color: #f0f1e5; }
+.eco-site .eco-entry-world .text-emerald-300 { color: #c2cf9a; }
+.eco-entry-brand { align-self: flex-start; display: inline-flex; }
+.eco-entry-brand svg { width: 38px; height: 38px; }
+.eco-entry-story { margin-top: 44px; position: relative; z-index: 1; }
+.eco-site .eco-entry-story .experience-kicker { color: #b7c4a1; }
+.eco-site .eco-entry-story h2 { color: #f0f1e5; font-size: clamp(32px,3.15vw,48px); line-height: 1.16; letter-spacing: -.055em; font-weight: 500; margin-top: 20px; }
+.eco-site .eco-entry-story h2 em { font-style: normal; color: #b8c88a; font-weight: 400; }
+.eco-entry-story p { color: #b2bfb0; max-width: 350px; font-size: 13px; line-height: 1.8; margin-top: 20px; }
+.eco-entry-world .impact-scene { height: 300px; margin: 8px auto 0; max-width: 430px; flex: 1; min-height: 230px; }
+.eco-entry-world .impact-planet { width: 57%; }
+.eco-entry-world .impact-signal { left: 0; }
+.eco-entry-world .impact-coordinate-top { top: 6%; }
+.eco-entry-path { display: flex; gap: 16px; align-items: center; margin-top: 10px; position: relative; }
+.eco-entry-path > div { display: flex; align-items: center; gap: 8px; white-space: nowrap; color: #d5dbc7; font-size: 10px; }
+.eco-entry-path svg { width: 15px; height: 15px; stroke-width: 1.3; color: #adbf8c; }
+.eco-entry-path i { flex: 1; min-width: 12px; height: 1px; background: #9faf8d38; }
+.eco-entry-world-footer { border-top: 1px solid #9faf8d26; margin-top: 29px; padding-top: 20px; display: flex; justify-content: space-between; color: #9dae98; font-family: 'JetBrains Mono',monospace; font-size: 8px; letter-spacing: .08em; }
+.eco-entry-form-side { display: flex; flex-direction: column; padding: 38px 42px 25px; position: relative; background: radial-gradient(ellipse at 100% 0,#dce2cf99,transparent 60%),#f0f1e8; }
+.eco-entry-topline { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.eco-entry-topline a { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: #65745e; min-height: 30px; }
+.eco-entry-topline a:hover { color: #263e30; }
+.eco-entry-form-content { width: 100%; max-width: 370px; margin: auto; padding-block: 44px; animation: experience-reveal .7s ease both; }
+.eco-site .eco-entry .eco-entry-title { font-family: 'Inter',sans-serif; font-size: 42px; line-height: 1.1; font-weight: 500; letter-spacing: -.055em; margin-top: 20px; color: #23392c; }
+.eco-entry-title > span { color: #82935c; }
+.eco-entry-intro { margin-top: 17px; color: #6d7768; font-size: 13px; line-height: 1.8; max-width: 350px; }
+.eco-entry-form { margin-top: 32px; display: flex; flex-direction: column; gap: 22px; }
+.eco-field { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.eco-site .eco-field label { color: #364838; font-size: 12px; font-weight: 500; display: flex; gap: 6px; align-items: center; line-height: 1.4; }
+.eco-field small { font-size: 9px; font-weight: 400; color: #7a8572; }
+.eco-field-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.eco-field-heading a { font-size: 10px; color: #617447; }
+.eco-field-heading a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.eco-site .eco-entry input:not([type="checkbox"]):not([type="radio"]) { border-radius: 8px; border: 1px solid #bec8b2; height: 48px; background: #fafbf440; font-size: 12px; padding: 13px 14px; color: #263d2e; box-shadow: none; transition: border-color .2s,background .2s,box-shadow .2s; }
+.eco-site .eco-entry input::placeholder { color: #8d9784; font-size: 11px; }
+.eco-site .eco-entry input:focus-visible { border-color: #738950; background: #fafbf4; outline: 0; box-shadow: 0 0 0 3px #849e5918; }
+.eco-password-field { position: relative; }
+.eco-site .eco-password-field input { padding-right: 45px !important; }
+.eco-password-field button { position: absolute; right: 3px; top: 3px; height: 42px; width: 42px; display: grid; place-items: center; color: #77846a; border-radius: 6px; }
+.eco-password-field button:hover { background: #dfe5d3; }
+.eco-site .eco-entry-submit, .eco-site .experience-button { display: flex; align-items: center; justify-content: space-between; gap: 24px; border: 1px solid #304b36; border-radius: 8px; background: #304b36; color: #f2f3e8; min-height: 49px; padding: 14px 18px; font-family: 'Inter',sans-serif; font-size: 12px; font-weight: 500; box-shadow: 0 5px 16px #2e422311; transition: background .2s,box-shadow .2s,transform .2s; }
+.eco-site .eco-entry-submit:hover, .eco-site .experience-button:hover { background: #233d2c; box-shadow: 0 7px 22px #2e422325; transform: translateY(-1px); }
+.eco-entry-submit:disabled { opacity: .65; transform: none; }
+.eco-entry-switch { font-size: 11px; color: #7a8571; text-align: center; line-height: 1.8; }
+.eco-entry-switch a { color: #364d2e; display: inline-flex; align-items: center; gap: 3px; font-weight: 500; }
+.eco-entry-switch a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.eco-entry-note { border-top: 1px solid #c6cfbb; margin-top: 34px; padding-top: 22px; }
+.eco-entry-note > span { font-family: 'JetBrains Mono',monospace; font-size: 8px; letter-spacing: .1em; color: #77836b; }
+.eco-entry-note p { font-size: 11px; line-height: 1.75; color: #7a8571; margin-top: 7px; max-width: 300px; }
+.eco-entry-assurance { display: flex; gap: 8px; justify-content: center; align-items: center; font-size: 9px; color: #8a957c; }
+.eco-entry-assurance svg { flex-shrink: 0; stroke-width: 1.2; }
+.eco-entry-mobile-brand { display: none; }
+.eco-signup-progress { display: flex; align-items: center; gap: 15px; margin-top: 26px; margin-bottom: 24px; }
+.eco-signup-progress span { display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono',monospace; color: #8b967d; font-size: 9px; white-space: nowrap; }
+.eco-signup-progress .is-active, .eco-signup-progress .is-complete { color: #405d34; }
+.eco-signup-progress .is-active { font-weight: 600; }
+.eco-signup-progress i { width: 42px; height: 1px; background: #c3ceb5; }
+.eco-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.eco-entry-step-fields { display: flex; flex-direction: column; gap: 20px; animation: experience-reveal .3s ease both; }
+.eco-entry-step-copy { animation: experience-reveal .3s ease both; }
+.eco-field-hint { font-size: 10px; color: #7b876e; }
+.eco-signup-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-left: 2px solid #91a66c; background: #e3e8d888; padding: 13px 16px; margin-bottom: 4px; }
+.eco-signup-summary > div { min-width: 0; }
+.eco-signup-summary span { display: block; font-family: 'JetBrains Mono',monospace; font-size: 8px; color: #81906e; letter-spacing: .08em; }
+.eco-signup-summary strong { display: block; font-size: 12px; font-weight: 500; margin-top: 5px; overflow-wrap: anywhere; }
+.eco-signup-summary p { font-size: 10px; color: #7a866c; margin-top: 4px; overflow-wrap: anywhere; }
+.eco-signup-summary button { flex-shrink: 0; font-size: 9px; color: #556d3e; text-decoration: underline; text-underline-offset: 4px; min-height: 32px; }
+.eco-entry-back-step { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 10px; color: #71815f; min-height: 30px; margin-top: -8px; }
+/* Signed-in clients arrive in their studio instead of the marketing page. */
+.eco-site .eco-workspace { padding: 100px 48px 40px; background: #eef0e5; }
+.eco-workspace-inner { max-width: 1184px; margin: auto; }
+.eco-workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.eco-workspace-heading > div > p { display: flex; align-items: center; gap: 10px; margin-top: 9px; font-size: 11px; color: #788469; }
+.eco-workspace-heading > div > p > span { color: #b5c09f; }
+.eco-workspace-heading > a { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #5a7148; }
+.eco-workspace-welcome { margin-block: 28px 28px; display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; }
+.eco-workspace-welcome > div > p { color: #718062; font-size: 13px; margin-bottom: 13px; }
+.eco-workspace-welcome h1 { color: #2c422e; font-size: clamp(36px,4vw,54px); line-height: 1.06; letter-spacing: -.055em; font-weight: 500; }
+.eco-workspace-welcome h1 em { font-style: normal; font-weight: 400; color: #7c8b5a; }
+.eco-workspace-welcome > p { font-size: 12px; line-height: 1.9; color: #788469; padding-bottom: 5px; }
+.eco-journey-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 16px; }
+.eco-journey-tabs button { display: flex; align-items: center; gap: 14px; min-height: 60px; border: 1px solid #cbd3bc; border-radius: 9px; padding: 16px 22px; color: #7c896e; font-size: 12px; transition: border-color .2s,background .2s; }
+.eco-journey-tabs button > span { font-family: 'JetBrains Mono',monospace; color: #9ba68d; font-size: 9px; }
+.eco-journey-tabs button > svg:last-child { margin-left: auto; }
+.eco-journey-tabs button strong { font-weight: 500; }
+.eco-journey-tabs button.is-active { background: #dfe6d0; border-color: #9eaf83; color: #405b33; }
+.eco-journey-tabs button:hover { background: #e2e8d7; border-color: #9eaf83; }
+.eco-journey-panel { display: grid; grid-template-columns: 1fr 1fr; min-height: 350px; position: relative; overflow: hidden; isolation: isolate; background: #1b3026; border-radius: 14px; padding: 48px; align-items: center; }
+.eco-journey-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .12; background: linear-gradient(90deg,#1b3026,transparent),url('/images/original-earth-festival.jpg') center/cover; }
+.eco-journey-panel-copy { animation: experience-reveal .35s ease both; padding-bottom: 20px; }
+.eco-site .eco-journey-panel .experience-kicker { color: #a6ba84; }
+.eco-site .eco-journey-panel h2 { color: #eff1e3; font-size: clamp(26px,2.5vw,34px); letter-spacing: -.04em; font-weight: 400; line-height: 1.2; max-width: 360px; margin-top: 25px; }
+.eco-journey-panel-copy > p { color: #b2bfa4; font-size: 12px; line-height: 1.85; max-width: 360px; margin-top: 18px; }
+.eco-site .eco-journey-panel .experience-button { display: inline-flex; background: #d4dfb8; border-color: #d4dfb8; color: #294227; font-size: 11px; margin-top: 26px; }
+.eco-site .eco-journey-panel .experience-button:hover { background: #e2eaca; }
+.eco-journey-note { display: block; color: #8e9f80; font-size: 9px; margin-top: 12px; line-height: 1.7; }
+.eco-journey-panel .impact-scene { height: 320px; max-width: 430px; margin: -24px auto; }
+.eco-journey-panel-caption { position: absolute; bottom: 20px; right: 28px; color: #8f9f7d; font-family: 'JetBrains Mono',monospace; font-size: 7px; letter-spacing: .08em; }
+.eco-workspace-bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-top: 20px; }
+.eco-workspace-bottom > span, .eco-workspace-bottom button { display: flex; align-items: center; gap: 8px; color: #7b896a; font-size: 10px; }
+.eco-workspace-bottom button { color: #4f6b3a; }
+/* The public entry and plans share the same visual language. */
+.eco-site .eco-public-studio .eco-hero-scene::after { background: linear-gradient(90deg,#162a22ed,#1c3227b8 55%,#172e2588),linear-gradient(0deg,#152c23aa,transparent 70%); }
+.eco-public-studio .impact-scene { max-width: 490px; }
+.eco-site .eco-public-studio .eco-primary,.eco-site .eco-public-studio .eco-secondary { border-radius: 7px; font-size: 11px; text-transform: none; letter-spacing: .01em; }
+.eco-site .eco-public-studio .eco-primary { background: #d9dfc5; border-color: #d9dfc5; }
+.eco-site .eco-public-studio .eco-primary:hover { background: #edf0df; }
+.eco-site .eco-pricing { background: radial-gradient(ellipse at 90% 10%,#d4dec155,transparent 45%),#eef0e5; }
+.eco-site .eco-pricing-main { padding-top: 135px; padding-bottom: 64px; }
+.eco-pricing-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 55px; margin-bottom: 44px; }
+.eco-pricing-heading h1 { color: #2c422e; font-family: 'Inter',sans-serif; font-size: clamp(44px,5.3vw,72px); letter-spacing: -.06em; font-weight: 500; line-height: 1.04; margin-top: 22px; }
+.eco-pricing-heading h1 em { font-style: normal; color: #84935e; }
+.eco-pricing-intro { max-width: 330px; padding-bottom: 4px; }
+.eco-pricing-intro > p { font-size: 13px; line-height: 1.9; color: #748167; }
+.eco-pricing-intro > div { display: flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 10px; color: #6b8051; }
+.eco-pricing-guidance { display: flex; justify-content: space-between; gap: 24px; align-items: center; border-top: 1px solid #c3cdb2; padding-top: 20px; margin-bottom: 32px; }
+.eco-pricing-guidance > span { font-family: 'JetBrains Mono',monospace; font-size: 8px; letter-spacing: .1em; color: #81916b; }
+.eco-pricing-guidance > p { font-size: 11px; color: #7f8b71; }
+.eco-site .eco-plan-grid { gap: 15px; }
+.eco-site .eco-plan-card[id^="plan-"] { background: #f4f5eb99; border: 1px solid #c5cfb5; border-radius: 12px; transition: border-color .2s,box-shadow .2s; }
+.eco-site .eco-plan-card[id^="plan-"]:hover { border-color: #839867; box-shadow: 0 14px 40px #42563810; }
+.eco-site .eco-plan-card#plan-planner { background: #e0e7d0; border-color: #9faf81; }
+.eco-site .eco-plan-card > div.p-6 { padding: 27px 22px 24px; }
+.eco-site .eco-plan-card > .absolute { top: -10px; }
+.eco-site .eco-plan-card span[class*="rounded-full"] { border-radius: 4px; font-size: 8px; letter-spacing: .05em; background: #849b5c; color: #f6f7ee; white-space: nowrap; }
+.eco-site .eco-plan-card .eco-plan-icon { width: 40px; height: 40px; border: 0; border-radius: 8px; background: #dfe6d033; color: #748950; margin-bottom: 24px; }
+.eco-site .eco-plan-card .eco-plan-icon svg { width: 25px; height: 25px; }
+.eco-site .eco-plan-card[id^="plan-"] h3 { font-size: 22px; letter-spacing: -.035em; font-weight: 500; color: #304631; }
+.eco-plan-card .p-6 > p { font-size: 11px; line-height: 1.8; min-height: 80px; color: #7c876c; }
+.eco-plan-card .mb-6 { min-height: 72px; }
+.eco-plan-card .text-4xl { font-size: 35px; font-weight: 500; letter-spacing: -.05em; color: #344a30; }
+.eco-plan-card .text-4xl + .text-sm { font-size: 10px; }
+.eco-site .eco-plan-card button { border-radius: 7px; min-height: 44px; font-size: 10px; font-weight: 500; color: #f4f5e9; background: #354e35; box-shadow: none; }
+.eco-site .eco-plan-card button:hover { background: #273e2a; }
+.eco-site .eco-plan-card button:disabled { background: #d6dfc7; color: #80916b; cursor: not-allowed; }
+.eco-plan-card .mt-6 { border-top: 1px solid #c5cfb580; padding-top: 23px; }
+.eco-plan-card .mt-6 .text-sm { font-size: 10px; line-height: 1.7; color: #718060; }
+.eco-plan-card .mt-6 svg { width: 13px; height: 13px; color: #7f975c; }
+.eco-pricing-help { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 32px; font-size: 11px; color: #7b8969; }
+.eco-pricing-help a { display: flex; align-items: center; gap: 5px; color: #4b6836; }
+@media (min-width: 1500px) { .eco-entry-world { padding-inline: 68px; } .eco-entry-form-content { max-width: 400px; } }
+@media (max-width: 1100px) {
+  .eco-entry-world { padding-inline: 32px; }
+  .eco-entry-form-side { padding-inline: 30px; }
+  .eco-entry-path { gap: 10px; }
+  .eco-entry-path > div { font-size: 9px; gap: 5px; }
+  .eco-entry-world-footer { font-size: 7px; }
+  .eco-journey-panel { padding: 34px; }
+  .eco-plan-card .p-6 > p { min-height: 60px; }
+}
+@media (max-width: 800px) {
+  .eco-site .eco-entry { grid-template-columns: 1fr; }
+  .eco-entry-world { display: none; }
+  .eco-entry-form-side { min-height: 100svh; padding: 22px 28px 24px; }
+  .eco-entry-mobile-brand { display: block; padding-top: 32px; max-width: 370px; width: 100%; margin-inline: auto; }
+  .eco-entry-mobile-brand svg { width: 36px; height: 36px; }
+  .eco-entry-form-content { padding-block: 34px 44px; margin-block: auto; }
+  .eco-site .eco-entry .eco-entry-title { font-size: 38px; }
+  .eco-site .eco-workspace { padding-inline: 24px; }
+  .eco-workspace-welcome > p { max-width: 230px; }
+  .eco-journey-panel { grid-template-columns: 1.1fr .9fr; padding: 30px; }
+  .eco-journey-panel .impact-scene { height: 280px; }
+  .eco-journey-panel .impact-coordinate { display: none; }
+  .eco-journey-panel .impact-signal { font-size: 8px; padding: 8px; }
+  .eco-pricing-heading { gap: 30px; }
+  .eco-pricing-intro { max-width: 270px; }
+}
+@media (max-width: 639px) {
+  .eco-entry-topline a { font-size: 10px; }
+  .eco-entry-form-content { padding-top: 30px; }
+  .eco-entry-form { margin-top: 26px; }
+  .eco-field-row { gap: 12px; }
+  .eco-field label { flex-wrap: wrap; }
+  .eco-field small { font-size: 8px; }
+  .eco-entry-assurance { font-size: 8px; }
+  .eco-site .eco-workspace { padding: 104px 24px 32px; }
+  .eco-workspace-heading { align-items: flex-start; }
+  .eco-workspace-heading > a { font-size: 9px; }
+  .eco-workspace-heading .experience-kicker { font-size: 8px; }
+  .eco-workspace-heading > div > p { font-size: 9px; flex-wrap: wrap; }
+  .eco-workspace-welcome { margin-block: 35px 30px; display: block; }
+  .eco-workspace-welcome h1 { font-size: 39px; }
+  .eco-workspace-welcome > p { max-width: none; margin-top: 18px; font-size: 11px; }
+  .eco-journey-tabs { gap: 7px; }
+  .eco-journey-tabs button { min-height: 64px; gap: 5px; padding: 11px 9px; flex-wrap: wrap; }
+  .eco-journey-tabs button > span { font-size: 8px; }
+  .eco-journey-tabs button > svg { width: 14px; height: 14px; }
+  .eco-journey-tabs button > svg:last-child { display: none; }
+  .eco-journey-tabs button strong { font-size: 10px; flex-basis: 100%; }
+  .eco-journey-panel { grid-template-columns: 1fr; padding: 30px 24px 44px; }
+  .eco-journey-panel h2 { font-size: 28px; }
+  .eco-journey-panel-copy { padding-bottom: 0; }
+  .eco-journey-panel .impact-scene { display: none; }
+  .eco-journey-panel-caption { font-size: 6px; right: auto; left: 24px; bottom: 16px; }
+  .eco-workspace-bottom { align-items: flex-start; }
+  .eco-workspace-bottom > span { font-size: 9px; max-width: 190px; line-height: 1.7; }
+  .eco-workspace-bottom button { font-size: 9px; white-space: nowrap; }
+  .eco-site .eco-pricing-main { padding: 110px 0 44px; }
+  .eco-pricing-heading { display: block; margin-bottom: 28px; }
+  .eco-pricing-heading h1 { font-size: 52px; margin-top: 16px; }
+  .eco-pricing-intro { max-width: 340px; margin-top: 22px; }
+  .eco-pricing-intro > p { font-size: 12px; }
+  .eco-pricing-intro > div { margin-top: 16px; }
+  .eco-pricing-guidance { display: block; margin-bottom: 30px; }
+  .eco-pricing-guidance > p { margin-top: 8px; line-height: 1.8; }
+  .eco-site .eco-plan-grid { gap: 26px; }
+  .eco-plan-card .p-6 > p { min-height: 0; }
+  .eco-plan-card .mb-6 { min-height: 0; }
+  .eco-pricing-help { flex-direction: column; gap: 8px; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .impact-planet img,.impact-signal,.eco-entry-form-content,.eco-entry-step-fields,.eco-entry-step-copy,.eco-journey-panel-copy { animation: none; } .eco-site .experience-button { transition: none; } }
+
+.eco-entry-error { border-left: 2px solid #9d6450; color: #87513c; background: #f2e7db80; padding: 11px 14px; font-size: 11px; line-height: 1.7; }
+
+.eco-journey-results { display: grid; grid-template-columns: 1.2fr repeat(4,1fr); gap: 16px; border: 1px solid #c0cdae; background: #e3e9d8; border-radius: 10px; padding: 24px; margin-bottom: 24px; animation: experience-reveal .4s ease both; }
+.eco-journey-results > div:first-child { display: flex; align-items: center; gap: 10px; color: #6f8650; }
+.eco-journey-results > div:first-child strong { font-size: 14px; }
+.eco-journey-results strong { display: block; font-size: 24px; font-weight: 500; letter-spacing: -.035em; color: #3a5630; }
+.eco-journey-results span { display: block; font-size: 9px; color: #7b8b68; margin-top: 5px; line-height: 1.7; }
+@media(max-width:639px) { .eco-journey-results { grid-template-columns: 1fr 1fr; padding: 20px; } .eco-journey-results > div:first-child { grid-column: 1 / -1; } }
+
+html:has(.eco-entry) { scroll-behavior: auto; }
+
+.eco-site [data-workspace-panel][hidden] { display: none !important; }
+.eco-workspace-tool-nav { max-width: 1280px; margin: auto; padding: 104px 48px 18px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.eco-workspace-tool-nav > div { display: flex; align-items: center; gap: 15px; font-size: 11px; color: #9ba98a; }
+.eco-workspace-tool-nav button { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #607b46; min-height: 36px; }
+.eco-workspace-tool-nav strong { font-weight: 500; color: #566e40; }
+.eco-workspace-app [data-workspace-panel] > section:not(.eco-workspace) { padding-top: 34px; }
+@media(max-width:639px) { .eco-workspace-tool-nav { padding: 96px 24px 12px; align-items: flex-start; } .eco-workspace-tool-nav > div { flex-wrap: wrap; gap: 8px; font-size: 9px; } .eco-workspace-tool-nav > button { max-width: 130px; text-align: right; font-size: 9px; } .eco-workspace-tool-nav button { font-size: 10px; } }
+
+.eco-site .eco-recommendations-empty { display: flex; align-items: flex-start; gap: 24px; max-width: 900px; margin: 30px auto 70px; padding: 40px 32px; border: 1px solid #c6d1b8; border-radius: 12px; background: #e9eddf; }
+.eco-recommendations-empty > svg { color: #819b5c; margin-top: 5px; flex-shrink: 0; }
+.eco-site .eco-recommendations-empty h2 { margin-block: 15px; font-size: 29px; }
+.eco-recommendations-empty p { max-width: 500px; color: #7a8968; font-size: 13px; line-height: 1.8; }
+.eco-recommendations-empty button { margin-top: 24px; }
+@media(max-width:639px) { .eco-site .eco-entry input:not([type="checkbox"]):not([type="radio"]) { font-size: 16px; } .eco-site .eco-recommendations-empty { margin-inline: 24px; gap: 14px; padding: 24px; } .eco-site .eco-recommendations-empty h2 { font-size: 23px; } }
+
+@media(max-width:800px) { .eco-site .eco-entry-mobile-brand { padding: 20px; margin-top: 22px; border-radius: 12px; overflow: hidden; background: linear-gradient(90deg,#1b3229,#1b3229b0),url('/images/original-earth-visual.png') right center/150px no-repeat,#1b3229; } .eco-site .eco-entry-mobile-brand .text-white { color: #ecf0df; } .eco-site .eco-entry-mobile-brand .text-emerald-300 { color: #b9cb8d; } .eco-entry-mobile-path { margin-top: 18px; display: flex; align-items: center; gap: 12px; font-family: 'JetBrains Mono',monospace; font-size: 8px; color: #b3c29a; } .eco-entry-mobile-path i { height: 1px; width: 16px; background: #b3c29a55; } }
+
+.eco-workspace-app [data-tour="calculator-section"] > div > div:first-child { text-align: left; margin-bottom: 32px; }
+.eco-workspace-app [data-tour="calculator-section"] > div > div:first-child > div:first-child { border: 0; background: transparent; padding: 0; margin-bottom: 18px; border-radius: 0; box-shadow: none; font-family: 'JetBrains Mono',monospace; font-size: 10px; letter-spacing: .08em; color: #819366; }
+.eco-workspace-app [data-tour="calculator-section"] > div > div:first-child > div:first-child svg { display: none; }
+.eco-site.eco-workspace-app [data-tour="calculator-section"] h2 { font-size: clamp(28px,3vw,40px); font-weight: 500; letter-spacing: -.045em; }
+.eco-workspace-app [data-tour="calculator-section"] > div > div:first-child > p { font-size: 13px; line-height: 1.8; max-width: 600px; margin-inline: 0; }
+.eco-workspace-app [data-tour="calculator-section"] > div > div:first-child > .mt-4 { justify-content: flex-start; }
+.eco-workspace-app [data-tour="calculator-inputs"] > div { border-radius: 12px; box-shadow: none; border-color: #c4d0b2; background: #f1f3e9; }
+.eco-workspace-app [data-tour="calculator-inputs"] button[class~="border-emerald-500"] { border-color: #91a66d; background: #e1e8d3; box-shadow: none; }
+.eco-workspace-app [data-tour="calculator-inputs"] button.rounded-xl { border-radius: 8px; }
+.eco-site.eco-workspace-app [data-tour="calculator-results"] > div:first-child { background: #20382b; color: #edf1df; border: 1px solid #3c563a; box-shadow: none; border-radius: 12px; }
+.eco-site.eco-workspace-app [data-tour="calculator-results"] > div:first-child h3 { color: #becda9; font-size: 10px; font-weight: 400; letter-spacing: .08em; }
+.eco-workspace-app [data-tour="calculator-results"] > div:first-child .text-slate-400 { color: #abbc9b; }
+.eco-workspace-app [data-tour="calculator-results"] > div:first-child .text-emerald-400 { color: #bfd490; }
+.eco-workspace-app [data-tour="calculator-results"] > div:first-child .text-slate-500 { color: #9db18b; }
+.eco-workspace-app [data-tour="calculator-results"] > div:first-child .text-4xl { font-weight: 500; letter-spacing: -.045em; }
+.eco-workspace-app [data-tour="calculator-results"] > div:not(:first-child) { border-radius: 10px; box-shadow: none; }
+
+.eco-entry-title:focus { outline: none; }
+.eco-site.eco-route-shell > .eco-pricing { background: radial-gradient(ellipse at 90% 10%,#c8d5af55,transparent 45%),#e9eddf; }

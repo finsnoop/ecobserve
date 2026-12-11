@@ -50,7 +50,7 @@ const AIAssistant: React.FC = () => {
           setMessages([{
             id: 0,
             role: 'assistant',
-            content: "Hi! I'm EcoBot, your AI-powered sustainability assistant. 🌿\n\nI can help you with:\n• Carbon reduction strategies tailored to your events\n• Industry benchmarks and comparisons\n• UN SDG alignment analysis\n• Funding opportunities for sustainable practices\n• Actionable recommendations based on your data\n\nWhat would you like to know?",
+            content: "Hi! I'm EcoBot, your AI-powered sustainability assistant. \n\nI can help you with:\n• Carbon reduction strategies tailored to your events\n• Industry benchmarks and comparisons\n• UN SDG alignment analysis\n• Funding opportunities for sustainable practices\n• Actionable recommendations based on your data\n\nWhat would you like to know?",
             timestamp: new Date().toISOString(),
           }]);
         }
@@ -61,7 +61,7 @@ const AIAssistant: React.FC = () => {
       setMessages([{
         id: 0,
         role: 'assistant',
-        content: "Hi! I'm EcoBot, your AI-powered sustainability assistant. 🌿\n\nI can help you with:\n• Carbon reduction strategies tailored to your events\n• Industry benchmarks and comparisons\n• UN SDG alignment analysis\n• Funding opportunities for sustainable practices\n• Actionable recommendations based on your data\n\nWhat would you like to know?",
+        content: "Hi! I'm EcoBot, your AI-powered sustainability assistant. \n\nI can help you with:\n• Carbon reduction strategies tailored to your events\n• Industry benchmarks and comparisons\n• UN SDG alignment analysis\n• Funding opportunities for sustainable practices\n• Actionable recommendations based on your data\n\nWhat would you like to know?",
         timestamp: new Date().toISOString(),
       }]);
     }
@@ -125,7 +125,7 @@ const AIAssistant: React.FC = () => {
         setMessages(prev => [...prev, {
           id: Date.now() + 1,
           role: 'assistant',
-          content: `⚠️ Sorry, I encountered an error: ${result.error}\n\nPlease try again or contact support if the issue persists.`,
+          content: ` Sorry, I encountered an error: ${result.error}\n\nPlease try again or contact support if the issue persists.`,
           timestamp: new Date().toISOString(),
         }]);
       }
@@ -134,7 +134,7 @@ const AIAssistant: React.FC = () => {
       setMessages(prev => [...prev, {
         id: Date.now() + 1,
         role: 'assistant',
-        content: "⚠️ I'm having trouble connecting right now. Please try again in a moment.",
+        content: " I'm having trouble connecting right now. Please try again in a moment.",
         timestamp: new Date().toISOString(),
       }]);
     } finally {
@@ -152,7 +152,7 @@ const AIAssistant: React.FC = () => {
         setMessages([{
           id: 0,
           role: 'assistant',
-          content: "Hi! I'm EcoBot, your AI-powered sustainability assistant. 🌿\n\nI can help you with:\n• Carbon reduction strategies tailored to your events\n• Industry benchmarks and comparisons\n• UN SDG alignment analysis\n• Funding opportunities for sustainable practices\n• Actionable recommendations based on your data\n\nWhat would you like to know?",
+          content: "Hi! I'm EcoBot, your AI-powered sustainability assistant. \n\nI can help you with:\n• Carbon reduction strategies tailored to your events\n• Industry benchmarks and comparisons\n• UN SDG alignment analysis\n• Funding opportunities for sustainable practices\n• Actionable recommendations based on your data\n\nWhat would you like to know?",
           timestamp: new Date().toISOString(),
         }]);
       }
@@ -290,6 +290,9 @@ const AIAssistant: React.FC = () => {
                 <Send className="w-4 h-4" />
               </button>
             </form>
+            <p className="mt-2 text-[11px] text-gray-500">
+              AI-generated suggestions. Check figures against your calculation before using them in reports.
+            </p>
           </div>
         </div>
       )}

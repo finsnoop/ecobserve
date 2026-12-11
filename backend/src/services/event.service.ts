@@ -1,3 +1,4 @@
+import { calculateFootprint } from '../utils/footprint';
 import { query, transaction } from '../config/database';
 import { invalidateCachePattern, getCache, setCache } from '../config/redis';
 import { logger } from '../utils/logger';
@@ -10,6 +11,8 @@ export interface EventInput {
   endDate?: string;
   location?: string;
   attendeeCount?: number;
+  /** ISO 3166-1 alpha-2; selects the grid factor in detailed measurement. */
+  countryCode?: string;
   status?: string;
   isPublic?: boolean;
 }
@@ -45,15 +48,33 @@ export interface CostDataInput {
   results?: any;
 }
 
+/** Upper bound on one events list response. */
+export const MAX_EVENT_LIST = 2000;
+
 export async function getEvents(organizationId: string, filters?: any) {
   const cacheKey = `events:${organizationId}:${JSON.stringify(filters || {})}`;
   const cached = await getCache(cacheKey);
   if (cached) return cached;
 
-  let sql = `SELECT e.*, ecd.green_score, ec.total_savings
+  // Each event comes with its quick-estimate score and its latest detailed footprint (if any).
+  // Only the columns list screens use: the full row (descriptions, weather and benchmark JSON,
+  // monitoring fields) roughly doubled the payload and is available from GET /events/:id.
+  let sql = `SELECT e.id, e.name, e.event_type, e.category, e.status, e.start_date, e.end_date, e.event_date,
+                    e.location, e.country_code, e.attendee_count, e.client_id, e.created_at, e.updated_at,
+                    ecd.green_score, ecd.carbon_kg AS quick_carbon_kg, ec.total_savings,
+                    fp.mode AS latest_footprint_mode, fp.total_kg AS latest_footprint_kg,
+                    fp.per_attendee_kg AS latest_per_attendee_kg, fp.data_quality_score AS latest_data_quality,
+                    fp.created_at AS latest_footprint_at
              FROM events e
              LEFT JOIN event_carbon_data ecd ON e.id = ecd.event_id
              LEFT JOIN event_costs ec ON e.id = ec.event_id
+             LEFT JOIN LATERAL (
+               SELECT f.mode, f.total_kg, f.per_attendee_kg, f.data_quality_score, f.created_at
+               FROM event_footprints f
+               WHERE f.event_id = e.id
+               ORDER BY f.created_at DESC
+               LIMIT 1
+             ) fp ON true
              WHERE e.organization_id = $1`;
   const params: any[] = [organizationId];
   let paramIndex = 2;
@@ -65,10 +86,10 @@ export async function getEvents(organizationId: string, filters?: any) {
 
   sql += ' ORDER BY e.created_at DESC';
 
-  if (filters?.limit) {
-    sql += ` LIMIT $${paramIndex++}`;
-    params.push(filters.limit);
-  }
+  // Bounded: a junk or negative limit falls back to the cap instead of reaching SQL.
+  const limit = Number.isInteger(filters?.limit) && filters.limit > 0 ? Math.min(filters.limit, MAX_EVENT_LIST) : MAX_EVENT_LIST;
+  sql += ` LIMIT $${paramIndex++}`;
+  params.push(limit);
 
   const events = await query(sql, params);
   await setCache(cacheKey, events, 300);
@@ -95,13 +116,30 @@ export async function getEventById(eventId: string, organizationId: string) {
   return events[0] || null;
 }
 
-export async function createEvent(organizationId: string, userId: string, input: EventInput) {
+/** Thrown when creating the event would exceed the organisation's monthly plan limit. */
+export class EventLimitError extends Error {
+  constructor(public limit: number, public current: number) { super('Subscription limit reached'); }
+}
+
+/**
+ * Creates an event. When maxEventsPerMonth is given (not -1), the limit is checked inside the
+ * transaction under a per-organisation lock, so parallel requests cannot all pass the check.
+ */
+export async function createEvent(organizationId: string, userId: string, input: EventInput, maxEventsPerMonth?: number) {
   return transaction(async (client) => {
+    if (maxEventsPerMonth !== undefined && maxEventsPerMonth !== -1) {
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`event-limit:${organizationId}`]);
+      const counted = await client.query(
+        "SELECT COUNT(*)::int AS n FROM events WHERE organization_id = $1 AND created_at >= date_trunc('month', NOW())",
+        [organizationId]
+      );
+      if (counted.rows[0].n >= maxEventsPerMonth) throw new EventLimitError(maxEventsPerMonth, counted.rows[0].n);
+    }
     const result = await client.query(
-      `INSERT INTO events (organization_id, created_by, name, description, event_type, start_date, end_date, location, attendee_count, status, is_public)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      `INSERT INTO events (organization_id, created_by, name, description, event_type, start_date, end_date, location, attendee_count, status, is_public, country_code)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        RETURNING *`,
-      [organizationId, userId, input.name, input.description, input.eventType, input.startDate, input.endDate, input.location, input.attendeeCount || 0, input.status || 'draft', input.isPublic || false]
+      [organizationId, userId, input.name, input.description, input.eventType, input.startDate, input.endDate, input.location, input.attendeeCount || 0, input.status || 'draft', input.isPublic || false, input.countryCode || null]
     );
 
     await invalidateCachePattern(`events:${organizationId}:*`);
@@ -114,8 +152,8 @@ export async function updateEvent(eventId: string, organizationId: string, input
   const values: any[] = [];
   let paramIndex = 1;
 
-  const allowedFields = ['name', 'description', 'event_type', 'start_date', 'end_date', 'location', 'attendee_count', 'status', 'is_public'];
-  const inputMap: Record<string, string> = { eventType: 'event_type', startDate: 'start_date', endDate: 'end_date', attendeeCount: 'attendee_count', isPublic: 'is_public' };
+  const allowedFields = ['name', 'description', 'event_type', 'start_date', 'end_date', 'location', 'attendee_count', 'status', 'is_public', 'country_code'];
+  const inputMap: Record<string, string> = { eventType: 'event_type', startDate: 'start_date', endDate: 'end_date', attendeeCount: 'attendee_count', isPublic: 'is_public', countryCode: 'country_code' };
 
   for (const [key, value] of Object.entries(input)) {
     const dbField = inputMap[key] || key;
@@ -148,6 +186,9 @@ export async function deleteEvent(eventId: string, organizationId: string) {
   return result.length > 0;
 }
 
+/** The quick-estimate payload is missing a section; the caller should get 400, not 500. */
+export class CarbonInputError extends Error {}
+
 export async function saveCarbonData(eventId: string, data: CarbonDataInput) {
   // Support both old format and new format from frontend
   const venue = data.venue_inputs || data.venue;
@@ -155,16 +196,14 @@ export async function saveCarbonData(eventId: string, data: CarbonDataInput) {
   const transport = data.transport_inputs || data.transport;
   const materials = data.materials_inputs || data.materials;
 
-  // Handle results - can be nested or flat
-  const carbonKg = data.carbon_kg ?? data.results?.carbonKg ?? 0;
-  const waterLiters = data.water_liters ?? data.results?.waterLiters ?? 0;
-  const wasteKg = data.waste_kg ?? data.results?.wasteKg ?? 0;
-  const greenScore = data.green_score ?? data.results?.greenScore ?? 0;
-  const breakdown = data.breakdown ?? data.results?.breakdown ?? { venue: 0, fnb: 0, transport: 0, materials: 0 };
-
   if (!venue || !fnb || !transport || !materials) {
-    throw new Error('Missing required carbon data inputs');
+    throw new CarbonInputError('venue, fnb, transport and materials inputs are all required');
   }
+
+  // Results are always recomputed on the server from the inputs; client-supplied
+  // totals and scores are ignored so stored figures (and certificates) can be trusted.
+  const computed = calculateFootprint({ venue, fnb, transport, materials });
+  const { carbonKg, waterLiters, wasteKg, greenScore, breakdown } = computed;
 
   await query(
     `INSERT INTO event_carbon_data (event_id, venue_type, venue_size, venue_duration, venue_energy_source,

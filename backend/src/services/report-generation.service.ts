@@ -16,7 +16,7 @@ interface ExecutiveReport {
     total_carbon_footprint: number;
     carbon_reduction_achieved: number;
     cost_savings: number;
-    sdg_contributions: number;
+    sdg_contributions: number | null;
   };
   performance_highlights: string[];
   challenges_identified: string[];
@@ -120,7 +120,9 @@ class ReportGenerationService {
       SELECT 
         COUNT(*) as total_events,
         COALESCE(SUM(total_carbon), 0) as total_carbon,
-        COALESCE(SUM(carbon_offset), 0) as carbon_reduction,
+        (SELECT COALESCE(SUM(tons_purchased), 0) * 1000 FROM offset_purchases op
+          WHERE op.organization_id = $1 AND op.status = 'retired' AND op.registry_retirement_serial IS NOT NULL
+            AND op.retired_at::date BETWEEN $2 AND $3) as carbon_reduction,
         COALESCE(SUM(cost_savings), 0) as cost_savings,
         COUNT(DISTINCT event_type) as event_types
       FROM events
@@ -136,7 +138,7 @@ class ReportGenerationService {
       total_carbon: parseFloat(data.total_carbon),
       carbon_reduction: parseFloat(data.carbon_reduction),
       cost_savings: parseFloat(data.cost_savings) || 0,
-      sdg_count: 5, // Placeholder
+      sdg_count: null as number | null, // not measured; never report a placeholder
       event_types: parseInt(data.event_types),
       financial_data: {
         total_investment: 0,
@@ -155,20 +157,26 @@ Write a concise executive summary for a sustainability report for ${orgName}.
 Key Metrics:
 - Total Events: ${metrics.total_events}
 - Total Carbon Footprint: ${metrics.total_carbon} kg CO2e
-- Carbon Reduction: ${metrics.carbon_reduction} kg CO2e
-- Cost Savings: $${metrics.cost_savings}
+- Verified credits retired on a registry: ${metrics.carbon_reduction} kg CO2e (a climate contribution, not a reduction of the footprint)
+- Cost Savings (organisation currency): ${metrics.cost_savings}
 
 Performance:
-- Industry Percentile: ${dashboardData.performance.industry_benchmark.percentile}th
+- Benchmark: ${dashboardData.performance.industry_benchmark.benchmark_label || 'EcobServe reference band'}${dashboardData.performance.industry_benchmark.percentile !== null ? `; better than ${dashboardData.performance.industry_benchmark.percentile}% of comparable EcobServe events` : ''}
 - Performance Rating: ${dashboardData.performance.industry_benchmark.performance_rating}
 
 Write a professional 3-4 paragraph executive summary highlighting achievements, challenges, and future outlook.
+
+Accuracy rules (must follow):
+- Use only the figures given above. Do not invent numbers, percentages, rankings, benchmarks, sources, organisations, events, grants, URLs or dates.
+- If a figure is missing, say it was not measured rather than estimating it.
+- Never describe an event or organisation as carbon neutral, climate neutral or net zero.
+- Retired credits are a contribution, not a reduction of the measured footprint.
 `;
 
     try {
       return await openaiService.complete(prompt, 'You are an expert sustainability report writer for corporate executives.');
     } catch (error) {
-      return `${orgName} has successfully managed ${metrics.total_events} sustainable events during this period, achieving a total carbon footprint of ${metrics.total_carbon} kg CO2e with ${metrics.carbon_reduction} kg CO2e in carbon offsets.`;
+      return `${orgName} measured ${metrics.total_events} events during this period, with a total measured footprint of ${metrics.total_carbon} kg CO2e${metrics.carbon_reduction > 0 ? `, and retired ${metrics.carbon_reduction} kg CO2e of verified credits as a climate contribution` : ''}.`;
     }
   }
 
@@ -204,12 +212,12 @@ Provide actionable, strategic recommendations in JSON array format: ["recommenda
   private extractHighlights(metrics: any, dashboardData: any): string[] {
     const highlights: string[] = [];
 
-    if (dashboardData.performance.industry_benchmark.percentile > 70) {
-      highlights.push(`Performing in the top ${100 - dashboardData.performance.industry_benchmark.percentile}% of industry`);
+    if (dashboardData.performance.industry_benchmark.percentile !== null && dashboardData.performance.industry_benchmark.percentile > 70) {
+      highlights.push(`Lower emissions per attendee than ${dashboardData.performance.industry_benchmark.percentile}% of comparable EcobServe events`);
     }
 
     if (metrics.carbon_reduction > 0) {
-      highlights.push(`Achieved ${metrics.carbon_reduction} kg CO2e in carbon offsets`);
+      highlights.push(`Retired ${metrics.carbon_reduction} kg CO2e of verified credits (registry serials on file)`);
     }
 
     return highlights;

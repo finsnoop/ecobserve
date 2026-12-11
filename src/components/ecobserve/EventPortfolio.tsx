@@ -37,13 +37,13 @@ const EventPortfolio: React.FC = () => {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-teal-100 text-teal-700 rounded-full text-sm font-medium mb-4">
             <Award className="w-4 h-4" />
-            Success Stories
+            Your events
           </div>
           <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
             Event Portfolio
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            Real events that made a real difference. Explore case studies from our community of sustainable event planners.
+            Your organisation's measured events, with their scores and footprints.
           </p>
         </div>
 
@@ -130,7 +130,7 @@ const EventPortfolio: React.FC = () => {
                 <div className="flex items-center gap-2 p-3 bg-emerald-50 rounded-xl mb-4">
                   <Leaf className="w-4 h-4 text-emerald-600" />
                   <span className="text-sm font-semibold text-emerald-700">
-                    {maskValue(Math.round(convertValue(event.carbonSaved, 'weight')).toLocaleString())} {getUnit('weight')} CO₂ saved
+                    {maskValue(Math.round(convertValue(event.carbonKg, 'weight')).toLocaleString())} {getUnit('weight')} CO₂e measured
                   </span>
                 </div>
 
@@ -168,9 +168,9 @@ const EventPortfolio: React.FC = () => {
             </div>
             <div>
               <div className="text-3xl font-bold">
-                {maskValue(Math.round(convertValue(events.reduce((a, e) => a + e.carbonSaved, 0), 'weight')).toLocaleString())}
+                {maskValue(Math.round(convertValue(events.reduce((a, e) => a + e.carbonKg, 0), 'weight')).toLocaleString())}
               </div>
-              <div className="text-emerald-200 text-sm mt-1">{getUnit('weight')} CO₂ Saved</div>
+              <div className="text-emerald-200 text-sm mt-1">{getUnit('weight')} CO₂e measured</div>
             </div>
             <div>
               <div className="text-3xl font-bold">
@@ -226,14 +226,11 @@ const EventPortfolio: React.FC = () => {
               <div className="bg-emerald-50 rounded-xl p-5 border border-emerald-200">
                 <div className="flex items-center gap-2 mb-2">
                   <TrendingDown className="w-5 h-5 text-emerald-600" />
-                  <span className="font-semibold text-emerald-800">Carbon Savings</span>
+                  <span className="font-semibold text-emerald-800">Measured footprint</span>
                 </div>
                 <div className="text-3xl font-bold text-emerald-700">
-                  {maskValue(Math.round(convertValue(selectedEvent.carbonSaved, 'weight')).toLocaleString())} {getUnit('weight')} CO₂
+                  {maskValue(Math.round(convertValue(selectedEvent.carbonKg, 'weight')).toLocaleString())} {getUnit('weight')} CO₂e
                 </div>
-                <p className="text-sm text-emerald-600 mt-1">
-                  Equivalent to planting {maskValue(Math.round(selectedEvent.carbonSaved / 22))} trees
-                </p>
               </div>
 
               <div>
@@ -254,7 +251,7 @@ const EventPortfolio: React.FC = () => {
                 onClick={() => setSelectedEvent(null)}
                 className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:from-emerald-700 hover:to-teal-700 transition-all"
               >
-                Close Case Study
+                Close
               </button>
             </div>
           </div>

@@ -2,11 +2,12 @@ import { Router } from 'express';
 import * as costController from '../controllers/cost.controller';
 import { authenticate, requireOrganization, optionalAuth } from '../middleware/auth';
 import { loadUserPermissions, requirePermission } from '../middleware/rbac';
+import { uuidParams } from '../middleware/params';
 
-const router = Router();
+const router = uuidParams(Router());
 
 // Public route for calculating costs (preview/demo mode)
-router.post('/calculate', costController.calculateCosts);
+router.post('/calculate', costController.calculateCostsValidation, costController.calculateCosts);
 
 // Protected routes
 router.use(authenticate);

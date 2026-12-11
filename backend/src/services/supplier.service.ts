@@ -21,7 +21,7 @@ interface Supplier {
  */
 export async function getSuppliersByCategory(category: string, minCarbonScore?: number): Promise<Supplier[]> {
   try {
-    let sql = 'SELECT * FROM suppliers WHERE category = $1';
+    let sql = 'SELECT * FROM suppliers WHERE category = $1 AND is_listed IS NOT FALSE';
     const params: any[] = [category];
 
     if (minCarbonScore) {
@@ -46,7 +46,7 @@ export async function getSuppliersByCategory(category: string, minCarbonScore?: 
 export async function searchSuppliers(searchTerm: string, category?: string): Promise<Supplier[]> {
   try {
     let sql = `SELECT * FROM suppliers 
-               WHERE (name ILIKE $1 OR description ILIKE $1)`;
+               WHERE (name ILIKE $1 OR description ILIKE $1) AND is_listed IS NOT FALSE`;
     const params: any[] = [`%${searchTerm}%`];
 
     if (category) {
@@ -69,7 +69,7 @@ export async function searchSuppliers(searchTerm: string, category?: string): Pr
  * Add supplier to event
  */
 export async function addSupplierToEvent(
-  eventId: number,
+  eventId: string,
   supplierId: number,
   category: string,
   costZar?: number,
@@ -95,7 +95,7 @@ export async function addSupplierToEvent(
 /**
  * Get suppliers for an event
  */
-export async function getEventSuppliers(eventId: number): Promise<any[]> {
+export async function getEventSuppliers(eventId: string, organizationId: string): Promise<any[]> {
   try {
     const suppliers = await query(
       `SELECT 
@@ -107,9 +107,10 @@ export async function getEventSuppliers(eventId: number): Promise<any[]> {
         s.location
       FROM event_suppliers es
       JOIN suppliers s ON es.supplier_id = s.id
-      WHERE es.event_id = $1
+      JOIN events e ON e.id = es.event_id
+      WHERE es.event_id = $1 AND e.organization_id = $2
       ORDER BY s.carbon_score DESC`,
-      [eventId]
+      [eventId, organizationId]
     );
 
     return suppliers;
@@ -124,90 +125,8 @@ export async function getEventSuppliers(eventId: number): Promise<any[]> {
  * Seed initial suppliers
  */
 export async function seedSuppliers(): Promise<void> {
-  const suppliers: Supplier[] = [
-    // Venues
-    {
-      name: 'The Green Venue',
-      category: 'venue',
-      location: 'Cape Town, Western Cape',
-      carbonScore: 92,
-      sustainabilityRating: 'A+',
-      certifications: ['ISO 14001', 'Green Building Council SA'],
-      contactEmail: 'info@greenvenue.co.za',
-      websiteUrl: 'https://greenvenue.co.za',
-      description: '100% solar-powered event venue with rainwater harvesting',
-      isVerified: true
-    },
-    {
-      name: 'Eco Conference Center',
-      category: 'venue',
-      location: 'Johannesburg, Gauteng',
-      carbonScore: 88,
-      sustainabilityRating: 'A',
-      certifications: ['ISO 14001', 'LEED Gold'],
-      contactEmail: 'bookings@ecoconf.co.za',
-      description: 'Energy-efficient venue with waste-to-energy systems',
-      isVerified: true
-    },
-    // Catering
-    {
-      name: 'Plant-Based Catering Co',
-      category: 'catering',
-      location: 'Durban, KwaZulu-Natal',
-      carbonScore: 95,
-      sustainabilityRating: 'A+',
-      certifications: ['Organic SA', 'Fair Trade'],
-      contactEmail: 'hello@plantbasedcatering.co.za',
-      description: '100% plant-based menus using local organic ingredients',
-      isVerified: true
-    },
-    {
-      name: 'Sustainable Events Catering',
-      category: 'catering',
-      location: 'Pretoria, Gauteng',
-      carbonScore: 85,
-      sustainabilityRating: 'A',
-      certifications: ['ISO 22000'],
-      contactEmail: 'info@sustainablecatering.co.za',
-      description: 'Zero-waste catering with compostable packaging',
-      isVerified: true
-    },
-    // Transport
-    {
-      name: 'Green Fleet Shuttles',
-      category: 'transport',
-      location: 'Cape Town, Western Cape',
-      carbonScore: 90,
-      sustainabilityRating: 'A+',
-      certifications: ['Carbon Neutral Certified'],
-      contactEmail: 'bookings@greenfleet.co.za',
-      description: 'Electric and hybrid vehicle fleet for event transport',
-      isVerified: true
-    }
-  ];
-
-  for (const supplier of suppliers) {
-    await query(
-      `INSERT INTO suppliers (
-        name, category, location, carbon_score, sustainability_rating, certifications,
-        contact_email, website_url, description, is_verified
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-      ON CONFLICT DO NOTHING`,
-      [
-        supplier.name,
-        supplier.category,
-        supplier.location,
-        supplier.carbonScore,
-        supplier.sustainabilityRating,
-        supplier.certifications,
-        supplier.contactEmail,
-        supplier.websiteUrl,
-        supplier.description,
-        supplier.isVerified
-      ]
-    );
-  }
-
-  logger.info('Suppliers seeded');
+  // The directory only lists real suppliers whose certifications have evidence on file
+  // (certification_evidence_url). Add them through an admin script, not a seed of examples.
+  logger.info('Supplier seed skipped: suppliers are added individually with certification evidence.');
 }
 

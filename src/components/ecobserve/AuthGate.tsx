@@ -1,3 +1,4 @@
+import { getPlanIcon } from '@/lib/planIcons';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Sparkles, ArrowRight, Crown, Zap } from 'lucide-react';
@@ -41,10 +42,10 @@ const AuthGate: React.FC<AuthGateProps> = ({
 
   // Get tier information for display
   const tierInfo = {
-    explorer: { name: 'Explorer', price: 'Free', icon: Sparkles, color: 'emerald' },
-    planner: { name: 'Planner', price: 'R499/mo', icon: Zap, color: 'emerald' },
-    impact: { name: 'Impact Leader', price: 'R1,999/mo', icon: Crown, color: 'purple' },
-    enterprise: { name: 'Enterprise', price: 'Custom', icon: Sparkles, color: 'blue' },
+    explorer: { name: 'Explorer', price: 'Free', icon: getPlanIcon('explorer'), color: 'emerald' },
+    planner: { name: 'Planner', price: 'R499/mo', icon: getPlanIcon('planner'), color: 'emerald' },
+    impact: { name: 'Impact Leader', price: 'R1,999/mo', icon: getPlanIcon('impact'), color: 'purple' },
+    enterprise: { name: 'Enterprise', price: 'Custom', icon: getPlanIcon('enterprise'), color: 'blue' },
   };
 
   const requiredTierInfo = tierInfo[requiredTier as keyof typeof tierInfo] || tierInfo.planner;
@@ -116,68 +117,21 @@ const AuthGate: React.FC<AuthGateProps> = ({
     );
   }
 
-  // Show login/register CTA for unauthenticated users
+  // Keep discovery concise; the full feature opens after sign-in.
   return (
-    <section className="py-16 px-4 bg-gradient-to-br from-gray-50 to-emerald-50/30">
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-3xl shadow-xl border border-emerald-100 overflow-hidden">
-          {/* Tier badge */}
-          <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-3 flex items-center justify-center gap-2">
-            <TierIcon className="w-5 h-5 text-white" />
-            <span className="text-white font-semibold">{requiredTierInfo.name} Tier Feature</span>
-          </div>
-          
-          <div className="p-8 md:p-12 text-center">
-            {/* Lock icon */}
-            <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-emerald-100 to-teal-100 rounded-full flex items-center justify-center">
-              <Lock className="w-10 h-10 text-emerald-600" />
-            </div>
-            
-            {/* Feature name */}
-            <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
-              {feature}
-            </h3>
-            
-            {/* Description */}
-            <p className="text-gray-600 text-lg mb-8 max-w-xl mx-auto">
-              {description || (<>Sign in to unlock {feature} and get the most out of Eco<span className="italic font-light text-blue-400">b</span>Serve's sustainability tools.</>)}
-            </p>
-            
-            {/* Benefits */}
-            <div className="grid md:grid-cols-3 gap-4 mb-8">
-              {[
-                { title: 'Save Money', desc: 'Calculate real cost savings from sustainable choices' },
-                { title: 'Track Progress', desc: 'Monitor your events\' environmental impact over time' },
-                { title: 'Get Certified', desc: 'Earn green scores and shareable certificates' },
-              ].map((benefit, i) => (
-                <div key={i} className="p-4 bg-emerald-50/50 rounded-xl">
-                  <h4 className="font-semibold text-gray-900 mb-1">{benefit.title}</h4>
-                  <p className="text-sm text-gray-600">{benefit.desc}</p>
-                </div>
-              ))}
-            </div>
-            
-            {/* CTA buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <button
-                onClick={() => navigate('/register')}
-                className="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:from-emerald-700 hover:to-teal-700 transition-all shadow-lg shadow-emerald-200 flex items-center justify-center gap-2"
-              >
-                Create Free Account
-                <ArrowRight className="w-5 h-5" />
-              </button>
-              <button
-                onClick={() => navigate('/login')}
-                className="w-full sm:w-auto px-8 py-3 border-2 border-emerald-600 text-emerald-700 rounded-xl font-semibold hover:bg-emerald-50 transition-all"
-              >
-                Sign In
-              </button>
-            </div>
-            
-            <p className="mt-6 text-sm text-gray-500">
-              Already have an account? <button onClick={() => navigate('/login')} className="text-emerald-600 font-medium hover:underline">Sign in here</button>
-            </p>
-          </div>
+    <section className="eco-gate py-10 px-4">
+      <div className="eco-gate-panel max-w-7xl mx-auto">
+        <div className="eco-icon"><TierIcon className="w-5 h-5" aria-hidden="true" /></div>
+        <div className="eco-gate-copy">
+          <span className="eco-eyebrow">{requiredTierInfo.name} / {requiredTierInfo.price}</span>
+          <h3 className="text-xl font-medium text-gray-900 mt-2 mb-2">{feature}</h3>
+          <p className="text-gray-600 text-sm leading-relaxed max-w-2xl">{description || `Discover ${feature} with the ${requiredTierInfo.name} plan.`}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button onClick={() => navigate('/register')} className="eco-secondary whitespace-nowrap">
+            {requiredTier === 'explorer' ? 'Start free' : 'Create Free Account'}<ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <button onClick={() => navigate('/login')} className="eco-guide-link whitespace-nowrap">Sign In</button>
         </div>
       </div>
     </section>
@@ -185,4 +139,3 @@ const AuthGate: React.FC<AuthGateProps> = ({
 };
 
 export default AuthGate;
-

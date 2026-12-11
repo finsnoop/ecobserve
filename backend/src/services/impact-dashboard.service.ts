@@ -1,5 +1,6 @@
 import { pool } from '../config/database';
 import logger from '../utils/logger';
+import { getBenchmark, shareWorseThan } from './benchmark.service';
 import weatherService from './weather.service';
 import aiResearchService from './ai-research.service';
 
@@ -41,7 +42,10 @@ interface DashboardMetrics {
       your_average: number;
       industry_average: number;
       performance_rating: 'excellent' | 'good' | 'average' | 'needs_improvement';
-      percentile: number;
+      percentile: number | null;
+      benchmark_basis?: 'platform' | 'reference';
+      benchmark_label?: string;
+      benchmark_sample_size?: number;
     };
     sdg_alignment: Array<{
       sdg_number: number;
@@ -239,39 +243,16 @@ class ImpactDashboardService {
 
     const your_average = parseFloat(avgResult.rows[0]?.your_average || '0');
 
-    // Get industry benchmark from database (if available) or use calculated average from all orgs
-    const industryResult = await pool.query(`
-      SELECT
-        CASE
-          WHEN SUM(attendees) > 0 THEN SUM(total_carbon) / SUM(attendees)
-          ELSE 62.5
-        END as industry_average
-      FROM events
-      WHERE deleted_at IS NULL AND attendees > 0
-    `);
-
-    const industry_average = parseFloat(industryResult.rows[0]?.industry_average || '62.5');
-
-    // Calculate performance rating
-    let performance_rating: 'excellent' | 'good' | 'average' | 'needs_improvement' = 'average';
-    let percentile = 50;
-
-    if (your_average > 0 && industry_average > 0) {
-      const ratio = your_average / industry_average;
-      if (ratio <= 0.5) {
-        performance_rating = 'excellent';
-        percentile = 90;
-      } else if (ratio <= 0.8) {
-        performance_rating = 'good';
-        percentile = 75;
-      } else if (ratio <= 1.2) {
-        performance_rating = 'average';
-        percentile = 50;
-      } else {
-        performance_rating = 'needs_improvement';
-        percentile = 25;
-      }
-    }
+    // Benchmark: median of real EcobServe events when there are enough, else the labelled
+    // EcobServe reference band. A percentile is only reported when computed from real data.
+    const bm = await getBenchmark();
+    const industry_average = bm.typical;
+    const ratio = your_average > 0 && industry_average > 0 ? your_average / industry_average : null;
+    const performance_rating: 'excellent' | 'good' | 'average' | 'needs_improvement' =
+      ratio === null ? 'average' : ratio <= 0.5 ? 'excellent' : ratio <= 0.8 ? 'good' : ratio <= 1.2 ? 'average' : 'needs_improvement';
+    const percentile: number | null = bm.basis === 'platform' && bm.values && your_average > 0
+      ? shareWorseThan(bm.values, your_average)
+      : null;
 
     // Get SDG alignment from events table
     const sdgResult = await pool.query(`
@@ -300,6 +281,9 @@ class ImpactDashboardService {
         industry_average,
         performance_rating,
         percentile,
+        benchmark_basis: bm.basis,
+        benchmark_label: bm.label,
+        benchmark_sample_size: bm.sampleSize,
       },
       sdg_alignment,
     };

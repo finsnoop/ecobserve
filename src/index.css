@@ -7,44 +7,44 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 41 30% 89%;
+    --foreground: 140 14% 15%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 42 40% 96%;
+    --card-foreground: 140 14% 15%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 42 40% 96%;
+    --popover-foreground: 140 14% 15%;
 
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 141 28% 20%;
+    --primary-foreground: 43 40% 97%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 42 26% 84%;
+    --secondary-foreground: 140 14% 18%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 42 24% 84%;
+    --muted-foreground: 120 6% 40%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 66 22% 82%;
+    --accent-foreground: 140 14% 18%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221 83% 53%;
+    --border: 42 16% 76%;
+    --input: 42 16% 76%;
+    --ring: 141 28% 20%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 220 23% 95%;
-    --sidebar-foreground: 215 25% 27%;
-    --sidebar-primary: 221 83% 53%;
+    --sidebar-background: 42 26% 86%;
+    --sidebar-foreground: 140 12% 22%;
+    --sidebar-primary: 141 28% 20%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 90%;
-    --sidebar-accent-foreground: 215 25% 27%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 221 83% 53%;
+    --sidebar-accent: 66 22% 85%;
+    --sidebar-accent-foreground: 140 12% 22%;
+    --sidebar-border: 42 18% 82%;
+    --sidebar-ring: 141 26% 30%;
   }
 
   .dark {
@@ -86,13 +86,13 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
-  /* Emerald Theme (Default - sustainability green) */
+  /* Forest Theme (default, brand forest green) */
   .theme-emerald {
-    --primary: 160 84% 39%;
+    --primary: 141 28% 20%;
     --primary-foreground: 0 0% 100%;
-    --ring: 160 84% 39%;
-    --sidebar-primary: 160 84% 39%;
-    --sidebar-ring: 160 84% 39%;
+    --ring: 141 28% 20%;
+    --sidebar-primary: 141 28% 20%;
+    --sidebar-ring: 141 26% 25%;
   }
 
   /* Blue Theme (Professional ocean blue) */
