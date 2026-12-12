@@ -1,4 +1,5 @@
 import React from 'react';
+import { WORKSPACE_PATHS } from "@/lib/workspaceRoutes";
 import './components/experience/experience.css';
 import './components/marketing/marketing.css';
 import { Toaster } from "@/components/ui/toaster";
@@ -81,6 +82,7 @@ const App = () => (
                   <RouteShell>
                   <Routes>
                     <Route path="/" element={<Index />} />
+                    {WORKSPACE_PATHS.map((p) => <Route key={p} path={p} element={<Index />} />)}
                     <Route path="/how-it-works" element={<HowItWorks />} />
                     <Route path="/product" element={<Product />} />
                     <Route path="/solutions" element={<Solutions />} />

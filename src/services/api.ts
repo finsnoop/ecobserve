@@ -10,6 +10,8 @@ export const API_BASE = API_URL;
 interface ApiResponse<T> {
   data?: T;
   error?: string;
+  /** Machine-readable reason, e.g. 'upgrade_required' when the plan does not include the feature. */
+  code?: string;
 }
 
 let accessToken: string | null = null;
@@ -112,7 +114,8 @@ async function apiFetch<T>(
         }
         clearAuth();
       }
-      return { error: data.error || 'Request failed' };
+      // Plan and limit responses carry a readable message ("…included in the Planner plan. Upgrade…").
+      return { error: (response.status === 403 && data.message) || data.error || 'Request failed', code: data.code };
     }
 
     return { data };
@@ -505,7 +508,7 @@ export async function downloadAuthenticated(endpoint: string, fallbackName: stri
     if (res.status === 401 && (await refreshToken())) res = await doFetch();
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      return body.error || body.message || 'Download failed';
+      return (res.status === 403 && body.message) || body.error || body.message || 'Download failed';
     }
     const blob = await res.blob();
     const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || fallbackName;

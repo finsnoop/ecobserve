@@ -1,7 +1,7 @@
 import { useTour } from '@/contexts/TourContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSettings } from '@/contexts/SettingsContext';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './ecobserve/ecobserve.css';
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { calculateFootprintV2, type V2Inputs } from '@shared/footprint-v2';
@@ -19,6 +19,7 @@ import { Notice } from './app/ui';
 import { emptyInputs } from './footprint/FootprintForm';
 import { CalculatorPanel, CertificatePanel, CostsPanel, LeversPanel, PlanPanel, ResultsPanel, SavePanel } from './workspace/Panels';
 import { useWorkspace, stageForSection, Tier } from '@/lib/journey';
+import { pathForSection, resolveSection, sectionForPath } from '@/lib/workspaceRoutes';
 
 /** Topbar titles for the workspace tools. */
 const SECTION_TITLE: Record<string, string> = {
@@ -27,19 +28,16 @@ const SECTION_TITLE: Record<string, string> = {
   score: 'Certificates',
 };
 
-/** Old section ids that now live elsewhere. */
-const ALIAS: Record<string, string> = { recommendations: 'alternatives', portfolio: 'myevents' };
-
-const SECTIONS = ['hero', 'features', 'preassessment', 'save', 'calculator', 'costsavings', 'dashboard', 'myevents', 'alternatives', 'score'];
-
 const AppLayout: React.FC = () => {
-  const { hash } = useLocation();
+  const { pathname, hash } = useLocation();
+  const navigate = useNavigate();
   const { isAuthenticated, user, organization, subscriptionTier } = useAuth();
   const { settings } = useSettings();
   const tier = subscriptionTier as Tier;
   const ws = useWorkspace(isAuthenticated, `${user?.id || 'guest'}:${organization?.id || ''}`);
   const { isRunning: isTourRunning } = useTour();
-  const [activeSection, setActiveSection] = useState('hero');
+  // The URL decides which tool is open: /calculator, /events, /results…
+  const activeSection: string = sectionForPath(pathname);
   const [myEventsKey, setMyEventsKey] = useState(0);
   const heroRef = useRef<HTMLDivElement>(null);
   const featuresRef = useRef<HTMLDivElement>(null);
@@ -51,14 +49,14 @@ const AppLayout: React.FC = () => {
   const progress = ws.progress;
 
   const handleNavigate = (target: string) => {
-    let section = ALIAS[target] || target;
-    if (isAuthenticated && section === 'features') section = 'hero';
-    setActiveSection(section);
-    if (section === 'hero' && window.location.hash) window.history.replaceState(null, '', window.location.pathname);
-    if (isAuthenticated) return;
-    // Signed-out visitors see the marketing page; app-only sections fall back to the platform overview.
-    const el = (section === 'hero' ? heroRef : featuresRef).current;
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+    if (!isAuthenticated) {
+      // Signed-out visitors see the marketing page (see pages/Index); scroll within it.
+      const el = (target === 'hero' ? heroRef : featuresRef).current;
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+      return;
+    }
+    const path = pathForSection(target);
+    if (path !== pathname || hash) navigate(path);
   };
 
   useEffect(() => {
@@ -74,11 +72,11 @@ const AppLayout: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSection, isAuthenticated, hasInputs, ws.loaded]);
 
-  // Open the section named in the URL hash (e.g. links from other pages to /#calculator).
+  // Older links used /#calculator: send them to the section's own address.
   useEffect(() => {
-    const section = ALIAS[hash.slice(1)] || hash.slice(1);
-    if (SECTIONS.includes(section)) setActiveSection(section);
-  }, [hash]);
+    const section = hash ? resolveSection(hash.slice(1)) : undefined;
+    if (section) navigate(pathForSection(section), { replace: true });
+  }, [hash, navigate]);
 
   const startNewEvent = () => {
     ws.reset();
@@ -112,7 +110,7 @@ const AppLayout: React.FC = () => {
   const currency = ws.state.costs?.currency || settings?.currencyCode || 'USD';
 
   return (
-    <AppShell active={activeSection} title={SECTION_TITLE[activeSection] || 'Workspace'} onSection={handleNavigate} onNewEstimate={startNewEvent}>
+    <AppShell active={activeSection} title={SECTION_TITLE[activeSection] || 'Workspace'} onNewEstimate={startNewEvent}>
       <div ref={heroRef} hidden={!showOverview}>
         <Overview progress={progress} onNavigate={handleNavigate} onNewEstimate={startNewEvent} estimate={result} />
       </div>

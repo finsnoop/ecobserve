@@ -24,7 +24,7 @@ const AuthGate: React.FC<AuthGateProps> = ({
   description,
   requiredTier = 'planner' // Default to planner tier
 }) => {
-  const { isAuthenticated, isLoading, subscriptionTier, canAccessFeature } = useAuth();
+  const { isAuthenticated, isLoading, subscriptionTier, canAccessFeature, planEnded } = useAuth();
   const navigate = useNavigate();
 
   if (isLoading) {
@@ -60,7 +60,7 @@ const AuthGate: React.FC<AuthGateProps> = ({
             {/* Upgrade badge */}
             <div className="bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-3 flex items-center justify-center gap-2">
               <Crown className="w-5 h-5 text-white" />
-              <span className="text-white font-semibold">Upgrade Required</span>
+              <span className="text-white font-semibold">Upgrade your plan</span>
             </div>
 
             <div className="p-8 md:p-12 text-center">
@@ -68,6 +68,11 @@ const AuthGate: React.FC<AuthGateProps> = ({
               <div className="mb-4">
                 <p className="text-sm text-gray-600 mb-2">Your current plan:</p>
                 <SubscriptionBadge tier={subscriptionTier} size="md" />
+                {planEnded && (
+                  <p className="text-sm text-gray-500 mt-2">
+                    Your {tierInfo[planEnded.tier]?.name || planEnded.tier} plan ended on {new Date(planEnded.at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}.
+                  </p>
+                )}
               </div>
 
               {/* Lock icon */}
@@ -82,7 +87,7 @@ const AuthGate: React.FC<AuthGateProps> = ({
 
               {/* Description */}
               <p className="text-gray-600 text-lg mb-6 max-w-xl mx-auto">
-                {description || `This feature requires the ${requiredTierInfo.name} plan or higher.`}
+                {description || `This feature is included in the ${requiredTierInfo.name} plan and above.`}
               </p>
 
               {/* Required tier info */}
@@ -103,7 +108,7 @@ const AuthGate: React.FC<AuthGateProps> = ({
                 className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg shadow-purple-200 flex items-center justify-center gap-2 mx-auto"
               >
                 <Crown className="w-5 h-5" />
-                Upgrade Now
+                Upgrade your plan
                 <ArrowRight className="w-5 h-5" />
               </button>
 

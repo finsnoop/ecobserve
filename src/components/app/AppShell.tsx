@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { BrandMark } from '@/components/ecobserve/BrandLogo';
 import Settings from '@/components/ecobserve/Settings';
 import { TIER_LABEL, Tier } from '@/lib/journey';
+import { pathForSection } from '@/lib/workspaceRoutes';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -58,14 +59,12 @@ interface AppShellProps {
   active: string;
   /** Topbar title. */
   title: string;
-  /** Workspace tools on `/` switch panels in place; elsewhere they link to `/#section`. */
-  onSection?: (section: string) => void;
   /** Topbar primary action ("New calculation"). */
   onNewEstimate?: () => void;
   children: React.ReactNode;
 }
 
-const AppShell: React.FC<AppShellProps> = ({ active, title, onSection, onNewEstimate, children }) => {
+const AppShell: React.FC<AppShellProps> = ({ active, title, onNewEstimate, children }) => {
   const { user, organization, subscriptionTier, canAccessFeature, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -84,18 +83,16 @@ const AppShell: React.FC<AppShellProps> = ({ active, title, onSection, onNewEsti
 
   const go = (item: NavItem) => {
     setOpen(false);
-    if (item.to) { navigate(item.to); return; }
-    if (onSection && pathname === '/') { onSection(item.section!); return; }
-    navigate(item.section === 'hero' ? '/' : `/#${item.section}`);
+    navigate(item.to ?? pathForSection(item.section!));
   };
-  const newEstimate = () => (onNewEstimate ? onNewEstimate() : navigate('/#calculator'));
+  const newEstimate = () => (onNewEstimate ? onNewEstimate() : navigate(pathForSection('calculator')));
   const signOut = async () => { await logout(); navigate('/'); };
 
   return (
     <div className="app">
       <aside className="app-sidebar" data-open={open} aria-label="Sidebar" id="app-sidebar">
         <div className="app-sidebar__brand">
-          <Link to="/" className="app-brand" aria-label="EcobServe overview" data-tour="navbar-logo" onClick={() => onSection?.('hero')}>
+          <Link to="/" className="app-brand" aria-label="EcobServe overview" data-tour="navbar-logo">
             <BrandMark /><span><b>eco</b><i>b</i>serve</span>
           </Link>
           <Button variant="ghost" icon className="app-menu-btn" style={{ marginLeft: 'auto' }} aria-label="Close menu" onClick={() => setOpen(false)}><X /></Button>

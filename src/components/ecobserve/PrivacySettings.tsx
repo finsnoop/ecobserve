@@ -77,8 +77,8 @@ const PrivacySettings: React.FC = () => {
     setLogError(null);
     const res = await privacyApi.getAuditLog();
     if (res.data) setLog(res.data);
-    else setLogError(res.error === 'Subscription tier required' || res.error === 'Role required'
-      ? 'The activity log is available to organisation owners and admins on Impact Leader and Enterprise plans.'
+    else setLogError(res.error === 'Role required'
+      ? 'The activity log is available to organisation owners and admins.'
       : res.error || 'Could not load the activity log');
   };
 

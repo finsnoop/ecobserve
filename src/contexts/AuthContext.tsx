@@ -37,6 +37,8 @@ interface AuthContextType {
   subscriptionTier: 'explorer' | 'planner' | 'impact' | 'enterprise';
   hasFeature: (feature: string) => boolean;
   canAccessFeature: (requiredTier: 'explorer' | 'planner' | 'impact' | 'enterprise') => boolean;
+  /** Set when a paid plan's period has ended (the organisation is on Explorer until it upgrades). */
+  planEnded: { tier: 'explorer' | 'planner' | 'impact' | 'enterprise'; at: string } | null;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   register: (email: string, password: string, firstName?: string, lastName?: string, organizationName?: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
@@ -176,8 +178,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.location.reload();
   };
 
-  // Get current subscription tier
-  const subscriptionTier = organization?.subscriptionTier || 'explorer';
+  // The plan in force now. A paid plan whose period has ended counts as Explorer (the API
+  // applies the same rule), so locked features show "upgrade" instead of failing.
+  const savedTier = organization?.subscriptionTier || 'explorer';
+  const endedAt = organization?.subscriptionExpiresAt && savedTier !== 'explorer' && new Date(organization.subscriptionExpiresAt) < new Date()
+    ? organization.subscriptionExpiresAt : null;
+  const subscriptionTier = endedAt ? 'explorer' : savedTier;
+  const planEnded = endedAt ? { tier: savedTier, at: endedAt } : null;
 
   // Check if user has access to a specific feature
   const hasFeature = useCallback((feature: string): boolean => {
@@ -199,6 +206,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated: checkAuth() && !!user,
     isLoading,
     subscriptionTier,
+    planEnded,
     hasFeature,
     canAccessFeature,
     login,

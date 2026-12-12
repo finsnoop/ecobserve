@@ -378,7 +378,7 @@ export const PlanPanel: React.FC<{ onCreated: (event: { id: string; name: string
           {error && <div style={{ marginTop: 12 }}><Notice tone="amber" icon={AlertTriangle}>{error}</Notice></div>}
         </form>
       </Card>
-      <p className="app-muted app-small" style={{ marginTop: 12 }}>Already have the event? Find it under <Link className="app-link" to="/#myevents">Events</Link>.</p>
+      <p className="app-muted app-small" style={{ marginTop: 12 }}>Already have the event? Find it under <Link className="app-link" to="/events">Events</Link>.</p>
     </div>
   );
 };

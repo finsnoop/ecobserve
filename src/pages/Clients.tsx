@@ -20,7 +20,7 @@ const Clients: React.FC = () => {
   const load = useCallback(async () => {
     const r = await clientsApi.list();
     if (r.data) setClients(r.data.clients);
-    else setError(/tier/i.test(r.error || '') ? 'Client workspaces are available on Impact Leader and Enterprise plans.' : r.error || 'Could not load clients');
+    else setError(r.error || 'Could not load clients');
   }, []);
 
   useEffect(() => {
