@@ -8,28 +8,29 @@ import { eventBelongsToOrg } from '../utils/ownership';
 import { audit } from '../utils/audit';
 import { logger } from '../utils/logger';
 import { uuidParams } from '../middleware/params';
+import { loadUserPermissions, requirePermission } from '../middleware/rbac';
 
 /** Detailed measurement (methodology v2). Planner tier and above. */
 const router = uuidParams(Router());
-router.use(authenticate, requireOrganization, requireSubscription('planner'));
+router.use(authenticate, loadUserPermissions, requireOrganization, requireSubscription('planner'));
 
-router.post('/events/:eventId/footprints', c.saveFootprint);
-router.get('/events/:eventId/footprints', c.listFootprints);
-router.get('/events/:eventId/compare', c.compare);
-router.get('/footprints/:footprintId', c.getFootprint);
+router.post('/events/:eventId/footprints', requirePermission('event:update'), c.saveFootprint);
+router.get('/events/:eventId/footprints', requirePermission('event:read'), c.listFootprints);
+router.get('/events/:eventId/compare', requirePermission('event:read'), c.compare);
+router.get('/footprints/:footprintId', requirePermission('event:read'), c.getFootprint);
 
-router.post('/events/:eventId/survey', c.createSurvey);
-router.get('/events/:eventId/survey', c.surveySummary);
-router.patch('/events/:eventId/survey', c.setSurveyOpen);
-router.post('/events/:eventId/survey/import', c.importSurvey);
-router.post('/events/:eventId/survey/import-eventbrite', c.importEventbrite);
+router.post('/events/:eventId/survey', requirePermission('event:update'), c.createSurvey);
+router.get('/events/:eventId/survey', requirePermission('event:read'), c.surveySummary);
+router.patch('/events/:eventId/survey', requirePermission('event:update'), c.setSurveyOpen);
+router.post('/events/:eventId/survey/import', requirePermission('event:update'), c.importSurvey);
+router.post('/events/:eventId/survey/import-eventbrite', requirePermission('event:update'), c.importEventbrite);
 
-router.post('/events/:eventId/supplier-requests', c.createSupplierRequest);
-router.get('/events/:eventId/supplier-requests', c.listSupplierRequests);
-router.delete('/supplier-requests/:requestId', c.cancelSupplierRequest);
+router.post('/events/:eventId/supplier-requests', requirePermission('event:update'), c.createSupplierRequest);
+router.get('/events/:eventId/supplier-requests', requirePermission('event:read'), c.listSupplierRequests);
+router.delete('/supplier-requests/:requestId', requirePermission('event:update'), c.cancelSupplierRequest);
 
 // Bid / tender pack PDF from the latest Estimate or Plan (P2-06)
-router.get('/events/:eventId/bid-pack.pdf', async (req, res) => {
+router.get('/events/:eventId/bid-pack.pdf', requirePermission('report:export'), async (req, res) => {
   try {
     if (!(await eventBelongsToOrg(req.params.eventId, req.organizationId))) { res.status(404).json({ error: 'Event not found' }); return; }
     const { buffer, fileName } = await bidPackPdf(req.params.eventId, req.organizationId!);
