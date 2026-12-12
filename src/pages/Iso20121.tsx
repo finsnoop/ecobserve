@@ -23,7 +23,7 @@ const Iso20121: React.FC = () => {
   const load = useCallback(async () => {
     const r = await isoApi.list();
     if (r.data) setData(r.data);
-    else setError(/tier/i.test(r.error || '') ? 'The ISO 20121 module is available on Impact Leader and Enterprise plans.' : r.error || 'Could not load');
+    else setError(r.error || 'Could not load');
   }, []);
   useEffect(() => {
     if (isLoading) return;

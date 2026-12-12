@@ -138,59 +138,36 @@ export function enforceSubscriptionLimits(resource: 'event' | 'user') {
   };
 }
 
+const TIER_LEVEL: Record<string, number> = { explorer: 1, free: 1, planner: 2, impact: 3, impact_leader: 3, enterprise: 4 };
+const TIER_NAME: Record<string, string> = { explorer: 'Explorer', free: 'Explorer', planner: 'Planner', impact: 'Impact Leader', impact_leader: 'Impact Leader', enterprise: 'Enterprise' };
+
 /**
- * Middleware to check if organization has an active subscription
- * Blocks access if subscription is expired or cancelled
+ * The plan an organisation is on right now. A paid plan whose period has ended counts as
+ * Explorer (same rule as plan.service getActivePlan), so lapsed organisations keep Explorer access.
  */
-export async function requireActiveSubscription(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    if (!req.organizationId) {
-      res.status(400).json({ error: 'Organization context required' });
-      return;
-    }
-
-    // Check organization subscription status
-    const orgResult = await query<{
-      subscription_tier: string;
-      subscription_expires_at: string | null;
-    }>(
-      'SELECT subscription_tier, subscription_expires_at FROM organizations WHERE id = $1',
-      [req.organizationId]
-    );
-
-    if (orgResult.length === 0) {
-      res.status(404).json({ error: 'Organization not found' });
-      return;
-    }
-
-    const org = orgResult[0];
-
-    // Explorer (free) tier never expires
-    if (org.subscription_tier === 'explorer' || org.subscription_tier === 'free') {
-      next();
-      return;
-    }
-
-    // Check if paid subscription has expired
-    if (org.subscription_expires_at) {
-      const expiresAt = new Date(org.subscription_expires_at);
-      if (expiresAt < new Date()) {
-        res.status(403).json({
-          error: 'Subscription expired',
-          message: 'Your subscription has expired. Please renew to continue using premium features.',
-          expiresAt: org.subscription_expires_at,
-          renewUrl: '/pricing',
-        });
-        return;
-      }
-    }
-
-    next();
-  } catch (error) {
-    logger.error('Active subscription check error:', error);
-    // Fail open
-    next();
+export function effectiveTier(tier: string | null | undefined, expiresAt: string | Date | null | undefined): { tier: string; endedTier?: string; endedAt?: string } {
+  const t = tier || 'explorer';
+  if ((TIER_LEVEL[t] || 1) > 1 && expiresAt && new Date(expiresAt) < new Date()) {
+    return { tier: 'explorer', endedTier: t, endedAt: new Date(expiresAt).toISOString() };
   }
+  return { tier: t };
+}
+
+/** The 403 body sent when a feature needs a higher plan. */
+export function upgradeRequired(requiredTier: string, current: { tier: string; endedTier?: string; endedAt?: string }) {
+  const needed = TIER_NAME[requiredTier] || requiredTier;
+  const ended = current.endedTier && current.endedAt
+    ? ` Your ${TIER_NAME[current.endedTier] || current.endedTier} plan ended on ${new Date(current.endedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}, so your organisation is on Explorer.`
+    : '';
+  return {
+    error: 'Upgrade required',
+    code: 'upgrade_required',
+    message: `This feature is included in the ${needed} plan and above. Upgrade your plan to use it.${ended}`,
+    currentTier: current.tier,
+    requiredTier,
+    planEndedAt: current.endedAt ?? null,
+    upgradeUrl: '/pricing',
+  };
 }
 
 /**
@@ -205,60 +182,20 @@ export function requireSubscription(requiredTier: 'explorer' | 'planner' | 'impa
         return;
       }
 
-      // Get organization's subscription tier
-      const orgResult = await query<{
-        subscription_tier: string;
-        subscription_expires_at: string | null;
-      }>(
+      const orgResult = await query<{ subscription_tier: string; subscription_expires_at: string | null }>(
         'SELECT subscription_tier, subscription_expires_at FROM organizations WHERE id = $1',
         [req.organizationId]
       );
-
       if (orgResult.length === 0) {
         res.status(404).json({ error: 'Organization not found' });
         return;
       }
 
-      const org = orgResult[0];
-      const currentTier = org.subscription_tier || 'explorer';
-
-      // Define tier hierarchy
-      const tierHierarchy: { [key: string]: number } = {
-        explorer: 1,
-        planner: 2,
-        impact: 3,
-        enterprise: 4,
-      };
-
-      const currentTierLevel = tierHierarchy[currentTier] || 1;
-      const requiredTierLevel = tierHierarchy[requiredTier] || 1;
-
-      // Check if current tier meets requirement
-      if (currentTierLevel < requiredTierLevel) {
-        res.status(403).json({
-          error: 'Subscription tier required',
-          message: `This feature requires ${requiredTier} tier or higher. Your current tier: ${currentTier}`,
-          currentTier,
-          requiredTier,
-          upgradeUrl: '/pricing',
-        });
+      const current = effectiveTier(orgResult[0].subscription_tier, orgResult[0].subscription_expires_at);
+      if ((TIER_LEVEL[current.tier] || 1) < (TIER_LEVEL[requiredTier] || 1)) {
+        res.status(403).json(upgradeRequired(requiredTier, current));
         return;
       }
-
-      // Check if paid subscription has expired
-      if (currentTier !== 'explorer' && org.subscription_expires_at) {
-        const expiresAt = new Date(org.subscription_expires_at);
-        if (expiresAt < new Date()) {
-          res.status(403).json({
-            error: 'Subscription expired',
-            message: 'Your subscription has expired. Please renew to continue using premium features.',
-            expiresAt: org.subscription_expires_at,
-            renewUrl: '/pricing',
-          });
-          return;
-        }
-      }
-
       next();
     } catch (error) {
       logger.error('Subscription tier check error:', error);

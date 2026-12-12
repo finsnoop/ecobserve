@@ -2,7 +2,7 @@ import { Router } from 'express';
 import * as eventController from '../controllers/event.controller';
 import { authenticate, requireOrganization } from '../middleware/auth';
 import { loadUserPermissions, requirePermission } from '../middleware/rbac';
-import { enforceSubscriptionLimits, requireActiveSubscription } from '../middleware/subscription';
+import { enforceSubscriptionLimits } from '../middleware/subscription';
 import { uuidParams } from '../middleware/params';
 
 const router = uuidParams(Router());
@@ -11,7 +11,6 @@ const router = uuidParams(Router());
 router.use(authenticate);
 router.use(loadUserPermissions);
 router.use(requireOrganization);
-router.use(requireActiveSubscription); // Check subscription is active
 
 // GET /api/events - List all events
 router.get('/', requirePermission('event:read'), eventController.getEvents);

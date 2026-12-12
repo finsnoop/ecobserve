@@ -30,9 +30,32 @@ test('sign in and reach the workspace', async ({ page }) => {
   expect(errors.filter((e) => !/401/.test(e))).toEqual([]);
 });
 
+test('each sidebar tool has its own URL; back, refresh and sign-in redirect work', async ({ page }) => {
+  // Signed out: a workspace address asks for sign-in, then returns to it.
+  await loginViaUi(page, account.email, account.password, '/results');
+  await expect(page).toHaveURL(/\/results$/);
+  await expect(page.getByRole('heading', { name: 'No calculation yet' })).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
+  await nav.getByRole('button', { name: 'Calculator' }).click();
+  await expect(page).toHaveURL(/\/calculator$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Footprint calculator' })).toBeVisible();
+  await nav.getByRole('button', { name: 'Events' }).click();
+  await expect(page).toHaveURL(/\/events$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/calculator$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Footprint calculator' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Footprint calculator' })).toBeVisible();
+  // Old hash links still land on the right tool.
+  await page.goto('/#recommendations');
+  await expect(page).toHaveURL(/\/reduction-options$/);
+  await nav.getByRole('button', { name: 'Overview' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test('workspace calculator: sourced result, levers, and the work is saved on the server', async ({ page }) => {
   const errors = watchErrors(page);
-  await loginViaUi(page, account.email, account.password, '/#calculator');
+  await loginViaUi(page, account.email, account.password, '/calculator');
   await expect(page.getByRole('heading', { level: 1, name: 'Footprint calculator' })).toBeVisible();
   await page.getByLabel('Electricity (kWh)').fill('5000');
   await page.getByRole('button', { name: /See results and reduction options/ }).click();
@@ -41,10 +64,10 @@ test('workspace calculator: sourced result, levers, and the work is saved on the
   await expect(results.getByText(/Our World in Data/).first()).toBeVisible();
   // Wait for the debounced save to reach the server, then reload: the inputs come back from it.
   await page.waitForResponse((r) => r.url().includes('/api/workspace') && r.request().method() === 'PUT' && r.ok());
-  await page.goto('/#calculator');
+  await page.goto('/calculator');
   await page.reload();
   await expect(page.getByLabel('Electricity (kWh)')).toHaveValue('5000');
-  await page.goto('/#alternatives');
+  await page.goto('/reduction-options');
   await expect(page.getByRole('heading', { level: 1, name: 'Reduction options' })).toBeVisible();
   expect(errors.filter((e) => !/401/.test(e))).toEqual([]);
 });

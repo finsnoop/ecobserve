@@ -134,4 +134,16 @@ d('Sourced figures, certificates and workspace', () => {
     expect((await as(owner, request(app).post('/api/recommendations/generate')).send({})).status).toBe(404);
     expect((await as(owner, request(app).get(`/api/impact-leader/monitor/${eventId}`))).status).toBe(404);
   });
+
+  it('a lapsed paid plan falls back to Explorer: events still load, paid features ask to upgrade', async () => {
+    const lapsed = await register('lapsed');
+    await pool.query("UPDATE organizations SET subscription_tier = 'impact', subscription_expires_at = '2026-11-30T00:00:00Z' WHERE id = $1", [lapsed.orgId]);
+    expect((await as(lapsed, request(app).get('/api/events'))).status).toBe(200);
+    const iso = await as(lapsed, request(app).get('/api/iso20121'));
+    expect(iso.status).toBe(403);
+    expect(iso.body.code).toBe('upgrade_required');
+    expect(iso.body.message).toMatch(/included in the Impact Leader plan and above\. Upgrade your plan/);
+    expect(iso.body.message).toMatch(/Your Impact Leader plan ended on 30 November 2026/);
+    expect(JSON.stringify(iso.body)).not.toMatch(/expired/i);
+  });
 });

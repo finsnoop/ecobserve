@@ -46,7 +46,7 @@ const EventMeasurement: React.FC = () => {
     setCompare(c.data || null);
     setSurvey(s.data?.survey ? s.data : null);
     if (sr.data) setSuppliers(sr.data.requests);
-    if (h.error && /tier/i.test(h.error)) setError('Detailed measurement is available on the Planner plan and above.');
+    if (h.code === 'upgrade_required') setError(h.error || null);
   }, [eventId]);
   // Live mode during the event: refresh survey and supplier data every 30 seconds.
   useEffect(() => {
@@ -110,16 +110,16 @@ const EventMeasurement: React.FC = () => {
     setMessage('Supplier data merged and tagged as primary. Review, then save.');
   };
 
-  const download = async (path: string, file: string, gated?: string) => {
+  const download = async (path: string, file: string) => {
     const err = await downloadAuthenticated(path, file);
-    if (err) setError(gated && /tier/i.test(err) ? gated : err);
+    if (err) setError(err);
   };
   const copy = (text: string) => { navigator.clipboard.writeText(text); setMessage('Link copied.'); };
 
   if (error && !event) {
     return (
       <AppShell active="myevents" title="Detailed measurement">
-        <Card><Notice tone="amber" icon={AlertTriangle}>{error}</Notice><div style={{ marginTop: 12 }}><Link className="app-link" to="/#myevents">Back to events</Link></div></Card>
+        <Card><Notice tone="amber" icon={AlertTriangle}>{error}</Notice><div style={{ marginTop: 12 }}><Link className="app-link" to="/events">Back to events</Link></div></Card>
       </AppShell>
     );
   }
@@ -131,7 +131,7 @@ const EventMeasurement: React.FC = () => {
   return (
     <AppShell active="myevents" title={event.name}>
       <PageHeader
-        crumbs={[{ label: 'Events', to: '/#myevents' }, { label: 'Detailed measurement' }]}
+        crumbs={[{ label: 'Events', to: '/events' }, { label: 'Detailed measurement' }]}
         title={event.name}
         description={`Methodology v2 · factor set ${FACTOR_SET.version}${FACTOR_SET.reviewed ? '' : ' (pending source review)'}${event.location ? ` · ${event.location}` : ''}`}
         actions={
@@ -257,9 +257,9 @@ const EventMeasurement: React.FC = () => {
             <Card title="Reports" description="Every factor and its source is listed. Planning-grade, not third-party verified." flush>
               <ul className="app-list">
                 <li><FileSpreadsheet size={18} color="var(--app-accent)" aria-hidden="true" /><div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>Reporting pack</div><div className="app-muted app-small">GHG Protocol, VSME and ISO 20121 tables (Excel)</div></div>
-                  <Button size="sm" onClick={() => download(`/exports/events/${eventId}/report.xlsx`, 'ecobserve-report.xlsx', 'The reporting pack is available on Impact Leader and above.')}><Download aria-hidden="true" />Download reporting pack (Excel)</Button></li>
+                  <Button size="sm" onClick={() => download(`/exports/events/${eventId}/report.xlsx`, 'ecobserve-report.xlsx')}><Download aria-hidden="true" />Download reporting pack (Excel)</Button></li>
                 <li><FileText size={18} color="var(--app-accent)" aria-hidden="true" /><div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>Client report</div><div className="app-muted app-small">A branded summary for your client (PDF)</div></div>
-                  <Button size="sm" onClick={() => download(`/exports/events/${eventId}/report.pdf`, 'ecobserve-report.pdf', 'The PDF report is available on Impact Leader and above.')}><Download aria-hidden="true" />Download client report (PDF)</Button></li>
+                  <Button size="sm" onClick={() => download(`/exports/events/${eventId}/report.pdf`, 'ecobserve-report.pdf')}><Download aria-hidden="true" />Download client report (PDF)</Button></li>
                 <li><FileText size={18} color="var(--app-accent)" aria-hidden="true" /><div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>Bid pack</div><div className="app-muted app-small">Estimate or plan with targets, for proposals (PDF)</div></div>
                   <Button size="sm" onClick={() => download(`/measurement/events/${eventId}/bid-pack.pdf`, 'ecobserve-bid-pack.pdf')}><Download aria-hidden="true" />Download bid pack (PDF)</Button></li>
               </ul>

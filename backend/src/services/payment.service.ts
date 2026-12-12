@@ -415,9 +415,72 @@ async function handleChargeSuccess(pool: Pool, data: any): Promise<void> {
     await confirmOffsetPayment(data.reference, paystack.transaction.verify);
     return;
   }
-  // Verify and update transaction
-  if (data.reference) {
+  if (!data.reference) return;
+  const known = await pool.query('SELECT 1 FROM payment_transactions WHERE reference = $1', [data.reference]);
+  if (known.rows.length) {
     await verifyPayment(pool, { reference: data.reference });
+    return;
+  }
+  // A reference we did not create: Paystack charging a recurring subscription.
+  await handleRenewal(pool, data.reference);
+}
+
+/** End of the paid period that starts at `from`. */
+export function periodEnd(from: Date, interval: string): Date {
+  const d = new Date(from);
+  if (interval === 'yearly') d.setUTCFullYear(d.getUTCFullYear() + 1); else d.setUTCMonth(d.getUTCMonth() + 1);
+  return d;
+}
+
+/**
+ * Recurring charge from Paystack: verify it with Paystack (never trust the webhook body),
+ * match it to the organisation's active subscription by customer code, check the amount,
+ * record it, and extend the plan by one period. Idempotent: the reference is unique.
+ */
+export async function handleRenewal(pool: Pool, reference: string): Promise<boolean> {
+  const verified = await paystack.transaction.verify(reference);
+  const tx = verified?.data;
+  const customerCode = tx?.customer?.customer_code;
+  if (!verified?.status || tx?.status !== 'success' || !customerCode) {
+    logger.warn('Renewal not applied: payment not successful or no customer', { reference });
+    return false;
+  }
+  const subs = await pool.query(
+    `SELECT * FROM subscriptions WHERE paystack_customer_code = $1 AND status = 'active' ORDER BY created_at DESC LIMIT 1`,
+    [customerCode]
+  );
+  const sub = subs.rows[0];
+  if (!sub) { logger.warn('Renewal not applied: no active subscription for customer', { reference }); return false; }
+  if (paymentStatusFromPaystack(tx, { amount: sub.amount, currency: sub.currency }) !== 'success') {
+    logger.error('Renewal not applied: amount or currency differs from the subscription', { reference, subscriptionId: sub.id });
+    return false;
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const ins = await client.query(
+      `INSERT INTO payment_transactions (organization_id, reference, amount, currency, status, paystack_reference, channel, paid_at, paystack_response, metadata)
+       VALUES ($1, $2, $3, $4, 'success', $2, $5, $6, $7, $8)
+       ON CONFLICT (reference) DO NOTHING RETURNING id`,
+      [sub.organization_id, reference, sub.amount, sub.currency, tx.channel || null, tx.paid_at ? new Date(tx.paid_at) : new Date(),
+        JSON.stringify(tx), JSON.stringify({ type: 'renewal', subscriptionId: sub.id })]
+    );
+    if (ins.rows.length === 0) { await client.query('ROLLBACK'); return true; } // already applied
+    // Extend from whichever is later: the current period end or the payment date.
+    const paidAt = tx.paid_at ? new Date(tx.paid_at) : new Date();
+    const current = sub.next_payment_date ? new Date(sub.next_payment_date) : paidAt;
+    const next = periodEnd(current > paidAt ? current : paidAt, sub.interval);
+    await client.query('UPDATE subscriptions SET next_payment_date = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [next, sub.id]);
+    await client.query('UPDATE organizations SET subscription_expires_at = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [next, sub.organization_id]);
+    await client.query('COMMIT');
+    logger.info('Subscription renewed', { subscriptionId: sub.id, organizationId: sub.organization_id, until: next.toISOString() });
+    return true;
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
   }
 }
 
