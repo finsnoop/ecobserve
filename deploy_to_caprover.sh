@@ -9,8 +9,7 @@ set -e
 # ============================================
 # CONFIGURATION - Update these for your setup
 # ============================================
-CAPROVER_NAME="aidoc-server"           # Your CapRover server name (run: caprover list)
-CAPROVER_APP="ecobserve"                # CapRover app name
+CAPROVER_APP="ecobserve"              # CapRover app name
 BACKEND_HOST="154.66.199.105"            # Server's public IP (for API proxy)
 BACKEND_PORT="8035"                     # Backend port on host
 TAR_FILE="ecobserve-frontend.tar.gz"    # Deployment artifact name
@@ -30,6 +29,76 @@ echo ""
 # Get the directory where the script is located
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
+
+# ============================================
+# Preflight: CapRover CLI + password
+# ============================================
+# The CapRover password is prompted for (hidden) when CAPROVER_PASSWORD is not
+# already set, verified before anything is built (three attempts), and cleared
+# when the script exits.
+CAPROVER_URL="${CAPROVER_URL:-https://captain.apps.datasqan.com}"
+CAPROVER_PASSWORD="${CAPROVER_PASSWORD:-}"
+trap 'unset CAPROVER_PASSWORD' EXIT
+
+# Under sudo, PATH is reset and a caprover installed for the invoking user
+# (npm global / nvm) is not found. Borrow that user's PATH entry for it.
+case ":$PATH:" in *:/usr/local/bin:*) ;; *) export PATH="/usr/local/bin:$PATH" ;; esac
+if ! command -v caprover >/dev/null 2>&1 && [ -n "${SUDO_USER:-}" ]; then
+    USER_CAPROVER="$(sudo -u "$SUDO_USER" -i bash -c 'command -v caprover' 2>/dev/null || true)"
+    if [ -z "$USER_CAPROVER" ]; then
+        USER_CAPROVER="$(ls -1 /home/"$SUDO_USER"/.nvm/versions/node/*/bin/caprover \
+            /home/"$SUDO_USER"/.npm-global/bin/caprover 2>/dev/null | tail -n 1 || true)"
+    fi
+    # node usually lives in the same bin dir as caprover (nvm), so add the dir.
+    [ -n "$USER_CAPROVER" ] && export PATH="$(dirname "$USER_CAPROVER"):$PATH"
+fi
+command -v caprover >/dev/null 2>&1 || {
+    echo -e "${RED}❌ caprover CLI not found. Install it (npm install -g caprover) or run without sudo.${NC}"
+    exit 1
+}
+
+# Calls the CapRover CLI with the password in its environment, never on the
+# command line (other users can read argv from the process list). stdin is
+# closed so a rejected password fails instead of opening an interactive prompt.
+caprover_cli() {
+    CAPROVER_PASSWORD="$CAPROVER_PASSWORD" caprover "$@" --caproverUrl "$CAPROVER_URL" </dev/null
+}
+
+# Verifies the password, and that the app exists.
+caprover_check() {
+    local out
+    if ! out="$(caprover_cli api --path /user/apps/appDefinitions --method GET --data '{}' 2>&1)"; then
+        printf '%s\n' "$out" | grep -v -e DeprecationWarning -e trace-deprecation | tail -n 4 >&2
+        return 1
+    fi
+    printf '%s' "$out" | grep -Eq "\"appName\": ?\"${CAPROVER_APP}\"" || {
+        echo -e "${RED}❌ CapRover app '${CAPROVER_APP}' does not exist - create it in the dashboard first${NC}"
+        exit 1
+    }
+}
+
+attempt=1
+while :; do
+    if [ -z "$CAPROVER_PASSWORD" ]; then
+        [ -t 0 ] || { echo -e "${RED}❌ CAPROVER_PASSWORD is not set and there is no terminal to prompt on${NC}"; exit 1; }
+        read -rsp 'CapRover password: ' CAPROVER_PASSWORD
+        echo
+    fi
+    [ -n "$CAPROVER_PASSWORD" ] || { echo -e "${RED}❌ A CapRover password is required to deploy${NC}"; exit 1; }
+    echo -e "${YELLOW}🔐 Checking CapRover credentials (${CAPROVER_URL})...${NC}"
+    if caprover_check; then
+        echo -e "${GREEN}✅ CapRover password accepted; app ${CAPROVER_APP} found${NC}"
+        echo ""
+        break
+    fi
+    CAPROVER_PASSWORD=""
+    if [ "$attempt" -ge 3 ] || [ ! -t 0 ]; then
+        echo -e "${RED}❌ CapRover rejected the password (see the message above)${NC}"
+        exit 1
+    fi
+    attempt=$((attempt + 1))
+    echo -e "${YELLOW}⚠️  CapRover rejected the password; try again (attempt ${attempt} of 3)${NC}"
+done
 
 # Step 1: Clean previous builds
 echo -e "${YELLOW}🧹 Cleaning previous builds...${NC}"
@@ -187,8 +256,7 @@ echo ""
 
 # Step 13: Deploy to CapRover
 echo -e "${BLUE}🚀 Deploying to CapRover...${NC}"
-caprover deploy \
-  --caproverName "$CAPROVER_NAME" \
+caprover_cli deploy \
   --caproverApp "$CAPROVER_APP" \
   --tarFile ~/"$TAR_FILE"
 
