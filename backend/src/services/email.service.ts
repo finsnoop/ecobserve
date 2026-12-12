@@ -1,6 +1,7 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import { config } from '../config';
 import { logger } from '../utils/logger';
+import { enqueueEmail, jobsInline } from '../jobs/queue';
 
 class EmailService {
   private transporter: Transporter;
@@ -166,7 +167,24 @@ class EmailService {
     });
   }
 
+  /**
+   * Queue the email for the worker (retried for about an hour if the mail server fails).
+   * Falls back to sending now if the queue is unavailable, so mail is never silently dropped.
+   */
   async sendCustomEmail(options: { to: string; subject: string; html: string }): Promise<void> {
+    if (!jobsInline()) {
+      try {
+        await enqueueEmail(options);
+        return;
+      } catch (error) {
+        logger.error('Email queue unavailable; sending directly', error);
+      }
+    }
+    await this.deliver(options);
+  }
+
+  /** Hand the email to the mail server now. Used by the worker and as the fallback. */
+  async deliver(options: { to: string; subject: string; html: string }): Promise<void> {
     try {
       await this.transporter.sendMail({
         from: `"EcobServe" <${config.email.from}>`,
@@ -191,5 +209,10 @@ export const emailService = new EmailService();
 // Export sendEmail function for direct use
 export async function sendEmail(options: { to: string; subject: string; html: string }): Promise<void> {
   return emailService.sendCustomEmail(options);
+}
+
+/** Worker entry point: deliver a queued email now (throws so the job is retried). */
+export async function deliverEmail(options: { to: string; subject: string; html: string }): Promise<void> {
+  return emailService.deliver(options);
 }
 

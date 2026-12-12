@@ -24,6 +24,7 @@ import exportRoutes from './export.routes';
 import clientRoutes from './client.routes';
 import adminRoutes from './admin.routes';
 import iso20121Routes from './iso20121.routes';
+import { queueStatus } from '../jobs/queue';
 
 const router = Router();
 
@@ -36,7 +37,10 @@ router.get('/health', async (req, res) => {
   const [db, cache] = await Promise.allSettled([withTimeout(pool.query('SELECT 1')), withTimeout(redis.ping())]);
   const checks = { database: db.status === 'fulfilled' ? 'ok' : 'down', redis: cache.status === 'fulfilled' ? 'ok' : 'down' };
   const healthy = checks.database === 'ok' && checks.redis === 'ok';
-  res.status(healthy ? 200 : 503).json({ status: healthy ? 'ok' : 'degraded', checks, timestamp: new Date().toISOString() });
+  // Background jobs are reported but do not fail the API health check: queued work waits safely for the worker.
+  const jobs = await withTimeout(queueStatus()).catch(() => null);
+  const workerCheck = jobs ? (jobs.workerAlive ? 'ok' : 'down') : 'unknown';
+  res.status(healthy ? 200 : 503).json({ status: healthy ? 'ok' : 'degraded', checks: { ...checks, worker: workerCheck }, jobs, timestamp: new Date().toISOString() });
 });
 
 // API Documentation (Swagger)
