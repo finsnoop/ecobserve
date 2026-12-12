@@ -12,7 +12,6 @@
  * Must stay free of Node- and browser-specific imports.
  */
 import { FACTOR_SET, Factor, gridFactor, hotelFactor } from './factors';
-import { computeGreenScore } from './footprint';
 
 export const ENGINE_VERSION = '2.0';
 
@@ -148,8 +147,6 @@ export interface V2Result {
   };
   dataQuality: { score: number; uncertaintyPct: number; lowKg: number; highKg: number; primarySharePct: number };
   coverage: { measured: number; total: number; missing: CategoryKey[] };
-  /** Score from the four categories the reference bands cover (energy, travel, catering, materials). */
-  greenScore: number;
   energy: { electricityKwh: number; fuelKwhEquivalent: number; renewableSharePct: number; gridCountry: string };
   waste: { totalKg: number; diversionRatePct: number | null };
   water: { m3: number | null };
@@ -395,7 +392,6 @@ export function calculateFootprintV2(input: V2Inputs): V2Result {
   const missing = CATEGORY_KEYS.filter((k) => !cats[k].measured);
   if (!cats.travel.measured && venueType !== 'virtual') warnings.push('Travel is not measured; it is usually the largest share of an event footprint.');
 
-  const coreKg = cats.energy.kg + cats.travel.kg + cats.catering.kg + cats.materials.kg;
   const round = (x: number, dp = 1) => Math.round(x * 10 ** dp) / 10 ** dp;
   for (const k of CATEGORY_KEYS) {
     cats[k].kg = round(cats[k].kg);
@@ -425,7 +421,6 @@ export function calculateFootprintV2(input: V2Inputs): V2Result {
       highKg: round(totalKg + uncertaintyKg),
     },
     coverage: { measured: CATEGORY_KEYS.length - missing.length, total: CATEGORY_KEYS.length, missing },
-    greenScore: computeGreenScore(coreKg, attendees, venueType),
     energy: { electricityKwh: round(electricityKwh), fuelKwhEquivalent: round(fuelKwhEq), renewableSharePct: renewableShare, gridCountry: grid.country },
     waste: { totalKg: round(wasteTotal), diversionRatePct: wasteTotal ? Math.round((wasteDiverted / wasteTotal) * 100) : null },
     water: { m3: waterM3 || null },

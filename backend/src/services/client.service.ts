@@ -48,20 +48,18 @@ export async function assignEvent(organizationId: string, eventId: string, clien
   if (!rows[0]) throw new ClientError('Event not found', 404);
 }
 
-/** Latest saved result per event of one client: measured if available, else plan, else estimate, else quick estimate. */
+/** Latest saved result per event of one client: measured if available, else plan, else estimate. */
 export async function clientEventResults(organizationId: string, clientId: string) {
   return query(
     `SELECT e.id, e.name, e.start_date, e.location, e.attendee_count,
-            f.mode, f.total_kg, f.per_attendee_kg, f.data_quality_score, f.coverage_measured,
-            ecd.carbon_kg AS quick_estimate_kg, ecd.green_score
+            f.mode, f.total_kg, f.per_attendee_kg, f.data_quality_score, f.coverage_measured
        FROM events e
        LEFT JOIN LATERAL (
          SELECT mode, total_kg, per_attendee_kg, data_quality_score, coverage_measured
            FROM event_footprints WHERE event_id = e.id
           ORDER BY CASE mode WHEN 'measure' THEN 0 WHEN 'plan' THEN 1 ELSE 2 END, created_at DESC LIMIT 1
        ) f ON true
-       LEFT JOIN event_carbon_data ecd ON ecd.event_id = e.id
-      WHERE e.organization_id = $1 AND e.client_id = $2
+      WHERE e.organization_id = $1 AND e.client_id = $2 AND e.deleted_at IS NULL
       ORDER BY e.start_date DESC NULLS LAST, e.created_at DESC`,
     [organizationId, clientId]
   );

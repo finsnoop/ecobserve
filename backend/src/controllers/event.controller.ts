@@ -146,27 +146,4 @@ export async function deleteEvent(req: Request, res: Response) {
   }
 }
 
-export async function saveCarbonData(req: Request, res: Response) {
-  try {
-    if (!req.organizationId) {
-      return res.status(400).json({ error: 'Organization context required' });
-    }
-
-    // Verify event belongs to organization
-    const event = await eventService.getEventById(req.params.id, req.organizationId);
-    if (!event) {
-      return res.status(404).json({ error: 'Event not found' });
-    }
-
-    await eventService.saveCarbonData(req.params.id, req.body);
-    await audit(req, 'event.calculation_saved', 'event', req.params.id);
-    return res.json({ message: 'Carbon data saved successfully' });
-  } catch (error) {
-    if (error instanceof eventService.CarbonInputError) {
-      return res.status(400).json({ error: error.message });
-    }
-    logger.error('Save carbon data error:', error);
-    return res.status(500).json({ error: 'Failed to save carbon data' });
-  }
-}
 

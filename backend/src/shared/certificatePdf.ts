@@ -20,6 +20,8 @@ export interface CertificatePdfData {
   score: number;
   tier: string;
   tierSummary: string;
+  /** Measured (v2) certificates: the score is data quality, and the wording says so. */
+  measured?: boolean;
   metrics: CertificateMetric[]; // up to 4
   breakdown: CertificateSlice[];
 }
@@ -92,7 +94,7 @@ export function buildCertificatePdf(d: CertificatePdfData): jsPDF {
   });
 
   // Kicker, title, award
-  mono(8, C.teal700); doc.text('GREEN SCORE CERTIFICATE', 22, 50, { charSpace: 0.6 });
+  mono(8, C.teal700); doc.text(d.measured ? 'MEASURED FOOTPRINT CERTIFICATE' : 'GREEN SCORE CERTIFICATE', 22, 50, { charSpace: 0.6 });
   doc.setFont('times', 'italic'); text(C.ink);
   let titleSize = 44; doc.setFontSize(titleSize);
   const title = safe(d.eventName || 'Untitled event');
@@ -121,7 +123,7 @@ export function buildCertificatePdf(d: CertificatePdfData): jsPDF {
   doc.setLineCap('butt');
   sans(30, 'bold', C.ink); doc.text(String(d.score), cx, cy + 3, { align: 'center' });
   sans(8, 'normal', C.muted); doc.text('/ 100', cx, cy + 9, { align: 'center' });
-  const pill = `${d.tier} tier`;
+  const pill = d.measured ? 'Data quality' : `${d.tier} tier`;
   sans(9, 'bold', C.ink); const pw = doc.getTextWidth(pill) + 8;
   fill('#e6e8ea'); doc.roundedRect(cx - pw / 2, cy + r + 5, pw, 6.5, 3.2, 3.2, 'F');
   doc.text(pill, cx, cy + r + 9.6, { align: 'center' });
@@ -162,7 +164,9 @@ export function buildCertificatePdf(d: CertificatePdfData): jsPDF {
 
   // Footer: methodology, verification, signature
   sans(6.8, 'normal', C.muted);
-  const note = 'Quick estimate calculated by EcobServe from data supplied by the organiser, using EcobServe default assumptions (methodology section 1). Score compared with EcobServe reference bands. A planning-grade estimate, not a third-party verified audit.';
+  const note = d.measured
+    ? 'Footprint of the event as delivered, calculated by EcobServe from activity data supplied by the organiser with the sourced emission factors named in the methodology (DESNZ 2025, Our World in Data, Scarborough et al. 2023). The score is data quality: the share of the footprint resting on primary data. Not a third-party verified audit.'
+    : 'Quick estimate calculated by EcobServe from data supplied by the organiser, using EcobServe default assumptions (methodology section 1). Score compared with EcobServe reference bands. A planning-grade estimate, not a third-party verified audit.';
   doc.text(doc.splitTextToSize(note, 118), left, 176);
   if (d.verifyUrl) {
     mono(6.3); doc.text('VERIFY THIS CERTIFICATE', 150, 178.5);
@@ -175,7 +179,7 @@ export function buildCertificatePdf(d: CertificatePdfData): jsPDF {
   stroke('#9aa0a0'); doc.setLineWidth(0.3); doc.line(W - 76, 182.5, W - 28, 182.5);
   mono(6.3); doc.text('ISSUED BY ECOBSERVE', W - 52, 187, { align: 'center' });
 
-  doc.setProperties({ title: `Green Score Certificate - ${title}`, subject: 'EcobServe Green Score Certificate', creator: 'EcobServe' });
+  doc.setProperties({ title: `${d.measured ? 'Footprint' : 'Green Score'} Certificate - ${title}`, subject: `EcobServe ${d.measured ? 'Footprint' : 'Green Score'} Certificate`, creator: 'EcobServe' });
   return doc;
 }
 

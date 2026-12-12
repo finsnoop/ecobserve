@@ -40,8 +40,7 @@ router.put(
 // DELETE /api/events/:id - Delete event
 router.delete('/:id', requirePermission('event:delete'), eventController.deleteEvent);
 
-// POST /api/events/:id/carbon - Save carbon calculator data (daily limit enforced)
-router.post('/:id/carbon', calculatorRateLimiter, requirePermission('event:update'), eventController.saveCarbonData);
+// Footprints are saved through /api/measurement/events/:eventId/footprints (sourced engine, v2).
 
 export default router;
 

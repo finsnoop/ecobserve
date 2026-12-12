@@ -40,10 +40,10 @@ interface DashboardMetrics {
   performance: {
     industry_benchmark: {
       your_average: number;
-      industry_average: number;
-      performance_rating: 'excellent' | 'good' | 'average' | 'needs_improvement';
+      industry_average: number | null;
+      performance_rating: 'excellent' | 'good' | 'average' | 'needs_improvement' | 'unknown';
       percentile: number | null;
-      benchmark_basis?: 'platform' | 'reference';
+      benchmark_basis?: 'platform' | 'insufficient-data';
       benchmark_label?: string;
       benchmark_sample_size?: number;
     };
@@ -243,13 +243,12 @@ class ImpactDashboardService {
 
     const your_average = parseFloat(avgResult.rows[0]?.your_average || '0');
 
-    // Benchmark: median of real EcobServe events when there are enough, else the labelled
-    // EcobServe reference band. A percentile is only reported when computed from real data.
+    // Benchmark: median of real EcobServe events, only when there are enough of them.
     const bm = await getBenchmark();
     const industry_average = bm.typical;
-    const ratio = your_average > 0 && industry_average > 0 ? your_average / industry_average : null;
-    const performance_rating: 'excellent' | 'good' | 'average' | 'needs_improvement' =
-      ratio === null ? 'average' : ratio <= 0.5 ? 'excellent' : ratio <= 0.8 ? 'good' : ratio <= 1.2 ? 'average' : 'needs_improvement';
+    const ratio = your_average > 0 && industry_average != null && industry_average > 0 ? your_average / industry_average : null;
+    const performance_rating: 'excellent' | 'good' | 'average' | 'needs_improvement' | 'unknown' =
+      ratio === null ? 'unknown' : ratio <= 0.5 ? 'excellent' : ratio <= 0.8 ? 'good' : ratio <= 1.2 ? 'average' : 'needs_improvement';
     const percentile: number | null = bm.basis === 'platform' && bm.values && your_average > 0
       ? shareWorseThan(bm.values, your_average)
       : null;

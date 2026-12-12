@@ -16,7 +16,6 @@ import { latestFootprint } from './measurement.service';
 export interface EventRow {
   id: string; name: string; event_type: string | null; start_date: string | null; end_date: string | null;
   location: string | null; country_code: string | null; attendee_count: number | null; status: string | null;
-  v1_total_kg: number | null; v1_green_score: number | null;
   measure_total_kg: number | null; measure_per_attendee_kg: number | null; measure_quality: number | null; measure_coverage: number | null;
   plan_total_kg: number | null; created_at: string;
 }
@@ -24,15 +23,13 @@ export interface EventRow {
 export async function listEventsForExport(organizationId: string, clientId?: string): Promise<EventRow[]> {
   return query<EventRow>(
     `SELECT e.id, e.name, e.event_type, e.start_date, e.end_date, e.location, e.country_code, e.attendee_count, e.status, e.created_at,
-            ecd.carbon_kg AS v1_total_kg, ecd.green_score AS v1_green_score,
             m.total_kg AS measure_total_kg, m.per_attendee_kg AS measure_per_attendee_kg,
             m.data_quality_score AS measure_quality, m.coverage_measured AS measure_coverage,
             p.total_kg AS plan_total_kg
        FROM events e
-       LEFT JOIN event_carbon_data ecd ON ecd.event_id = e.id
        LEFT JOIN LATERAL (SELECT * FROM event_footprints f WHERE f.event_id = e.id AND f.mode = 'measure' ORDER BY f.created_at DESC LIMIT 1) m ON true
        LEFT JOIN LATERAL (SELECT * FROM event_footprints f WHERE f.event_id = e.id AND f.mode = 'plan' ORDER BY f.created_at DESC LIMIT 1) p ON true
-      WHERE e.organization_id = $1 AND ($2::uuid IS NULL OR e.client_id = $2::uuid)
+      WHERE e.organization_id = $1 AND e.deleted_at IS NULL AND ($2::uuid IS NULL OR e.client_id = $2::uuid)
       ORDER BY e.start_date DESC NULLS LAST, e.created_at DESC`,
     [organizationId, clientId || null]
   );
@@ -43,7 +40,7 @@ const EVENT_COLUMNS: Array<[keyof EventRow, string]> = [
   ['country_code', 'Country'], ['attendee_count', 'Attendees'], ['status', 'Status'],
   ['plan_total_kg', 'Planned kg CO2e'], ['measure_total_kg', 'Measured kg CO2e'], ['measure_per_attendee_kg', 'Measured kg CO2e per attendee'],
   ['measure_quality', 'Data quality score (0-100)'], ['measure_coverage', 'Categories measured (of 9)'],
-  ['v1_total_kg', 'Quick estimate kg CO2e'], ['v1_green_score', 'Quick estimate green score'], ['id', 'Event ID'],
+  ['id', 'Event ID'],
 ];
 
 /** RFC 4180 CSV, with a guard against spreadsheet formula injection. */

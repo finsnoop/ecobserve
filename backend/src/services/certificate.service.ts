@@ -2,15 +2,17 @@ import crypto from 'crypto';
 import { query } from '../config/database';
 import { config } from '../config';
 import { logger } from '../utils/logger';
-import { calculateFootprint, getScoreTier, FootprintInputs } from '../utils/footprint';
+import { calculateFootprintV2, CATEGORY_KEYS, CATEGORY_LABELS, type V2Inputs, type CategoryKey } from '../shared/footprint-v2';
 import { buildCertificatePdf, CERT_COLORS, CertificatePdfData } from '../utils/certificatePdf';
 import { isUuid } from '../utils/ownership';
 
 /**
- * Green Score Certificates.
+ * Footprint certificates.
  *
- * Every figure on a certificate is recomputed on the server from the event's stored
- * calculator inputs (never taken from the request), and a snapshot is stored in
+ * Issued only from a Measure (actuals) calculation. Every figure is recomputed on the server
+ * from the stored inputs with the sourced v2 engine (never taken from the request). The big
+ * number on the certificate is the data-quality score (how much of the footprint rests on
+ * primary data), not a rating against invented bands. A snapshot is stored in
  * `certificates.metadata` so the public verification page shows exactly what was certified.
  * PDFs are generated on demand from that snapshot rather than written to disk.
  */
@@ -28,7 +30,13 @@ interface CertificateSnapshot {
   attendees: number;
   tier: string;
   tierSummary: string;
-  breakdown: { venue: number; fnb: number; transport: number; materials: number };
+  /**
+   * kg CO2e by category. Certificates issued before methodology v2 used the quick-estimate
+   * keys (venue, fnb, transport, materials); newer ones use the v2 category keys.
+   */
+  breakdown: Partial<Record<CategoryKey | 'venue' | 'fnb' | 'transport' | 'materials', number>>;
+  /** v2 certificates: what the figures rest on. */
+  basis?: { mode: 'measure'; engineVersion: string; factorSetVersion: string; dataQualityScore: number; uncertaintyPct: number; perAttendeeKg: number };
 }
 
 export interface PublicCertificate {
@@ -53,30 +61,31 @@ export function verifyUrlFor(certificateNumber: string): string {
   return `${config.frontendUrl.replace(/\/$/, '')}/verify/${certificateNumber}`;
 }
 
-/** Issue a certificate for an event owned by the organization. */
+/** Issue a certificate for an event owned by the organization, from its latest measured footprint. */
 export async function generateCertificate(eventId: unknown, organizationId: string): Promise<PublicCertificate & { verifyUrl: string }> {
   if (!isUuid(eventId)) throw new CertificateError('Event not found', 404);
 
   const rows = await query(
-    `SELECT e.name AS event_name, e.location, e.start_date, e.end_date, o.name AS organization_name, ecd.*
-       FROM events e
-       JOIN organizations o ON o.id = e.organization_id
-       LEFT JOIN event_carbon_data ecd ON ecd.event_id = e.id
+    `SELECT e.name AS event_name, e.location, e.start_date, e.end_date, o.name AS organization_name
+       FROM events e JOIN organizations o ON o.id = e.organization_id
       WHERE e.id = $1 AND e.organization_id = $2 AND e.deleted_at IS NULL`,
     [eventId, organizationId]
   );
   if (rows.length === 0) throw new CertificateError('Event not found', 404);
   const r = rows[0];
-  if (!r.venue_type) throw new CertificateError('Save a footprint calculation for this event before issuing a certificate', 422);
 
-  const inputs: FootprintInputs = {
-    venue: { type: r.venue_type, size: r.venue_size, duration: Number(r.venue_duration), energySource: r.venue_energy_source },
-    fnb: { guests: Number(r.fnb_guests), mealType: r.fnb_meal_type, beverages: r.fnb_beverages, catering: r.fnb_catering },
-    transport: { attendees: Number(r.transport_attendees), avgDistance: Number(r.transport_avg_distance), transportMode: r.transport_mode, shuttleService: !!r.transport_shuttle_service },
-    materials: { printedMaterials: r.materials_printed, decorations: r.materials_decorations, swagBags: !!r.materials_swag_bags, digitalAlternatives: !!r.materials_digital_alternatives },
-  };
-  const result = calculateFootprint(inputs);
-  const tier = getScoreTier(result.greenScore);
+  // Certificates certify what happened: only a Measure (actuals) calculation qualifies.
+  const fp = await query(
+    `SELECT inputs FROM event_footprints WHERE event_id = $1 AND organization_id = $2 AND mode = 'measure'
+      ORDER BY created_at DESC LIMIT 1`,
+    [eventId, organizationId]
+  );
+  if (fp.length === 0) throw new CertificateError('Save a Measure (actuals) calculation for this event before issuing a certificate', 422);
+
+  // Recompute from the stored inputs with the sourced engine; nothing comes from the request.
+  const inputs = (typeof fp[0].inputs === 'string' ? JSON.parse(fp[0].inputs) : fp[0].inputs) as V2Inputs;
+  const result = calculateFootprintV2({ ...inputs, mode: 'measure' });
+  const dq = result.dataQuality;
 
   const snapshot: CertificateSnapshot = {
     eventName: r.event_name,
@@ -84,11 +93,16 @@ export async function generateCertificate(eventId: unknown, organizationId: stri
     location: r.location || null,
     startDate: r.start_date ? new Date(r.start_date).toISOString().slice(0, 10) : null,
     endDate: r.end_date ? new Date(r.end_date).toISOString().slice(0, 10) : null,
-    attendees: result.attendees,
-    tier: tier.name,
-    tierSummary: tier.summary,
-    breakdown: result.breakdown,
+    attendees: Math.max(1, Math.round(Number(inputs.event?.attendees) || 1)),
+    tier: 'Measured',
+    tierSummary: `Data quality ${dq.score}/100 (${dq.primarySharePct}% from primary data), uncertainty ±${dq.uncertaintyPct}%. `
+      + `Emission factors set ${result.factorSetVersion}; ${result.coverage.measured} of ${result.coverage.total} categories measured.`,
+    breakdown: Object.fromEntries(CATEGORY_KEYS.map((k) => [k, result.categories[k].kg])) as CertificateSnapshot['breakdown'],
+    basis: { mode: 'measure', engineVersion: result.engineVersion, factorSetVersion: result.factorSetVersion, dataQualityScore: dq.score, uncertaintyPct: dq.uncertaintyPct, perAttendeeKg: result.perAttendeeKg },
   };
+  const waterLiters = result.water.m3 != null ? Math.round(result.water.m3 * 1000) : null;
+  const wasteKg = result.waste.totalKg || null;
+  const score = dq.score;
 
   // Retry on the (astronomically unlikely) chance of a number collision.
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -99,16 +113,16 @@ export async function generateCertificate(eventId: unknown, organizationId: stri
                                    carbon_footprint_kg, water_usage_liters, waste_generated_kg, pdf_url, metadata)
          VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, $8)
          RETURNING issued_date`,
-        [eventId, organizationId, certificateNumber, result.greenScore, result.carbonKg, result.waterLiters, result.wasteKg, JSON.stringify(snapshot)]
+        [eventId, organizationId, certificateNumber, score, result.totalKg, waterLiters, wasteKg, JSON.stringify(snapshot)]
       );
       logger.info(`Certificate issued: ${certificateNumber}`);
       return {
         certificateNumber,
         issuedDate: new Date(inserted[0].issued_date).toISOString(),
-        score: result.greenScore,
-        carbonKg: result.carbonKg,
-        waterLiters: result.waterLiters,
-        wasteKg: result.wasteKg,
+        score,
+        carbonKg: result.totalKg,
+        waterLiters,
+        wasteKg,
         snapshot,
         verifyUrl: verifyUrlFor(certificateNumber),
       };
@@ -158,6 +172,17 @@ export async function verifyCertificate(certificateNumber: unknown): Promise<Pub
 const fmt = (n: number, digits = 0) => n.toLocaleString('en-GB', { maximumFractionDigits: digits });
 const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+const SLICE_COLORS = [CERT_COLORS.teal500, CERT_COLORS.mustard500, CERT_COLORS.olive500, CERT_COLORS.teal300];
+const LEGACY_LABELS: Record<string, string> = { transport: 'Travel', fnb: 'Catering', venue: 'Venue energy', materials: 'Materials' };
+
+/** Largest categories first; anything beyond the top three is grouped as "Other". */
+function breakdownSlices(b: CertificateSnapshot['breakdown']) {
+  const entries = Object.entries(b).filter(([, v]) => Number(v) > 0).sort((x, y) => Number(y[1]) - Number(x[1]));
+  const top = entries.slice(0, 3).map(([k, v]) => ({ label: (CATEGORY_LABELS as Record<string, string>)[k] || LEGACY_LABELS[k] || k, share: Number(v) }));
+  const rest = entries.slice(3).reduce((t, [, v]) => t + Number(v), 0);
+  return [...top, ...(rest > 0 ? [{ label: 'Other', share: rest }] : [])].map((x, i) => ({ ...x, color: SLICE_COLORS[i] }));
+}
+
 /** Render the certificate PDF from the stored snapshot. */
 export function renderCertificatePdf(cert: PublicCertificate): Buffer {
   const s = cert.snapshot;
@@ -173,17 +198,13 @@ export function renderCertificatePdf(cert: PublicCertificate): Buffer {
     score: cert.score,
     tier: s.tier,
     tierSummary: s.tierSummary,
+    measured: s.basis?.mode === 'measure',
     metrics: [
       { label: 'Carbon', value: cert.carbonKg >= 1000 ? `${fmt(cert.carbonKg / 1000, 1)} t` : `${fmt(cert.carbonKg)} kg`, sub: ['CO2e', per(cert.carbonKg, 'kg')].filter(Boolean).join(' · '), color: CERT_COLORS.olive500 },
       ...(cert.waterLiters != null ? [{ label: 'Water', value: `${fmt(cert.waterLiters)} L`, sub: per(cert.waterLiters, 'L'), color: CERT_COLORS.teal500 }] : []),
       ...(cert.wasteKg != null ? [{ label: 'Waste', value: cert.wasteKg >= 1000 ? `${fmt(cert.wasteKg / 1000, 1)} t` : `${fmt(cert.wasteKg)} kg`, sub: per(cert.wasteKg, 'kg'), color: CERT_COLORS.mustard500 }] : []),
     ],
-    breakdown: [
-      { label: 'Travel', share: s.breakdown.transport, color: CERT_COLORS.teal500 },
-      { label: 'Catering', share: s.breakdown.fnb, color: CERT_COLORS.mustard500 },
-      { label: 'Venue energy', share: s.breakdown.venue, color: CERT_COLORS.olive500 },
-      { label: 'Materials', share: s.breakdown.materials, color: CERT_COLORS.teal300 },
-    ],
+    breakdown: breakdownSlices(s.breakdown),
   };
   return Buffer.from(buildCertificatePdf(data).output('arraybuffer'));
 }

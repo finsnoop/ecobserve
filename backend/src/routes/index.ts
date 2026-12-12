@@ -24,6 +24,7 @@ import exportRoutes from './export.routes';
 import clientRoutes from './client.routes';
 import adminRoutes from './admin.routes';
 import iso20121Routes from './iso20121.routes';
+import workspaceRoutes from './workspace.routes';
 import { queueStatus } from '../jobs/queue';
 
 const router = Router();
@@ -49,6 +50,7 @@ router.use('/docs', swaggerRoutes);
 // Mount routes
 router.use('/auth', authRoutes);
 router.use('/events', eventRoutes);
+router.use('/workspace', workspaceRoutes);
 router.use('/costs', costRoutes);
 router.use('/incentives', incentiveRoutes);
 router.use('/organizations', organizationRoutes);

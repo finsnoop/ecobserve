@@ -526,9 +526,9 @@ d('Endpoint sweep', () => {
       expect(bad.status).toBe(400);
     });
 
-    it('event carbon endpoint and benchmark comparison handle real and junk input', async () => {
-      const c = await as(ent, request(app).post(`/api/events/${eventId}/carbon`)).send({ totalCarbon: 1234, breakdown: { energy: 1234 } });
-      expect(c.status).toBeLessThan(500);
+    it('the retired quick-estimate endpoint is gone; benchmark comparison handles real and junk input', async () => {
+      const c = await as(ent, request(app).post(`/api/events/${eventId}/carbon`)).send({ totalCarbon: 1234 });
+      expect(c.status).toBe(404);
       const b = await as(ent, request(app).post('/api/planner/benchmarks/compare')).send({ eventType: 'conference', attendees: 100, totalKg: 5000 });
       expect(b.status).toBeLessThan(500);
     });
