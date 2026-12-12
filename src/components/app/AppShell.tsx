@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutGrid, FolderOpen, Calculator, ClipboardList, Lightbulb, Sparkles, Coins, BarChart3, Award, Users, ShieldCheck,
+  LayoutGrid, FolderOpen, Calculator, ClipboardList, Sparkles, Coins, BarChart3, Award, Users, ShieldCheck,
   Code2, HelpCircle, CreditCard, Settings as SettingsIcon, LogOut, Menu, X, Lock, Plus, ChevronsUpDown,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,22 +23,21 @@ const NAV: { label?: string; items: NavItem[] }[] = [
     label: 'Measure',
     items: [
       { id: 'myevents', label: 'Events', icon: FolderOpen, section: 'myevents', tier: 'planner' },
-      { id: 'calculator', label: 'Quick estimate', icon: Calculator, section: 'calculator' },
-      { id: 'preassessment', label: 'Plan assessment', icon: ClipboardList, section: 'preassessment', tier: 'planner' },
+      { id: 'calculator', label: 'Calculator', icon: Calculator, section: 'calculator' },
+      { id: 'preassessment', label: 'Plan an event', icon: ClipboardList, section: 'preassessment', tier: 'planner' },
     ],
   },
   {
     label: 'Improve',
     items: [
-      { id: 'alternatives', label: 'Recommendations', icon: Sparkles, section: 'alternatives', tier: 'planner' },
-      { id: 'recommendations', label: 'Quick wins', icon: Lightbulb, section: 'recommendations' },
+      { id: 'alternatives', label: 'Reduction levers', icon: Sparkles, section: 'alternatives' },
       { id: 'costsavings', label: 'Cost & savings', icon: Coins, section: 'costsavings', tier: 'planner' },
     ],
   },
   {
     label: 'Report',
     items: [
-      { id: 'dashboard', label: 'Impact dashboard', icon: BarChart3, section: 'dashboard', tier: 'impact' },
+      { id: 'dashboard', label: 'Results & sources', icon: BarChart3, section: 'dashboard' },
       { id: 'score', label: 'Certificates', icon: Award, section: 'score', tier: 'planner' },
     ],
   },
@@ -61,7 +60,7 @@ interface AppShellProps {
   title: string;
   /** Workspace tools on `/` switch panels in place; elsewhere they link to `/#section`. */
   onSection?: (section: string) => void;
-  /** Topbar primary action ("New estimate"). */
+  /** Topbar primary action ("New calculation"). */
   onNewEstimate?: () => void;
   children: React.ReactNode;
 }
@@ -147,7 +146,7 @@ const AppShell: React.FC<AppShellProps> = ({ active, title, onSection, onNewEsti
           <div className="app-topbar__title"><span className="hide-sm" style={{ whiteSpace: 'nowrap' }}>{organization?.name}</span><span aria-hidden="true" className="hide-sm">/</span><strong>{title}</strong></div>
           <div className="app-topbar__actions">
             <Badge tone={tier === 'explorer' ? 'outline' : 'accent'}>{TIER_LABEL[tier]}</Badge>
-            {active !== 'hero' && <Button variant="primary" onClick={newEstimate} className="hide-xs"><Plus aria-hidden="true" />New estimate</Button>}
+            {active !== 'hero' && <Button variant="primary" onClick={newEstimate} className="hide-xs"><Plus aria-hidden="true" />New calculation</Button>}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button type="button" className="app-avatar" aria-label="Account menu">{initials(name)}</button>

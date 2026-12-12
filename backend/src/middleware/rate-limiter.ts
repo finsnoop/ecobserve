@@ -97,28 +97,6 @@ export const authenticatedRateLimiter = rateLimit({
 });
 
 /**
- * Tier 5: Calculator limiter - daily limit per user
- * Enforced at the business logic level.
- */
-export const calculatorRateLimiter = rateLimit({
-  windowMs: config.rateLimit.calculator.windowMs,
-  max: config.rateLimit.calculator.max,
-  standardHeaders: true,
-  legacyHeaders: false,
-  store: createStore('rl:calc:'),
-  keyGenerator: (req) => {
-    return (req as any).user?.id || req.ip || 'unknown';
-  },
-  handler: (req, res) => {
-    logger.warn('Calculator rate limit exceeded', { ip: req.ip, user: (req as any).user?.id });
-    res.status(429).json({
-      error: 'Daily calculation limit reached. Upgrade to Planner for unlimited calculations.',
-      retryAfter: Math.ceil(config.rateLimit.calculator.windowMs / 1000),
-    });
-  },
-});
-
-/**
  * Public form submissions (attendee travel survey, supplier data requests).
  * Per IP: 60 submissions per hour is enough for a shared venue Wi-Fi, but stops scripted flooding.
  */

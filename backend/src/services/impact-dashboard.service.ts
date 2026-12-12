@@ -53,9 +53,8 @@ interface DashboardMetrics {
       alignment_score: number;
     }>;
   };
+  /** Where the organisation's own footprints are highest. No forecasts: only recorded results. */
   predictions: {
-    next_month_carbon: number;
-    year_end_projection: number;
     reduction_opportunities: string[];
   };
 }
@@ -78,8 +77,7 @@ class ImpactDashboardService {
       // Get performance metrics (requires AI)
       const performance = await this.getPerformanceMetrics(organizationId);
       
-      // Get predictions (requires AI)
-      const predictions = await this.getPredictions(organizationId, trends);
+      const predictions = await this.getOpportunities(organizationId);
 
       return {
         overview,
@@ -289,58 +287,22 @@ class ImpactDashboardService {
   }
 
   /**
-   * Get predictions (AI-powered)
+   * Event types with the highest footprint per attendee, from the organisation's own saved
+   * results (methodology v2). Nothing is projected or assumed.
    */
-  private async getPredictions(organizationId: string, trends: any) {
-    // Calculate next month prediction based on trend
-    const avgMonthlyCarbon = trends.monthly_data.length > 0
-      ? trends.monthly_data.reduce((sum: number, m: any) => sum + m.carbon, 0) / trends.monthly_data.length
-      : 0;
-
-    const next_month_carbon = Math.round(avgMonthlyCarbon * (1 + (trends.percentage_change / 100)));
-
-    // Project year-end based on current trend
-    const monthsRemaining = 12 - new Date().getMonth();
-    const year_end_projection = Math.round(
-      trends.monthly_data.reduce((sum: number, m: any) => sum + m.carbon, 0) +
-      (next_month_carbon * monthsRemaining)
-    );
-
-    // Get reduction opportunities from recent events
-    const reduction_opportunities: string[] = [];
-
-    const highCarbonEvents = await pool.query(`
-      SELECT category, AVG(total_carbon / NULLIF(attendees, 0)) as avg_per_attendee
+  private async getOpportunities(organizationId: string) {
+    const rows = await pool.query(`
+      SELECT category, AVG(total_carbon / NULLIF(attendees, 0)) AS avg_per_attendee, COUNT(*) AS n
       FROM events
-      WHERE organization_id = $1 AND deleted_at IS NULL AND attendees > 0
+      WHERE organization_id = $1 AND deleted_at IS NULL AND attendees > 0 AND total_carbon > 0
       GROUP BY category
-      HAVING AVG(total_carbon / NULLIF(attendees, 0)) > 50
       ORDER BY avg_per_attendee DESC
       LIMIT 3
     `, [organizationId]);
-
-    if (highCarbonEvents.rows.length > 0) {
-      highCarbonEvents.rows.forEach(row => {
-        reduction_opportunities.push(
-          `Optimize ${row.category} events - currently ${Math.round(row.avg_per_attendee)}kg CO2e per attendee`
-        );
-      });
-    }
-
-    // Add generic opportunities if we don't have enough specific ones
-    if (reduction_opportunities.length === 0) {
-      reduction_opportunities.push(
-        'Track more events to get personalized reduction opportunities',
-        'Consider renewable energy options for venues',
-        'Implement virtual attendance to reduce travel emissions'
-      );
-    }
-
-    return {
-      next_month_carbon,
-      year_end_projection,
-      reduction_opportunities,
-    };
+    const reduction_opportunities = rows.rows.map((r: any) =>
+      `${r.category || 'Uncategorised'} events: ${Math.round(Number(r.avg_per_attendee))} kg CO2e per attendee on average across ${r.n} event${Number(r.n) === 1 ? '' : 's'}. Open the reduction levers for these events.`);
+    if (reduction_opportunities.length === 0) reduction_opportunities.push('Save a footprint for your events to see where yours are highest.');
+    return { reduction_opportunities };
   }
 }
 

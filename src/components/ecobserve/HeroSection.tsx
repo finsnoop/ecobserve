@@ -11,9 +11,9 @@ interface HeroSectionProps {
 
 const steps = [
   { step: '01', title: 'Input Details', desc: 'Enter your venue, catering, transport, and material choices', icon: ScanLine },
-  { step: '02', title: 'Get Insights', desc: 'See real-time carbon, water, and waste footprint calculations', icon: Activity },
-  { step: '03', title: 'Apply Changes', desc: 'Choose from personalized sustainable alternatives', icon: ChartNoAxesCombined },
-  { step: '04', title: 'Share & Certify', desc: 'Generate shareable green score cards and certificates', icon: FileCheck2 },
+  { step: '02', title: 'Get Insights', desc: 'See your footprint calculated with published emission factors', icon: Activity },
+  { step: '03', title: 'Apply Changes', desc: 'See which changes cut the most, calculated from your own figures', icon: ChartNoAxesCombined },
+  { step: '04', title: 'Share & Certify', desc: 'Issue verifiable certificates for measured footprints', icon: FileCheck2 },
 ];
 
 const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {

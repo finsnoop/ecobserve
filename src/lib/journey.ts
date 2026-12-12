@@ -2,8 +2,9 @@
  * The guided workspace journey: one place that defines the steps a user goes through,
  * which workspace sections belong to each step, and which plan unlocks it.
  */
-import { useCallback, useEffect, useState } from 'react';
-import type { EventInputs } from './carbonData';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { V2Inputs } from '@shared/footprint-v2';
+import { workspaceApi } from '@/services/api';
 
 export type Tier = 'explorer' | 'planner' | 'impact' | 'enterprise';
 export type StageId = 'plan' | 'measure' | 'improve' | 'save' | 'certify';
@@ -24,27 +25,27 @@ export interface Stage {
 export const STAGES: Stage[] = [
   {
     id: 'plan', number: 1, label: 'Plan', title: 'Set up your event',
-    description: 'A short guided assessment of your event profile, travel, venue, catering and format gives you an early estimate before the details are final.',
-    cta: 'Start the assessment', sections: ['preassessment'], requiredTier: 'planner', optional: true,
+    description: 'Create the event in your workspace, then build its estimate and plan with the detailed calculator. Everything is saved as you go.',
+    cta: 'Set up an event', sections: ['preassessment'], requiredTier: 'planner', optional: true,
   },
   {
     id: 'measure', number: 2, label: 'Measure', title: 'Measure your footprint',
-    description: 'Enter your venue, catering, travel and materials to calculate carbon, water and waste, plus your green score.',
+    description: 'Enter your venue energy, travel, accommodation, catering, materials and waste. Every figure uses published emission factors, shown with its source.',
     cta: 'Open the calculator', sections: ['calculator'], requiredTier: 'explorer',
   },
   {
     id: 'improve', number: 3, label: 'Improve', title: 'Find the biggest levers',
-    description: 'See which changes would cut your footprint the most, and what they would cost or save.',
-    cta: 'See recommendations', sections: ['recommendations', 'alternatives', 'costsavings'], requiredTier: 'explorer',
+    description: 'See which changes would cut your footprint the most, calculated from your own figures, and what they are worth at your carbon price.',
+    cta: 'See recommendations', sections: ['alternatives', 'costsavings', 'dashboard'], requiredTier: 'explorer',
   },
   {
     id: 'save', number: 4, label: 'Save', title: 'Save and track your event',
     description: 'Save the event to your workspace so you can revisit it, compare it with others and issue a certificate.',
-    cta: 'Save this event', sections: ['save', 'myevents', 'dashboard'], requiredTier: 'planner',
+    cta: 'Save this event', sections: ['save', 'myevents'], requiredTier: 'planner',
   },
   {
-    id: 'certify', number: 5, label: 'Certify', title: 'Share your green score',
-    description: 'Download a Green Score Certificate. Saved events get a certificate number anyone can verify online.',
+    id: 'certify', number: 5, label: 'Certify', title: 'Certify the measured footprint',
+    description: 'After the event, record actuals (Measure) and issue a footprint certificate with a number anyone can verify online.',
     cta: 'Create your certificate', sections: ['score'], requiredTier: 'planner',
   },
 ];
@@ -59,8 +60,7 @@ export function stageForSection(section: string): Stage | undefined {
 }
 
 /** Where the stage's main button should take this user. */
-export function primarySection(stage: Stage, tier: Tier): string {
-  if (stage.id === 'improve') return TIER_LEVEL[tier] >= TIER_LEVEL.planner ? 'alternatives' : 'recommendations';
+export function primarySection(stage: Stage): string {
   return stage.sections[0];
 }
 
@@ -68,9 +68,17 @@ export interface JourneyProgress {
   plan: boolean; measure: boolean; improve: boolean; save: boolean; certify: boolean;
   savedEventId?: string;
   savedEventName?: string;
-  /** Calculator inputs for the event in progress, so a reload doesn't lose them. */
-  inputs?: EventInputs;
 }
+
+/** Everything in progress in the workspace. Saved on the server, per user and organisation. */
+export interface WorkspaceState {
+  progress: JourneyProgress;
+  inputs?: V2Inputs;
+  costs?: { currency?: string; electricityTariffPerKwh?: number; carbonPricePerTonne?: number };
+  format?: { remoteSharePct?: number; hoursPerDay?: number };
+}
+
+export type WorkspacePatch = Omit<Partial<WorkspaceState>, 'progress'> & { progress?: Partial<JourneyProgress> };
 
 const EMPTY: JourneyProgress = { plan: false, measure: false, improve: false, save: false, certify: false };
 
@@ -84,31 +92,63 @@ export function completedCount(progress: JourneyProgress): number {
   return STAGES.filter((s) => progress[s.id]).length;
 }
 
-/** Journey progress for the current user, remembered in this browser. */
-export function useJourneyProgress(userId: string | undefined) {
-  const key = `ecobserve:journey:${userId || 'guest'}`;
-  const read = (): JourneyProgress => {
-    try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch { return { ...EMPTY }; }
-  };
-  const [progress, setProgress] = useState<JourneyProgress>(read);
+/**
+ * The workspace in progress. Signed-in users: loaded from and saved to the server
+ * (/api/workspace), so it follows them across devices. Signed-out visitors: kept in memory only.
+ */
+export function useWorkspace(signedIn: boolean, scopeKey: string | undefined) {
+  const [state, setState] = useState<WorkspaceState>({ progress: { ...EMPTY } });
+  const [loaded, setLoaded] = useState(!signedIn);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const latest = useRef(state);
+  latest.current = state;
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { setProgress(read()); }, [key]);
+  useEffect(() => {
+    let cancelled = false;
+    setState({ progress: { ...EMPTY } });
+    if (!signedIn) { setLoaded(true); return; }
+    setLoaded(false);
+    workspaceApi.get().then((r) => {
+      if (cancelled) return;
+      const s = r.data?.state || {};
+      setState({ ...s, progress: { ...EMPTY, ...(s.progress || {}) } });
+      setLoaded(true);
+    });
+    return () => { cancelled = true; };
+  }, [signedIn, scopeKey]);
 
-  const update = useCallback((patch: Partial<JourneyProgress>) => {
-    setProgress((prev) => {
-      const next = { ...prev, ...patch };
-      try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* storage unavailable */ }
+  const persist = useCallback((next: WorkspaceState) => {
+    if (!signedIn) return;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(async () => {
+      const r = await workspaceApi.put(next);
+      setSaveError(r.error ? `Your work could not be saved: ${r.error}` : null);
+    }, 800);
+  }, [signedIn]);
+
+  // Flush a pending save when the page is closed.
+  useEffect(() => {
+    const flush = () => { if (timer.current && signedIn) { clearTimeout(timer.current); void workspaceApi.put(latest.current); } };
+    window.addEventListener('beforeunload', flush);
+    return () => window.removeEventListener('beforeunload', flush);
+  }, [signedIn]);
+
+  const update = useCallback((patch: WorkspacePatch) => {
+    setState((prev) => {
+      const next = { ...prev, ...patch, progress: { ...prev.progress, ...(patch.progress || {}) } };
+      persist(next);
       return next;
     });
-  }, [key]);
+  }, [persist]);
 
-  const complete = useCallback((id: StageId) => update({ [id]: true } as Partial<JourneyProgress>), [update]);
+  const complete = useCallback((id: StageId) => update({ progress: { [id]: true } }), [update]);
 
   const reset = useCallback(() => {
-    try { localStorage.removeItem(key); } catch { /* storage unavailable */ }
-    setProgress({ ...EMPTY });
-  }, [key]);
+    clearTimeout(timer.current);
+    setState({ progress: { ...EMPTY } });
+    if (signedIn) void workspaceApi.clear();
+  }, [signedIn]);
 
-  return { progress, complete, update, reset };
+  return { state, progress: state.progress, loaded, saveError, update, complete, reset };
 }

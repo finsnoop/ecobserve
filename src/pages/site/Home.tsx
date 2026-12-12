@@ -1,3 +1,4 @@
+import { FACTOR_SET } from '@shared/factors';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -6,7 +7,7 @@ import {
   ClipboardCheck, Users, Link2, MonitorPlay, Target, Layers, KeyRound, Globe2, Send,
 } from 'lucide-react';
 import { SiteLayout, CtaSection } from '@/components/site/SiteChrome';
-import { DashboardMock, MiniForm, MiniRecs, CertificateMock, BenchmarkCompare } from '@/components/site/Mockups';
+import { DashboardMock, MiniForm, MiniRecs, CertificateMock } from '@/components/site/Mockups';
 
 const sources = [
   { t: 'GHG Protocol' }, { t: 'ISO 20121:2024', c: 'serif' }, { t: 'EFRAG VSME', c: 'mono' }, { t: 'DESNZ 2025 factors' },
@@ -35,7 +36,7 @@ const features = [
   { icon: Target, title: 'Estimate, plan, measure', text: 'Start with a bid estimate, set targets in the plan, then compare plan with actual once the event is over.' },
   { icon: Users, title: 'Client workspaces', text: 'Group events by client, export their results and share a read-only link.' },
   { icon: ShieldCheck, title: 'ISO 20121 workspace', text: 'Keep the policy, issues, objectives and audit records a certification body asks for, and export the evidence pack.' },
-  { icon: LineChart, title: 'Benchmarks', text: 'Compare kg CO₂e per attendee with EcobServe reference bands, and with the median of EcobServe events once there is enough data.' },
+  { icon: LineChart, title: 'Benchmarks', text: 'Compare kg CO₂e per attendee with the median of EcobServe events of the same type, once there is enough data.' },
   { icon: KeyRound, title: 'Enterprise ready', text: 'Single sign-on with OpenID Connect, API keys, and data export in CSV and Excel.' },
 ];
 
@@ -47,8 +48,8 @@ const audiences = [
 ];
 
 const plans = [
-  { name: 'Explorer', price: 'Free', text: 'Measure your first event end to end.', points: ['Footprint calculator', 'Basic recommendations', 'Simple green score'], cta: 'Start free', to: '/register' },
-  { name: 'Planner', price: 'R499', per: '/mo', tag: 'Recommended', text: 'For planners running events every quarter.', points: ['6 events per year', 'Cost & savings with ROI', 'AI recommendations', 'Green score certificates'], cta: 'Choose Planner', feature: true },
+  { name: 'Explorer', price: 'Free', text: 'Measure your first event end to end.', points: ['Footprint calculator', 'Published emission factors', 'Reduction levers'], cta: 'Start free', to: '/register' },
+  { name: 'Planner', price: 'R499', per: '/mo', tag: 'Recommended', text: 'For planners running events every quarter.', points: ['6 events per year', 'Cost & savings at your carbon price', 'Measure with actual data', 'Measured footprint certificates'], cta: 'Choose Planner', feature: true },
   { name: 'Impact Leader', price: 'R1,999', per: '/mo', text: 'For teams managing a portfolio of events.', points: ['Impact dashboard', 'Benchmarking', 'Unlimited team members'], cta: 'Choose Impact Leader' },
   { name: 'Enterprise', price: 'Custom', text: 'For organisations with reporting obligations.', points: ['API & integrations', 'Dedicated onboarding', 'Uptime SLA by contract'], cta: 'Talk to sales', to: '/contact' },
 ];
@@ -61,7 +62,7 @@ const Home: React.FC = () => (
         <div className="s-hero-copy">
           <span className="s-kicker s-enter">Event sustainability platform</span>
           <h1 className="s-display s-enter d1">Measure the footprint of your events, <span className="s-serif s-grad">with numbers clients can check.</span></h1>
-          <p className="s-lede s-enter d2">EcobServe measures the footprint of every event from real attendee and supplier data, shows you where to cut, and produces the reports your clients and auditors ask for. Detailed measurement uses published emission factors, each listed with its source. The free quick estimate uses documented EcobServe assumptions.</p>
+          <p className="s-lede s-enter d2">EcobServe measures the footprint of every event from real attendee and supplier data, shows you where to cut, and produces the reports your clients and auditors ask for. Every figure uses a published emission factor, listed with its source.</p>
           <div className="s-hero-cta s-enter d3">
             <Link to="/register" className="s-btn s-btn-ink">Start free <ArrowRight aria-hidden="true" /></Link>
             <Link to="/contact" className="s-btn s-btn-glass">Talk to us</Link>
@@ -69,7 +70,7 @@ const Home: React.FC = () => (
           <div className="s-hero-meta s-enter d4">
             <span><CreditCard aria-hidden="true" />Free to start, no card</span>
             <span><Globe2 aria-hidden="true" />Grid factors for all 54 African countries</span>
-            <span><ShieldCheck aria-hidden="true" />Published factors in detailed measurement</span>
+            <span><ShieldCheck aria-hidden="true" />Every factor shown with its source</span>
           </div>
         </div>
         <div className="s-hero-stage">
@@ -130,7 +131,7 @@ const Home: React.FC = () => (
           <Link to="/product#reduce" className="s-step sand">
             <span className="s-num">02 / Reduce <ArrowUpRight aria-hidden="true" /></span>
             <h3>Find the <span className="s-serif">levers.</span></h3>
-            <p>Ranked recommendations show what to change first, how much it saves, and what it costs.</p>
+            <p>Reduction levers are recalculated from your own figures, so you see what each change would actually save.</p>
             <div className="s-step-visual"><MiniRecs /></div>
           </Link>
           <Link to="/product#report" className="s-step olive">
@@ -256,9 +257,9 @@ const Home: React.FC = () => (
         <div data-reveal>
           <span className="s-kicker">Methodology</span>
           <h2 className="s-h2" style={{ marginTop: 18 }}>Numbers you can <span className="s-serif" style={{ color: 'var(--green-700)' }}>stand behind.</span></h2>
-          <p className="s-lede" style={{ marginTop: 18 }}>Greenwashing starts with fuzzy maths. Ours is documented: published emission factors, explicit assumptions and benchmarks you can check.</p>
+          <p className="s-lede" style={{ marginTop: 18 }}>Greenwashing starts with fuzzy maths. Ours is documented: published emission factors, labelled assumptions and benchmarks from real events only.</p>
           <ul className="s-checks">
-            <li><Check aria-hidden="true" />Detailed measurement uses DESNZ 2025 factors and grid data for 212 countries</li>
+            <li><Check aria-hidden="true" />Every calculation uses DESNZ 2025 factors and grid data for 212 countries</li>
             <li><Check aria-hidden="true" />Food factors from peer-reviewed research (Scarborough et al., Nature Food 2023)</li>
             <li><Check aria-hidden="true" />Reporting pack with ISO 20121:2024 reporting items</li>
           </ul>
@@ -267,18 +268,16 @@ const Home: React.FC = () => (
         <div data-reveal>
           <div className="s-table-wrap">
             <table className="s-table">
-              <thead><tr><th>Event type</th><th>Reference typical</th><th>Reference low</th></tr></thead>
+              <thead><tr><th>Category</th><th>Emission factor</th><th>Source</th></tr></thead>
               <tbody>
-                <tr><td>Indoor conference</td><td className="num">45–62.5</td><td className="num best">&lt; 30</td></tr>
-                <tr><td>Trade show / expo</td><td className="num">55–75</td><td className="num best">&lt; 35</td></tr>
-                <tr><td>Corporate meeting</td><td className="num">35–50</td><td className="num best">&lt; 25</td></tr>
-                <tr><td>Outdoor festival</td><td className="num">30–50</td><td className="num best">&lt; 20</td></tr>
-                <tr><td>Virtual event</td><td className="num">0.5–2</td><td className="num best">&lt; 0.5</td></tr>
+                <tr><td>Grid electricity, South Africa</td><td className="num">{FACTOR_SET.grid.ZA.value} kg/kWh</td><td>Our World in Data</td></tr>
+                <tr><td>Long-haul economy flight</td><td className="num">{FACTOR_SET.travel.flight_long_economy.value} kg/pkm</td><td>UK DESNZ 2025</td></tr>
+                <tr><td>Hotel night, South Africa</td><td className="num">{FACTOR_SET.hotel.ZA.value} kg</td><td>UK DESNZ 2025</td></tr>
+                <tr><td>Vegetarian meal</td><td className="num">{FACTOR_SET.meal.vegetarian.value} kg</td><td>Scarborough et al. 2023</td></tr>
               </tbody>
             </table>
-            <p className="s-table-note" dangerouslySetInnerHTML={{ __html: 'kg CO₂e per attendee. EcobServe reference bands, set by EcobServe for scoring; not a published industry dataset. For context, isla reports that UK events emit about two tonnes per person on average once all travel is included (<a href="https://www.pcma.org/new-sustainability-report-event-carbon-emissions/" target="_blank" rel="noopener">PCMA, 2025</a>).' }} />
+            <p className="s-table-note" dangerouslySetInnerHTML={{ __html: 'kg CO₂e. A sample from factor set ' + FACTOR_SET.version + '; every report lists each factor it used. For context, isla reports that UK events emit about two tonnes per person on average once all travel is included (<a href="https://www.pcma.org/new-sustainability-report-event-carbon-emissions/" target="_blank" rel="noopener">PCMA, 2025</a>).' }} />
           </div>
-          <div style={{ marginTop: 28, padding: '0 6px' }}><BenchmarkCompare /></div>
         </div>
       </div>
     </section>

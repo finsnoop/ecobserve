@@ -32,28 +32,28 @@ const AllFeaturesShowcase: React.FC = () => {
       title: 'Event Footprint Calculator',
       description: 'Calculate carbon, water, and waste footprint for your events with our easy-to-use calculator.',
       icon: Calculator,
-      features: ['1 event per month', 'Basic carbon calculations', 'Simple sustainability score'],
+      features: ['1 event per month', 'Published emission factors', 'Reduction levers'],
     },
   ];
 
   const plannerFeatures = [
     {
-      title: 'Cost & Savings Calculator',
-      description: 'Analyze cost implications and ROI of sustainable choices for your events.',
+      title: 'Cost & Savings',
+      description: 'Value each reduction at your own carbon price and electricity tariff.',
       icon: DollarSign,
-      features: ['6 events per year', 'ROI analysis', 'Cost-benefit comparisons'],
+      features: ['6 events per year', 'Your carbon price', 'Your electricity tariff'],
     },
     {
-      title: 'Smart AI Recommendations',
-      description: 'Get AI-assisted personalised suggestions to reduce your event\'s environmental impact.',
+      title: 'Reduction levers',
+      description: 'See what each change would save: the calculation is rerun on your own figures.',
       icon: Lightbulb,
-      features: ['AI-powered suggestions', 'Alternative options', 'Impact predictions'],
+      features: ['Levers recalculated from your figures', 'In-person, hybrid and virtual compared', 'AI suggestions labelled as such'],
     },
     {
-      title: 'Green Score Certificates',
-      description: 'Generate professional sustainability certificates to showcase your commitment.',
+      title: 'Measured footprint certificates',
+      description: 'Certificates for measured footprints, with a number anyone can verify online.',
       icon: Award,
-      features: ['PDF certificates', 'Custom branding', 'Social media sharing'],
+      features: ['PDF certificates', 'Data quality and uncertainty shown', 'Public verification page'],
     },
     {
       title: 'Tax Incentive Calculator',
@@ -78,9 +78,9 @@ const AllFeaturesShowcase: React.FC = () => {
     },
     {
       title: 'Benchmarking',
-      description: 'Compare per-attendee results with EcobServe reference bands, and with the median of EcobServe events of the same type once 10 are measured.',
+      description: 'Compare per-attendee results with the median of EcobServe events of the same type, once 10 are measured.',
       icon: TrendingUp,
-      features: ['Reference bands', 'Platform medians', 'Same-type comparison'],
+      features: ['Platform medians', 'Same-type comparison', 'No invented ranges'],
     },
     {
       title: 'Portfolio Tracking',

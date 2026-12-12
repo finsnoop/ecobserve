@@ -63,13 +63,6 @@ router.delete('/chat', requirePermission('event:read'), chatbotController.clearC
 router.get('/chat/suggestions', requirePermission('event:read'), chatbotController.getSuggestedQuestions);
 
 /**
- * @route   GET /api/impact-leader/monitor/:eventId
- * @desc    Monitor event and get real-time scorecard with alerts
- * @access  Impact Leader tier
- */
-router.get('/monitor/:eventId', requirePermission('event:read'), impactLeaderController.monitorEvent);
-
-/**
  * @route   POST /api/impact-leader/reports/generate
  * @desc    Generate executive report for board meetings
  * @access  Impact Leader tier

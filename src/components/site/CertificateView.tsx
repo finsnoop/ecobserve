@@ -12,13 +12,18 @@ export interface CertificateViewData {
   metrics: { label: string; value: string; sub: string; color: string }[];
   breakdown: { label: string; share: number; color: string }[];
   verifyUrl?: string;
+  /** Issued from measured data with methodology v2: the score is the data-quality score. */
+  measured?: { factorSetVersion: string; uncertaintyPct: number };
 }
 
-/** On-screen Green Score Certificate (same design as the PDF). */
+/** On-screen certificate (same design as the PDF). */
 export const CertificateView: React.FC<{ data: CertificateViewData; sample?: boolean }> = ({ data, sample }) => {
   const total = data.breakdown.reduce((s, b) => s + b.share, 0) || 1;
+  const m = data.measured;
+  const kind = m ? 'Measured footprint certificate' : 'Green Score Certificate';
+  const scoreText = m ? `data quality ${data.score} out of 100` : `score ${data.score} out of 100, ${data.tier} tier`;
   return (
-    <div className="s-certdoc" role="img" aria-label={`${sample ? 'Sample g' : 'G'}reen score certificate for ${data.eventName}: score ${data.score} out of 100, ${data.tier} tier.`}>
+    <div className="s-certdoc" role="img" aria-label={`${sample ? 'Sample ' : ''}${kind} for ${data.eventName}: ${scoreText}.`}>
       <div className="s-certdoc-inner" aria-hidden="true">
         {sample && <span className="s-certdoc-watermark">Sample</span>}
 
@@ -32,7 +37,7 @@ export const CertificateView: React.FC<{ data: CertificateViewData; sample?: boo
 
         <div className="s-certdoc-main">
           <div>
-            <p className="s-certdoc-kicker">Green Score Certificate</p>
+            <p className="s-certdoc-kicker">{kind}</p>
             <h2 className="s-certdoc-title">{data.eventName}</h2>
             <p className="s-certdoc-award">
               Awarded{data.organisation ? <> to <b>{data.organisation}</b></> : null} for measuring, reducing and reporting the environmental impact of this event.
@@ -43,7 +48,7 @@ export const CertificateView: React.FC<{ data: CertificateViewData; sample?: boo
             <div className="s-certdoc-ring" style={{ ['--p' as string]: data.score } as React.CSSProperties}>
               <strong>{data.score}</strong><span>/ 100</span>
             </div>
-            <p><b>{data.tier}</b> tier</p>
+            <p>{m ? <b>Data quality</b> : <><b>{data.tier}</b> tier</>}</p>
           </div>
         </div>
 
@@ -63,7 +68,9 @@ export const CertificateView: React.FC<{ data: CertificateViewData; sample?: boo
         </div>
 
         <div className="s-certdoc-foot">
-          <p>Quick estimate calculated by EcobServe from data supplied by the organiser, using EcobServe default assumptions (methodology section 1). Score compared with EcobServe reference bands. A planning-grade estimate, not a third-party verified audit.</p>
+          <p>{m
+            ? `Measured footprint calculated by EcobServe (methodology v2, emission factor set ${m.factorSetVersion}) from actual data supplied by the organiser. Uncertainty ±${Math.round(m.uncertaintyPct)}%. The score shows the share of the footprint based on primary data. Not a third-party verified audit.`
+            : 'Quick estimate calculated by EcobServe from data supplied by the organiser, using EcobServe default assumptions. Issued under the retired quick-estimate method. A planning-grade estimate, not a third-party verified audit.'}</p>
           <div className="s-certdoc-verify">
             <span>{data.verifyUrl ? 'Verify this certificate' : 'Self-assessed'}</span>
             <b>{data.verifyUrl ?? 'Not registered for online verification'}</b>

@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import * as eventController from '../controllers/event.controller';
 import { authenticate, requireOrganization } from '../middleware/auth';
-import { calculatorRateLimiter } from '../middleware/rate-limiter';
 import { loadUserPermissions, requirePermission } from '../middleware/rbac';
 import { enforceSubscriptionLimits, requireActiveSubscription } from '../middleware/subscription';
 import { uuidParams } from '../middleware/params';

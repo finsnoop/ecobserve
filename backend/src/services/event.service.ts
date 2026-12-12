@@ -74,12 +74,7 @@ export async function getEvents(organizationId: string, filters?: any) {
 
 export async function getEventById(eventId: string, organizationId: string) {
   const events = await query(
-    `SELECT e.*, 
-            ec.venue_cost, ec.energy_cost, ec.catering_cost, ec.transport_cost, ec.materials_cost,
-            ec.waste_disposal_cost, ec.region, ec.traditional_total, ec.sustainable_total, ec.total_savings
-     FROM events e
-     LEFT JOIN event_costs ec ON e.id = ec.event_id
-     WHERE e.id = $1 AND e.organization_id = $2`,
+    `SELECT e.* FROM events e WHERE e.id = $1 AND e.organization_id = $2 AND e.deleted_at IS NULL`,
     [eventId, organizationId]
   );
   return events[0] || null;

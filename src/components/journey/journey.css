@@ -98,7 +98,7 @@
 .eco-site .jr-success b { font-size: 15px; color: var(--jr-ink); }
 .eco-site .jr-success p { font-size: 14px; color: var(--jr-muted); margin-top: 2px; }
 
-/* ---------- Verifiable certificate box (Green Score Card) ---------- */
+/* ---------- Verifiable certificate box ---------- */
 .eco-site .jr-verify-box { display: grid; gap: 8px; padding: 20px 22px; border-radius: 20px; background: var(--jr-mustard-50); border: 1px solid rgba(166, 135, 90, .35); }
 .eco-site .jr-verify-head { display: flex; align-items: center; gap: 8px; color: var(--jr-ink); }
 .eco-site .jr-verify-head svg { color: var(--jr-teal); flex-shrink: 0; }

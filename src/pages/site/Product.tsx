@@ -12,20 +12,20 @@ const blocks = [
     id: 'measure', num: '01', kicker: 'Measure', title: <>Your footprint, <span className="s-serif" style={{ color: 'var(--green-700)' }}>in plain language.</span></>,
     text: 'A guided calculator turns everyday event details into carbon, water and waste figures, with no spreadsheets and no jargon.',
     points: [
-      { icon: ClipboardList, t: 'Guided pre-assessment', d: 'Event profile, attendee travel, venue, catering and format, step by step.' },
-      { icon: Droplets, t: 'Beyond carbon', d: 'Water use and waste generation alongside CO₂e for a complete picture.' },
+      { icon: ClipboardList, t: 'Estimate, plan, measure', d: 'The same engine for the bid, the plan with targets and the measured result.' },
+      { icon: Droplets, t: 'Beyond carbon', d: 'Water use and waste by treatment route alongside CO₂e, when you enter them.' },
       { icon: Users, t: 'Per-attendee metrics', d: 'Normalised figures you can compare across events of any size.' },
-      { icon: Gauge, t: 'Instant green score', d: 'A 0–100 score that summarises performance at a glance.' },
+      { icon: Gauge, t: 'Data quality shown', d: 'A 0–100 data-quality score and an uncertainty range on every result.' },
     ],
     visual: <CalculatorMock />, tone: 'green',
   },
   {
     id: 'reduce', num: '02', kicker: 'Reduce', title: <>Know what to change <span className="s-serif" style={{ color: 'var(--green-700)' }}>first.</span></>,
-    text: 'Recommendations are ranked by impact for your specific event, with the cost and effort of each change made clear.',
+    text: 'Each reduction lever reruns the calculation on your own figures, so the saving shown is what that change would do for this event.',
     points: [
-      { icon: Sparkles, t: 'AI-powered alternatives', d: 'Personalised options for venue, menu, travel and materials.' },
+      { icon: Sparkles, t: 'Levers from your data', d: 'Menu, travel mode, renewable electricity, paperless and waste diversion.' },
       { icon: ListOrdered, t: 'Ranked by impact', d: 'The largest savings rise to the top, so effort goes where it counts.' },
-      { icon: Coins, t: 'Cost & savings', d: 'ROI, payback period and potential tax incentives for each choice.' },
+      { icon: Coins, t: 'Cost & savings', d: 'Value each reduction at your own carbon price and electricity tariff.' },
       { icon: Scale, t: 'Format optimiser', d: 'Compare in-person, hybrid and virtual formats side by side.' },
     ],
     visual: <RecommendationsMock />, tone: 'sand',
@@ -35,7 +35,7 @@ const blocks = [
     text: 'Dashboards, benchmarks and exportable reports bring every event into your sustainability reporting.',
     points: [
       { icon: FileBarChart, t: 'Impact dashboard', d: 'Carbon, water and waste trends across your whole portfolio.' },
-      { icon: LineChart, t: 'Benchmarking', d: 'Compare per-attendee results with EcobServe reference bands and platform medians.' },
+      { icon: LineChart, t: 'Benchmarking', d: 'Compare per-attendee results with the median of EcobServe events of the same type.' },
       { icon: FolderKanban, t: 'Event portfolio', d: 'Save, revisit and compare every event over time.' },
       { icon: Building2, t: 'Built for teams', d: 'Organisations, roles and permissions for multi-user accounts.' },
     ],
@@ -43,9 +43,9 @@ const blocks = [
   },
   {
     id: 'prove', num: '04', kicker: 'Prove', title: <>Share the story, <span className="s-serif" style={{ color: 'var(--green-700)' }}>with evidence.</span></>,
-    text: 'Branded green score certificates make your progress visible to clients, sponsors and attendees.',
+    text: 'Measured footprint certificates make your results visible to clients, sponsors and attendees, and anyone can verify them.',
     points: [
-      { icon: BadgeCheck, t: 'Green score certificates', d: 'Professional, branded certificates for every event.' },
+      { icon: BadgeCheck, t: 'Measured footprint certificates', d: 'Issued from actual data, with data quality and uncertainty shown.' },
       { icon: Share2, t: 'Ready to share', d: 'Designed for proposals, sponsor packs and social media.' },
       { icon: Code2, t: 'API access', d: 'Pull results into your own systems (Enterprise).' },
       { icon: Lock, t: 'Secure by design', d: 'Two-factor authentication and role-based access control.' },
@@ -97,7 +97,7 @@ const Product: React.FC = () => (
         <div className="s-head center" data-reveal>
           <span className="s-kicker">Plans</span>
           <h2 className="s-h2">Pick the depth you need.</h2>
-          <p className="s-lede">Explorer uses the quick estimate. Planner adds detailed measurement with published factors. Impact Leader adds client workspaces, exports and the reporting pack.</p>
+          <p className="s-lede">Explorer includes the calculator with published factors. Planner adds saved events, Measure with actual data and certificates. Impact Leader adds client workspaces, exports and the reporting pack.</p>
         </div>
         <div className="s-table-wrap" data-reveal>
           <table className="s-table">
@@ -105,11 +105,11 @@ const Product: React.FC = () => (
             <tbody>
               {[
                 ['Footprint calculator', 1, 1, 1, 1],
-                ['Basic recommendations', 1, 1, 1, 1],
-                ['Cost & savings with ROI', 0, 1, 1, 1],
+                ['Reduction levers from your own figures', 1, 1, 1, 1],
+                ['Cost & savings at your carbon price and tariff', 0, 1, 1, 1],
                 ['AI recommendations (labelled as suggestions; report figures come from the calculation engine)', 0, 1, 1, 1],
                 ['Detailed measurement, travel survey, Eventbrite import, bid pack PDF', 0, 1, 1, 1],
-                ['Green score certificates', 0, 1, 1, 1],
+                ['Measured footprint certificates', 0, 1, 1, 1],
                 ['Impact dashboard & benchmarks', 0, 0, 1, 1],
                 ['Client workspaces and read-only share links', 0, 0, 1, 1],
                 ['Reporting pack (Excel) and client report (PDF)', 0, 0, 1, 1],

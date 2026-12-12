@@ -29,11 +29,11 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   },
   {
     id: 'sustainability-score',
-    term: 'Sustainability Score (Green Score)',
-    definition: 'A comprehensive rating from 0-100 that evaluates the overall environmental performance of an event. The score considers carbon emissions, water usage, waste generation, and sustainable practices across all event categories. Higher scores indicate better environmental performance.',
+    term: 'Data quality score',
+    definition: 'A 0-100 score showing how much of a footprint rests on primary data (meter readings, invoices, survey responses). Primary data counts fully, secondary data counts half and EcobServe estimates count zero. It measures how reliable the number is, not how green the event is.',
     category: 'metrics',
     relatedTerms: ['carbon-footprint', 'environmental-impact', 'benchmarking'],
-    example: 'An event with renewable energy, plant-based catering, public transport access, and zero waste practices might achieve a Platinum score of 95/100.'
+    example: 'An event whose venue energy and catering come from invoices but whose travel is estimated scores in proportion to the share of the footprint those invoiced categories make up.'
   },
   {
     id: 'emission-breakdown',
@@ -94,7 +94,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     id: 'benchmarking',
     term: 'Benchmarking',
-    definition: 'Comparing your event\'s environmental performance against EcobServe reference bands and similar EcobServe events. This helps identify whether your emissions are above or below average and where improvements are needed.',
+    definition: 'Comparing your event\'s footprint per attendee with the median of similar events calculated on EcobServe, once enough of them exist. Until then EcobServe says there is not enough data rather than show an invented range.',
     category: 'metrics',
     relatedTerms: ['sustainability-score', 'carbon-intensity'],
     example: 'Your event emits 40 kg CO2e per attendee; the median of comparable EcobServe events is 55 kg.'

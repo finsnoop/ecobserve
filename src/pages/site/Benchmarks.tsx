@@ -8,12 +8,8 @@ interface Table {
   minimumSample: number;
   totalEvents: number;
   byEventType: Array<{ eventType: string; sampleSize: number; medianKgPerAttendee: number; p25: number; p75: number }>;
-  reference: Record<string, { low: number; typical: number; high: number }>;
-  referenceLabel: string;
   generatedAt: string;
 }
-
-const REF_NAMES: Record<string, string> = { conference: 'Indoor conference / meeting', festival: 'Outdoor event', virtual: 'Virtual event' };
 
 /** Public benchmark table: anonymised medians from EcobServe events (P3-04). */
 const Benchmarks: React.FC = () => {
@@ -42,7 +38,7 @@ const Benchmarks: React.FC = () => {
                   <div>
                     <b>Not enough data yet</b>
                     <p>A median is published for an event type once at least {data.minimumSample} events of that type have been measured.
-                      {' '}{data.totalEvents} events contribute so far. Until then, scores use the EcobServe reference bands below.</p>
+                      {' '}{data.totalEvents} events contribute so far. We do not publish an invented range in the meantime.</p>
                   </div>
                 </div>
               ) : (
@@ -58,18 +54,7 @@ const Benchmarks: React.FC = () => {
                   <p className="s-table-note">kg CO₂e per attendee, latest saved result per event. Updated {new Date(data.generatedAt).toLocaleDateString()}.</p>
                 </div>
               )}
-              <h2 className="s-h2" style={{ fontSize: 24, marginBottom: 12 }}>EcobServe reference bands</h2>
-              <div className="s-table-wrap">
-                <table className="s-table">
-                  <thead><tr><th>Event type</th><th>Reference low</th><th>Reference typical</th><th>Reference high</th></tr></thead>
-                  <tbody>
-                    {Object.entries(data.reference).map(([k, b]) => (
-                      <tr key={k}><td>{REF_NAMES[k] || k}</td><td className="num">{b.low}</td><td className="num">{b.typical}</td><td className="num">{b.high}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="s-table-note">{data.referenceLabel}. See the <Link to="/methodology" style={{ textDecoration: 'underline' }}>methodology</Link>.</p>
-              </div>
+              <p className="s-body">Every contributing result is calculated with the same sourced engine and factors. See the <Link to="/methodology" style={{ textDecoration: 'underline' }}>methodology</Link>.</p>
             </>
           )}
         </div>

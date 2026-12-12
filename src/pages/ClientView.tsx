@@ -28,8 +28,8 @@ const ClientView: React.FC = () => {
                     <tr key={e.id} className="border-t border-gray-100">
                       <td className="py-1.5">{e.name}</td>
                       <td>{e.start_date ? new Date(e.start_date).toLocaleDateString() : ''}</td>
-                      <td>{e.mode === 'measure' ? 'Measured' : e.mode === 'plan' ? 'Planned' : e.mode === 'estimate' ? 'Estimate' : e.quick_estimate_kg ? 'Quick estimate' : '–'}</td>
-                      <td>{t(e.total_kg ?? e.quick_estimate_kg)}</td>
+                      <td>{e.mode === 'measure' ? 'Measured' : e.mode === 'plan' ? 'Planned' : e.mode === 'estimate' ? 'Estimate' : '–'}</td>
+                      <td>{t(e.total_kg)}</td>
                       <td>{e.per_attendee_kg ? `${Number(e.per_attendee_kg).toFixed(1)} kg` : '–'}</td>
                       <td>{e.data_quality_score ?? '–'}</td>
                     </tr>

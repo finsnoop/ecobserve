@@ -20,7 +20,7 @@ const TITLES: Array<[RegExp, string, string?]> = [
   [/^\/press\/?$/, `Press | ${SUFFIX}`],
   [/^\/careers\/?$/, `Careers | ${SUFFIX}`],
   [/^\/api-docs\/?$/, `API documentation | ${SUFFIX}`, 'REST API reference for Enterprise organisations.'],
-  [/^\/sample-certificate\/?$/, `Sample certificate | ${SUFFIX}`, 'What an EcobServe Green Score certificate looks like.'],
+  [/^\/sample-certificate\/?$/, `Sample certificate | ${SUFFIX}`, 'What an EcobServe measured footprint certificate looks like.'],
   [/^\/benchmarks\/?$/, `Benchmarks | ${SUFFIX}`],
   [/^\/verify(\/.*)?$/, `Verify a certificate | ${SUFFIX}`],
   [/^\/login\/?$/, `Sign in | ${SUFFIX}`],

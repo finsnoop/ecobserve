@@ -50,26 +50,16 @@ Uses GPT-4 to analyze event data and suggest eco-friendly alternatives.
 
 ---
 
-## 2. Green Score Card Certificates
+## 2. Measured Footprint Certificates
 
 ### Generate Certificate
 **POST** `/certificate`
 
-Generates a PDF certificate for the event's sustainability achievements.
+Issues a certificate from the event's latest Measure (actuals) calculation, recalculated on the server. Returns 422 if the event has no Measure calculation. The score is the data-quality score (0–100).
 
 **Request Body:**
 ```json
-{
-  "eventId": 123,
-  "eventName": "Tech Conference 2026",
-  "sustainabilityScore": 85,
-  "carbonSaved": 2500,
-  "achievements": [
-    "100% renewable energy",
-    "Zero waste to landfill",
-    "Carbon neutral event"
-  ]
-}
+{ "eventId": "3f1c…-uuid" }
 ```
 
 **Response:**
@@ -77,7 +67,12 @@ Generates a PDF certificate for the event's sustainability achievements.
 {
   "success": true,
   "data": {
-    "certificateNumber": "GS-2026-001234"
+    "certificate": {
+      "certificateNumber": "ESC-202612-7F3A9C21",
+      "score": 78,
+      "carbonKg": 22600,
+      "verifyUrl": "https://…/verify/ESC-202612-7F3A9C21"
+    }
   }
 }
 ```
@@ -94,14 +89,16 @@ Retrieves certificate details and download URL.
 ### Calculate Tax Benefits
 **POST** `/tax-incentives`
 
-Calculates SA tax incentives based on carbon reduction and investments.
+Section 12L and 12B estimates from figures you enter. Nothing is inferred: 12L needs the kWh saved from a SANEDI-registered measurement and verification report; 12B needs the cost of the renewable equipment.
 
 **Request Body:**
 ```json
 {
-  "eventId": 123,
-  "carbonReductionKg": 2500,
-  "investmentAmountZar": 50000,
+  "eventId": "3f1c…-uuid",
+  "kWhSaved": 10000,
+  "renewableInvestmentZar": 100000,
+  "solarPvUpTo1MW": false,
+  "carbonReductionKg": 9500,
   "taxYear": "2026/2027"
 }
 ```
@@ -111,21 +108,20 @@ Calculates SA tax incentives based on carbon reduction and investments.
 {
   "success": true,
   "data": {
-    "section12lDeduction": 2500.00,
-    "section12bAllowance": 7500.00,
-    "totalTaxBenefit": 14397.50,
+    "section12lDeduction": 9500,
+    "section12bAllowance": 50000,
+    "totalTaxBenefit": 16065,
     "breakdown": {
-      "energyEfficiencyAllowance": 2500.00,
-      "renewableEnergyDeduction": 7500.00,
-      "carbonTaxSavings": 4397.50
-    },
-    "recommendations": [
-      "Qualify for Section 12L - submit to SANEDI",
-      "Consider renewable energy for Section 12B"
-    ]
+      "section12lTaxSaving": 2565,
+      "section12bTaxSaving": 13500,
+      "carbonTaxSavings": 2926,
+      "corporateTaxRate": 0.27
+    }
   }
 }
 ```
+
+`carbonTaxSavings` is reported separately and is not part of `totalTaxBenefit`.
 
 ### Get Tax Incentive
 **GET** `/tax-incentives/:eventId`

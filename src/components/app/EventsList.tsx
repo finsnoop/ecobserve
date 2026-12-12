@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowLeftRight, Calculator, Download, FolderOpen, Plus, Search, Trash2 } from 'lucide-react';
-import { eventsApi, downloadAuthenticated } from '@/services/api';
+import { eventsApi, measurementApi, downloadAuthenticated } from '@/services/api';
 import { GRID_COUNTRIES } from '@shared/factors';
-import type { EventInputs } from '@/lib/carbonData';
+import type { V2Inputs } from '@shared/footprint-v2';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge, Button, Card, EmptyState, Field, Notice, PageHeader } from './ui';
 import { formatKg, MODE_LABEL, modeTone } from './format';
@@ -16,8 +16,6 @@ interface EventRow {
   attendee_count?: number | null;
   country_code?: string | null;
   created_at: string;
-  green_score?: number | null;
-  quick_carbon_kg?: string | number | null;
   latest_footprint_mode?: string | null;
   latest_footprint_kg?: string | number | null;
   latest_per_attendee_kg?: string | number | null;
@@ -27,19 +25,8 @@ interface EventRow {
 const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
 
-/** Saved quick-estimate inputs (event_carbon_data columns) → calculator inputs. */
-function toQuickInputs(e: any): EventInputs | null {
-  if (!e?.venue_type) return null;
-  return {
-    venue: { type: e.venue_type, size: e.venue_size, duration: Number(e.venue_duration) || 1, energySource: e.venue_energy_source },
-    fnb: { guests: Number(e.fnb_guests) || 0, mealType: e.fnb_meal_type, beverages: e.fnb_beverages, catering: e.fnb_catering },
-    transport: { attendees: Number(e.transport_attendees) || 0, avgDistance: Number(e.transport_avg_distance) || 0, transportMode: e.transport_mode, shuttleService: !!e.transport_shuttle_service },
-    materials: { printedMaterials: e.materials_printed, decorations: e.materials_decorations, swagBags: !!e.materials_swag_bags, digitalAlternatives: !!e.materials_digital_alternatives },
-  };
-}
-
 interface EventsListProps {
-  onLoadEvent: (inputs: EventInputs) => void;
+  onLoadEvent: (inputs: V2Inputs, event: { id: string; name: string }) => void;
   onNavigate: (section: string) => void;
 }
 
@@ -92,11 +79,14 @@ const EventsList: React.FC<EventsListProps> = ({ onLoadEvent, onNavigate }) => {
     navigate(`/events/${r.data.event.id}/measure`);
   };
 
-  const loadQuick = async (id: string) => {
-    const r = await eventsApi.getById(id);
-    const inputs = toQuickInputs(r.data?.event);
-    if (!inputs) { setError('This event has no quick estimate to load. Open it to use detailed measurement.'); return; }
-    onLoadEvent(inputs);
+  /** Load the event's latest saved calculation into the workspace calculator. */
+  const loadLatest = async (ev: EventRow) => {
+    const list = await measurementApi.list(ev.id);
+    const latest = list.data?.footprints?.[0];
+    if (!latest) { setError('This event has no saved calculation yet. Open it to start one.'); return; }
+    const f = await measurementApi.get(latest.id);
+    if (!f.data) { setError(f.error || 'Could not load the calculation.'); return; }
+    onLoadEvent(f.data.footprint.inputs, { id: ev.id, name: ev.name });
     onNavigate('calculator');
   };
 
@@ -151,9 +141,9 @@ const EventsList: React.FC<EventsListProps> = ({ onLoadEvent, onNavigate }) => {
           events.length === 0 ? (
             <EmptyState icon={FolderOpen} title="No events yet" action={<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
               <Button variant="primary" onClick={() => setShowNew(true)}><Plus aria-hidden="true" />New event</Button>
-              <Button onClick={() => onNavigate('calculator')}><Calculator aria-hidden="true" />Quick estimate</Button>
+              <Button onClick={() => onNavigate('calculator')}><Calculator aria-hidden="true" />Open calculator</Button>
             </div>}>
-              Create an event to measure it in detail, or start with a quick estimate and save it.
+              Create an event to measure it in detail, or start in the calculator and save it to an event.
             </EmptyState>
           ) : <EmptyState icon={Search} title="No matching events">Try another search or filter.</EmptyState>
         ) : (
@@ -173,7 +163,7 @@ const EventsList: React.FC<EventsListProps> = ({ onLoadEvent, onNavigate }) => {
               </thead>
               <tbody>
                 {rows.map((e) => {
-                  const kg = num(e.latest_footprint_kg) ?? num(e.quick_carbon_kg);
+                  const kg = num(e.latest_footprint_kg);
                   const f = formatKg(kg);
                   return (
                     <tr key={e.id}>
@@ -187,11 +177,11 @@ const EventsList: React.FC<EventsListProps> = ({ onLoadEvent, onNavigate }) => {
                       <td className="r num hide-sm">{num(e.latest_per_attendee_kg) !== null ? `${Number(e.latest_per_attendee_kg).toFixed(1)} kg` : '—'}</td>
                       <td className="hide-sm">
                         {e.latest_footprint_mode ? <Badge tone={modeTone(e.latest_footprint_mode)}>{MODE_LABEL[e.latest_footprint_mode] || e.latest_footprint_mode}</Badge>
-                          : num(e.quick_carbon_kg) !== null ? <Badge tone="outline">Quick estimate</Badge> : <Badge tone="outline">Not measured</Badge>}
+                          : <Badge tone="outline">Not measured</Badge>}
                       </td>
                       <td className="r num hide-sm">{e.latest_data_quality ?? '—'}</td>
                       <td className="r" style={{ whiteSpace: 'nowrap' }}>
-                        {num(e.quick_carbon_kg) !== null && <Button size="sm" variant="ghost" className="hide-sm" onClick={() => loadQuick(e.id)}>Load estimate</Button>}
+                        {e.latest_footprint_mode && <Button size="sm" variant="ghost" className="hide-sm" onClick={() => loadLatest(e)}>Load into workspace</Button>}
                         <Link className="app-btn app-btn--secondary app-btn--sm" to={`/events/${e.id}/measure`}>Measure</Link>
                         <Button size="sm" variant="ghost" icon aria-label={`Delete ${e.name}`} onClick={() => setConfirmDelete(e)}><Trash2 aria-hidden="true" /></Button>
                       </td>
@@ -253,7 +243,6 @@ const EventsList: React.FC<EventsListProps> = ({ onLoadEvent, onNavigate }) => {
                   ['Latest footprint', (e: EventRow) => num(e.latest_footprint_kg), (v: number) => `${formatKg(v).value} ${formatKg(v).unit}`, 'min'],
                   ['Per attendee', (e: EventRow) => num(e.latest_per_attendee_kg), (v: number) => `${v.toFixed(1)} kg`, 'min'],
                   ['Data quality', (e: EventRow) => num(e.latest_data_quality), (v: number) => `${v} / 100`, 'max'],
-                  ['Quick estimate', (e: EventRow) => num(e.quick_carbon_kg), (v: number) => `${formatKg(v).value} ${formatKg(v).unit}`, 'min'],
                   ['Attendees', (e: EventRow) => num(e.attendee_count), (v: number) => v.toLocaleString(), null],
                 ] as [string, (e: EventRow) => number | null, (v: number) => string, 'min' | 'max' | null][]).map(([l, get, show, best]) => {
                   const vals = compareRows.map(get).filter((v): v is number => v !== null);

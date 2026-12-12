@@ -36,7 +36,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Carbon Calculator',
     question: 'How accurate are the carbon footprint calculations?',
-    answer: 'EcobServe produces planning-grade estimates. The free quick estimate uses simplified EcobServe default assumptions. Detailed measurement uses published emission factors (UK DESNZ 2025 conversion factors, Ember/Energy Institute grid data for 212 countries, peer-reviewed food data, IPCC AR6 warming potentials), each listed with its source and version on your report. The grid factor for venue electricity depends on the country you choose, and every detailed result shows a data-quality score and an uncertainty range: results built on metered or invoiced data are more precise than results built on defaults. EcobServe results are not a third-party verification or audit.'
+    answer: 'EcobServe produces planning-grade estimates. Every calculation uses published emission factors (UK DESNZ 2025 conversion factors, Ember/Energy Institute grid data for 212 countries, peer-reviewed food data, IPCC AR6 warming potentials), each listed with its source and version on your report. The grid factor for venue electricity depends on the country you choose, and every detailed result shows a data-quality score and an uncertainty range: results built on metered or invoiced data are more precise than results built on defaults. EcobServe results are not a third-party verification or audit.'
   },
   {
     category: 'Carbon Calculator',
@@ -46,7 +46,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Carbon Calculator',
     question: 'What is a "good" carbon footprint for my event?',
-    answer: 'It depends heavily on travel. The green score compares carbon per attendee with EcobServe reference bands for the event type: Platinum 90–100, Gold 75–89, Silver 60–74, Bronze 0–59. The bands were set by EcobServe for scoring and are not a published industry dataset. Once enough events are measured on the platform, comparisons use the median of EcobServe events of the same type instead (see Benchmarks). For context, isla reports that UK events emit about two tonnes of CO2e per person on average once all travel is included.'
+    answer: 'It depends heavily on travel. EcobServe compares your result with the median of events of the same type calculated on the platform, once there are enough of them (see Benchmarks). Until then it says there is not enough data rather than show an invented range. For context, isla reports that UK events emit about two tonnes of CO2e per person on average once all travel is included.'
   },
   {
     category: 'Carbon Calculator',
@@ -85,12 +85,12 @@ const FAQ_DATA: FAQItem[] = [
   {
     category: 'Impact Dashboard',
     question: 'What metrics does the Impact Dashboard track?',
-    answer: 'Carbon (total and per attendee), water and waste, the breakdown by category, the green score, a comparison with EcobServe reference bands, the UN SDGs that your event\'s choices relate to, and a ranked list of the changes with the biggest effect. Detailed measurement adds data quality, uncertainty, scopes, waste diversion and plan-versus-actual.'
+    answer: 'Carbon (total and per attendee), the breakdown by category and by GHG Protocol scope, every factor used with its source, a data-quality score and uncertainty range, water and waste where you enter them, and the reduction levers recalculated from your own figures. Plan and Measure add targets and plan-versus-actual.'
   },
   {
     category: 'Impact Dashboard',
     question: 'How do I compare my event to benchmarks?',
-    answer: 'Your per-attendee result is compared with EcobServe reference bands for the event type. When at least 10 measured events of the same type exist on the platform, the comparison switches to their median, and you also see the share of those events with higher emissions than yours. Only anonymised aggregates are used, and organisations can opt out of contributing.'
+    answer: 'When at least 10 events of the same type have been calculated on the platform, your per-attendee result is compared with their median, and you also see the share of those events with higher emissions than yours. Before that, EcobServe says there is not enough data. Only anonymised aggregates are used, and organisations can opt out of contributing.'
   },
   {
     category: 'Impact Dashboard',

@@ -114,4 +114,24 @@ d('Sourced figures, certificates and workspace', () => {
     expect((await as(owner, request(app).delete('/api/workspace'))).status).toBe(200);
     expect((await as(owner, request(app).get('/api/workspace'))).body.state).toEqual({});
   });
+
+  it('event totals used by the dashboards follow the latest sourced footprint (measure first)', async () => {
+    const { calculateFootprintV2 } = await import('../../src/shared/footprint-v2');
+    const measured = calculateFootprintV2(inputs('measure') as any);
+    const row = (await pool.query('SELECT total_carbon, travel_carbon, attendees FROM events WHERE id = $1', [eventId])).rows[0];
+    expect(Number(row.total_carbon)).toBeCloseTo(measured.totalKg, 0);
+    expect(Number(row.travel_carbon)).toBeCloseTo(measured.categories.travel.kg + measured.categories.accommodation.kg, 0);
+    expect(row.attendees).toBe(200);
+    // A later estimate does not replace the measured result.
+    const est = await as(owner, request(app).post(`/api/measurement/events/${eventId}/footprints`)).send({ ...inputs('estimate'), energy: { electricityKwh: 99999 } });
+    expect(est.status).toBe(201);
+    const after = (await pool.query('SELECT total_carbon FROM events WHERE id = $1', [eventId])).rows[0];
+    expect(Number(after.total_carbon)).toBeCloseTo(measured.totalKg, 0);
+  });
+
+  it('the endpoints that used invented percentages or scores are gone', async () => {
+    expect((await as(owner, request(app).post('/api/costs/calculate')).send({ venueCost: 1 })).status).toBe(404);
+    expect((await as(owner, request(app).post('/api/recommendations/generate')).send({})).status).toBe(404);
+    expect((await as(owner, request(app).get(`/api/impact-leader/monitor/${eventId}`))).status).toBe(404);
+  });
 });

@@ -45,8 +45,8 @@ const PUBLIC = new Set([
   'GET /api/public/surveys/:token', 'POST /api/public/surveys/:token/responses', 'GET /api/public/surveys/:token/live',
   'GET /api/public/supplier-requests/:token', 'POST /api/public/supplier-requests/:token', 'POST /api/public/contact',
   'GET /api/public/badges/:code', 'GET /api/public/benchmarks', 'GET /api/public/clients/:token',
-  // Public pages: landing-page statistics, the preview cost calculator and tax-incentive reference data.
-  'GET /api/statistics/', 'POST /api/costs/calculate',
+  // Public pages: landing-page statistics and tax-incentive reference data.
+  'GET /api/statistics/',
   'GET /api/incentives/', 'GET /api/incentives/region/:region', 'GET /api/incentives/:id',
 ]);
 
@@ -54,7 +54,7 @@ const PUBLIC = new Set([
 const DESTRUCTIVE = new Set(['DELETE /api/settings/account', 'POST /api/auth/logout']);
 
 /** Calls that depend on a third party (AI, weather, Paystack). Without credentials they may answer 502/503, never 500. */
-const UPSTREAM = /^(POST \/api\/planner\/carbon-offsets\/purchase|POST \/api\/impact-leader\/(research|chat|reports\/generate)|GET \/api\/impact-leader\/weather|POST \/api\/planner\/ai-recommendations|POST \/api\/recommendations\/generate|POST \/api\/payments\/initialize|GET \/api\/payments\/verify)/;
+const UPSTREAM = /^(POST \/api\/planner\/carbon-offsets\/purchase|POST \/api\/impact-leader\/(research|chat|reports\/generate)|GET \/api\/impact-leader\/weather|POST \/api\/planner\/ai-recommendations|POST \/api\/payments\/initialize|GET \/api\/payments\/verify)/;
 
 function listRoutes(): Route[] {
   const out: Route[] = [];
@@ -517,13 +517,6 @@ d('Endpoint sweep', () => {
         const res = await save(b);
         expect(res.status, JSON.stringify(b)).toBe(400);
       }
-    });
-
-    it('cost calculator validates input and returns figures', async () => {
-      const ok = await as(ent, request(app).post('/api/costs/calculate')).send({ venueCost: 1000, energyCost: 200, cateringCost: 3000, transportCost: 500, materialsCost: 100, wasteDisposalCost: 50, region: 'uk' });
-      expect(ok.status, JSON.stringify(ok.body)).toBe(200);
-      const bad = await as(ent, request(app).post('/api/costs/calculate')).send({ venueCost: -1, region: 'mars' });
-      expect(bad.status).toBe(400);
     });
 
     it('the retired quick-estimate endpoint is gone; benchmark comparison handles real and junk input', async () => {
