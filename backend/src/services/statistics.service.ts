@@ -40,11 +40,10 @@ export async function getPlatformStatistics(): Promise<PlatformStatistics> {
       ),
       per_event AS (
         SELECT e.id, e.organization_id, e.country_code, e.created_at,
-               COALESCE(v2.total_kg, ecd.carbon_kg) AS kg
+               v2.total_kg AS kg
           FROM events e
-          LEFT JOIN latest_v2 v2 ON v2.event_id = e.id
-          LEFT JOIN event_carbon_data ecd ON ecd.event_id = e.id
-         WHERE (v2.total_kg IS NOT NULL OR ecd.carbon_kg IS NOT NULL)
+          JOIN latest_v2 v2 ON v2.event_id = e.id
+         WHERE e.deleted_at IS NULL
       )
       SELECT COUNT(*)::int AS events,
              COUNT(DISTINCT organization_id)::int AS orgs,

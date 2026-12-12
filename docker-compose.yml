@@ -47,7 +47,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    environment:
+    environment: &backend-env
       NODE_ENV: production
       PORT: 8035
       DB_HOST: db
@@ -93,6 +93,29 @@ services:
       OFFSET_PURCHASES_ENABLED: "false"
     ports:
       - "8035:8035"
+    volumes:
+      - backend_logs:/app/logs
+
+  # Background worker (BullMQ on Redis): sends queued email and runs scheduled
+  # maintenance (data retention purge, offset reservation release). Same image as the API;
+  # starts after the API has applied migrations.
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ecobserve-worker
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    entrypoint: ["node", "dist/worker.js"]
+    environment: *backend-env
+    healthcheck:
+      test: ["CMD-SHELL", "find /tmp/worker-alive -mmin -2 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     volumes:
       - backend_logs:/app/logs
 

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ShieldCheck, ShieldAlert, ArrowRight, Loader2, Search } from 'lucide-react';
 import { SiteLayout, PageHero } from '@/components/site/SiteChrome';
 import { CertificateView, CertificateViewData } from '@/components/site/CertificateView';
+import { CATEGORY_LABELS } from '@shared/footprint-v2';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 const NUMBER_RE = /^ESC-\d{6}-[0-9A-F]{8}$/;
@@ -17,13 +18,26 @@ interface ApiCertificate {
   snapshot: {
     eventName: string; organizationName: string; location: string | null;
     startDate: string | null; endDate: string | null; attendees: number; tier: string;
-    breakdown: { venue: number; fnb: number; transport: number; materials: number };
+    /** kg CO2e by category: v2 category keys, or the legacy venue/fnb/transport/materials keys. */
+    breakdown: Record<string, number>;
+    basis?: { mode: 'measure'; engineVersion: string; factorSetVersion: string; dataQualityScore: number; uncertaintyPct: number; perAttendeeKg: number };
   };
 }
 
 const fmt = (n: number, d = 0) => n.toLocaleString(undefined, { maximumFractionDigits: d });
 const longDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const mass = (kg: number) => (kg >= 1000 ? `${fmt(kg / 1000, 1)} t` : `${fmt(kg)} kg`);
+
+const LEGACY_LABELS: Record<string, string> = { transport: 'Travel', fnb: 'Catering', venue: 'Venue energy', materials: 'Materials' };
+const SLICE_COLORS = ['var(--green-500)', 'var(--sand-500)', 'var(--olive-500)', 'var(--green-300)'];
+
+/** Largest categories first; anything beyond the top three is grouped as "Other" (same as the PDF). */
+function slices(b: Record<string, number>) {
+  const entries = Object.entries(b || {}).filter(([, v]) => Number(v) > 0).sort((x, y) => Number(y[1]) - Number(x[1]));
+  const top = entries.slice(0, 3).map(([k, v]) => ({ label: (CATEGORY_LABELS as Record<string, string>)[k] || LEGACY_LABELS[k] || k, share: Number(v) }));
+  const rest = entries.slice(3).reduce((t, [, v]) => t + Number(v), 0);
+  return [...top, ...(rest > 0 ? [{ label: 'Other', share: rest }] : [])].map((x, i) => ({ ...x, color: SLICE_COLORS[i] }));
+}
 
 function toView(c: ApiCertificate): CertificateViewData {
   const s = c.snapshot;
@@ -42,12 +56,8 @@ function toView(c: ApiCertificate): CertificateViewData {
       ...(c.waterLiters != null ? [{ label: 'Water', value: `${fmt(c.waterLiters)} L`, sub: per(c.waterLiters, 'L'), color: 'var(--water)' }] : []),
       ...(c.wasteKg != null ? [{ label: 'Waste', value: mass(c.wasteKg), sub: per(c.wasteKg, 'kg'), color: 'var(--waste)' }] : []),
     ],
-    breakdown: [
-      { label: 'Travel', share: s.breakdown.transport, color: 'var(--green-500)' },
-      { label: 'Catering', share: s.breakdown.fnb, color: 'var(--sand-500)' },
-      { label: 'Venue energy', share: s.breakdown.venue, color: 'var(--olive-500)' },
-      { label: 'Materials', share: s.breakdown.materials, color: 'var(--green-300)' },
-    ],
+    breakdown: slices(s.breakdown),
+    measured: s.basis ? { factorSetVersion: s.basis.factorSetVersion, uncertaintyPct: s.basis.uncertaintyPct } : undefined,
     verifyUrl: `${window.location.host}/verify/${c.certificateNumber}`,
   };
 }
@@ -104,7 +114,7 @@ const Verify: React.FC = () => {
       <PageHero
         kicker="Certificate verification"
         title={<>Check a certificate is <span className="s-serif" style={{ color: 'var(--green-700)' }}>genuine.</span></>}
-        lede="Enter the certificate number printed at the top right of an EcobServe Green Score Certificate."
+        lede="Enter the certificate number printed at the top right of an EcobServe certificate."
       >
         <form className="s-verify-form" onSubmit={submit} role="search">
           <label htmlFor="cert-number" className="s-sr">Certificate number</label>

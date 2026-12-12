@@ -48,7 +48,7 @@ const Recs: React.FC = () => (
 
 /** Full product dashboard in a browser frame. */
 export const DashboardMock: React.FC = () => (
-  <div className="s-window" role="img" aria-label="EcobServe dashboard showing an illustrative event: 22.6 tonnes CO2e, 61,200 litres of water, 0.9 tonnes of waste and a green score of 64 (Silver).">
+  <div className="s-window" role="img" aria-label="EcobServe dashboard showing an illustrative event: 22.6 tonnes CO2e, 61,200 litres of water, 0.9 tonnes of waste and a data quality score of 78.">
     <div className="s-window-bar" aria-hidden="true"><i /><i /><i /><span>app.ecobserve.com/events/partner-summit</span></div>
     <div className="s-app" aria-hidden="true">
       <aside className="s-app-side">
@@ -72,7 +72,7 @@ export const DashboardMock: React.FC = () => (
           <div className="s-kpi"><small><i style={{ background: 'var(--carbon)' }} />Carbon</small><strong>22.6<em>t CO₂e</em></strong><span className="delta">−18% vs first estimate</span></div>
           <div className="s-kpi"><small><i style={{ background: 'var(--water)' }} />Water</small><strong>61.2k<em>litres</em></strong><span className="delta">136 L per attendee</span></div>
           <div className="s-kpi"><small><i style={{ background: 'var(--waste)' }} />Waste</small><strong>0.9<em>tonnes</em></strong><span className="delta">2.0 kg per attendee</span></div>
-          <div className="s-kpi"><small><i style={{ background: 'var(--green-300)' }} />Green score</small><strong>64<em>/ 100</em></strong><span className="delta">Silver tier</span></div>
+          <div className="s-kpi"><small><i style={{ background: 'var(--green-300)' }} />Data quality</small><strong>78<em>/ 100</em></strong><span className="delta">±11% uncertainty</span></div>
         </div>
         <div className="s-app-grid">
           <div className="s-panel"><h5>Emissions by category <span>t CO₂e</span></h5><Bars /></div>
@@ -127,15 +127,15 @@ export const RecommendationsMock: React.FC = () => (
   </div>
 );
 
-/** Green score certificate (Product → Prove). */
+/** Measured footprint certificate (Product → Prove). */
 export const CertificateMock: React.FC<{ compact?: boolean }> = ({ compact }) => (
   <div className="s-cert" aria-hidden="true" style={compact ? undefined : { padding: 28 }}>
-    <div className="s-cert-top"><span>Green score certificate</span><Leaf size={16} color="var(--olive-700)" /></div>
+    <div className="s-cert-top"><span>Measured footprint certificate</span><Leaf size={16} color="var(--olive-700)" /></div>
     <h4 style={compact ? undefined : { fontSize: 40 }}>Annual Partner Summit</h4>
     <p>Cape Town · 3 days · 450 attendees · Illustrative</p>
     <div className="s-cert-score">
-      <div className="s-ring" data-v="64" style={{ ['--p' as string]: 64 } as React.CSSProperties} />
-      <div><b>Silver · 22.6 t CO₂e</b><small>18% below first estimate</small></div>
+      <div className="s-ring" data-v="78" style={{ ['--p' as string]: 78 } as React.CSSProperties} />
+      <div><b>Data quality 78 · 22.6 t CO₂e</b><small>18% below first estimate</small></div>
     </div>
   </div>
 );
@@ -152,14 +152,5 @@ export const MiniForm: React.FC = () => (
 export const MiniRecs: React.FC = () => (
   <div className="s-mini-recs" aria-hidden="true">
     {opportunities.map((o) => <div key={o.title}><span>{o.title}</span><small>{o.note}</small><em>{o.save}</em></div>)}
-  </div>
-);
-
-export const BenchmarkCompare: React.FC = () => (
-  <div className="s-compare" aria-hidden="true">
-    <div className="you"><span>Your event</span><div className="s-bar"><i style={{ width: '50%' }} /></div><span>50</span></div>
-    <div><span>Conference avg.</span><div className="s-bar"><i style={{ width: '62%' }} /></div><span>62</span></div>
-    <div><span>Trade show avg.</span><div className="s-bar"><i style={{ width: '75%' }} /></div><span>75</span></div>
-    <div><span>Best in class</span><div className="s-bar"><i style={{ width: '30%' }} /></div><span>&lt;30</span></div>
   </div>
 );

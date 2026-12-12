@@ -6,15 +6,15 @@ import {
 import { SiteLayout, PageHero, CtaSection } from '@/components/site/SiteChrome';
 import { CalculatorMock, RecommendationsMock, CertificateMock } from '@/components/site/Mockups';
 
-const PLAN_STEPS = ['Event profile', 'Attendee travel', 'Venue', 'Catering & materials', 'Format'];
+const PLAN_STEPS = ['Create the event', 'Estimate for the bid', 'Plan with targets', 'Measure actuals'];
 
 const PlanMock: React.FC = () => (
   <div className="s-card" aria-hidden="true">
-    <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 14 }}>Pre-assessment</p>
+    <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 14 }}>Event stages</p>
     <ol className="hw-checklist">
       {PLAN_STEPS.map((s, i) => (
-        <li key={s} className={i < 3 ? 'done' : i === 3 ? 'now' : ''}>
-          <i>{i < 3 ? <Check size={12} /> : i + 1}</i>{s}
+        <li key={s} className={i < 2 ? 'done' : i === 2 ? 'now' : ''}>
+          <i>{i < 2 ? <Check size={12} /> : i + 1}</i>{s}
         </li>
       ))}
     </ol>
@@ -26,9 +26,9 @@ const SaveMock: React.FC = () => (
     <div className="s-card">
       <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>My events</p>
       {[
-        ['Annual Partner Summit', 'Oct 2026', '64', 'Silver'],
-        ['Product launch', 'Aug 2026', '78', 'Gold'],
-        ['Team offsite', 'May 2026', '91', 'Platinum'],
+        ['Annual Partner Summit', 'Oct 2026', '22.6 t', 'Measured'],
+        ['Product launch', 'Aug 2026', '8.1 t', 'Plan'],
+        ['Team offsite', 'May 2026', '2.4 t', 'Estimate'],
       ].map(([n, d, s, t]) => (
         <div key={n} className="hw-row"><span><b>{n}</b><small>{d}</small></span><em>{s} · {t}</em></div>
       ))}
@@ -39,36 +39,36 @@ const SaveMock: React.FC = () => (
 const steps = [
   {
     id: 'plan', n: '01', icon: ClipboardList, label: 'Plan', optional: true, plan: 'Planner',
-    title: 'Set up your event', time: 'Five short steps',
-    text: 'A short guided assessment of your event profile, attendee travel, venue, catering and format gives you an early estimate, before anything is booked.',
-    points: ['Five short steps with plain-language questions', 'Compare in-person, hybrid and virtual formats', 'Skip it and go straight to the calculator if you prefer'],
+    title: 'Set up your event', time: 'A minute',
+    text: 'Create the event, then build its estimate for the bid and its plan with targets per category, using the same calculator and factors you will measure with.',
+    points: ['Estimate, plan and measure versions saved with the event', 'Compare in-person, hybrid and virtual formats', 'Skip it and go straight to the calculator if you prefer'],
     visual: <PlanMock />, tone: 'olive',
   },
   {
     id: 'measure', n: '02', icon: ScanLine, label: 'Measure', plan: 'All plans',
     title: 'Measure your footprint', time: 'Results update as you type',
-    text: 'Enter your venue, catering, travel and materials. EcobServe calculates carbon, water and waste, and gives your event a green score against industry benchmarks.',
-    points: ['Carbon, water and waste in one view', 'Per-attendee figures for fair comparison', 'A 0–100 green score with a clear tier'],
+    text: 'Enter your venue energy, travel, accommodation, catering, materials and waste. Every line is quantity × a published emission factor, shown with its source.',
+    points: ['Every factor listed with its source', 'Per-attendee figures for fair comparison', 'A data-quality score and uncertainty range'],
     visual: <CalculatorMock />, tone: 'green',
   },
   {
     id: 'improve', n: '03', icon: Waves, label: 'Improve', plan: 'All plans · more on Planner',
     title: 'Find the biggest levers', time: 'Ranked for your event',
-    text: 'See which changes cut your footprint the most, ranked for your specific event, with the cost and savings of each one.',
-    points: ['Basic recommendations on every plan', 'AI recommendations and cost & savings on Planner', 'Tax incentive estimates for South African events'],
+    text: 'See which changes cut your footprint the most: each lever reruns the calculation on your own figures. Value them at your own carbon price.',
+    points: ['Reduction levers on every plan', 'Cost & savings at your carbon price on Planner', 'In-person, hybrid and virtual compared'],
     visual: <RecommendationsMock />, tone: 'sand',
   },
   {
     id: 'save', n: '04', icon: Save, label: 'Save', plan: 'Planner and above',
     title: 'Save and track your event', time: 'One click',
     text: 'Save the event to your workspace to revisit it, compare it with your other events and follow your progress over time.',
-    points: ['Your events in one place', 'Compare scores across events', 'Impact dashboard and benchmarks on Impact Leader'],
+    points: ['Your events in one place', 'Compare footprints across events', 'Impact dashboard and benchmarks on Impact Leader'],
     visual: <SaveMock />, tone: 'green',
   },
   {
     id: 'certify', n: '05', icon: FileCheck2, label: 'Certify', plan: 'Planner and above',
-    title: 'Share your green score', time: 'Instant PDF',
-    text: 'Download a Green Score Certificate for clients, sponsors and attendees. Saved events get a certificate number anyone can verify online.',
+    title: 'Certify the measured footprint', time: 'Instant PDF',
+    text: 'Once the event is measured with actual data, issue a certificate for clients, sponsors and attendees, with a number anyone can verify online.',
     points: ['Branded A4 PDF certificate', 'Public verification page for each certificate', 'Figures recalculated by EcobServe, never typed in'],
     visual: <CertificateMock />, tone: 'olive',
   },
@@ -150,7 +150,7 @@ const HowItWorks: React.FC = () => {
             <div className="s-output" data-reveal>
               <i style={{ background: 'var(--green-300)' }} />
               <h3>Published factors</h3>
-              <p>Quick estimates use documented EcobServe default assumptions; detailed measurement uses DESNZ 2025 factors and country grid data. <Link to="/methodology" className="s-link" style={{ fontSize: 15 }}>See the methodology</Link></p>
+              <p>Every calculation uses DESNZ 2025 factors, country grid data and peer-reviewed food data. <Link to="/methodology" className="s-link" style={{ fontSize: 15 }}>See the methodology</Link></p>
             </div>
             <div className="s-output" data-reveal data-d="1">
               <i style={{ background: 'var(--sand-300)' }} />

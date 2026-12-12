@@ -29,7 +29,7 @@ The product is built for South African and African events first: country grid fa
 |---|---|
 | `src/` | React + Vite frontend |
 | `backend/src/` | Express + PostgreSQL API |
-| `backend/src/shared/` | Code used by **both** apps: calculation engines (`footprint.ts` quick estimate, `footprint-v2.ts` detailed), the versioned emission factor library (`factors.ts`), and the certificate PDF layout. The frontend imports it as `@shared/...` |
+| `backend/src/shared/` | Code used by **both** apps: the calculation engine (`footprint-v2.ts`), reduction levers and format comparison (`scenarios.ts`), the versioned emission factor library (`factors.ts`), and the certificate PDF layout. The frontend imports it as `@shared/...` |
 | `backend/src/migrations/` | SQL migrations. They run in filename order, once each (see `backend/scripts/MIGRATIONS.md`) |
 | `backend/tests/` | Unit tests, plus integration tests in `tests/integration` that need Postgres and Redis |
 | `production/` | Production plan, data retention, incident response, offset design |

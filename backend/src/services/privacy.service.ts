@@ -33,6 +33,7 @@ export async function exportUserData(userId: string) {
     user,
     organizations,
     settings: await safe('SELECT * FROM user_settings WHERE user_id = $1', [userId]),
+    workspace: await safe('SELECT organization_id, state, updated_at FROM workspace_state WHERE user_id = $1', [userId]),
     events: orgIds.length
       ? await safe(
           `SELECT e.*, ecd.* FROM events e
@@ -103,6 +104,7 @@ export async function deleteAccount(userId: string, password: string | undefined
       'DELETE FROM analytics_events WHERE user_id = $1',
       'DELETE FROM user_tour_preferences WHERE user_id = $1',
       'DELETE FROM user_settings WHERE user_id = $1',
+      'DELETE FROM workspace_state WHERE user_id = $1',
     ];
     for (const sql of optionalDeletes) {
       await client.query('SAVEPOINT del');

@@ -1,13 +1,18 @@
 import { query } from '../config/database';
 import { logger } from '../utils/logger';
 import { getCarbonPrice } from './carbon-price.service';
-import { gridFactor } from '../shared/factors';
 
-interface TaxIncentiveInput {
+export interface TaxIncentiveInput {
   eventId: string;
   organizationId: string;
-  carbonReductionKg: number;
-  investmentAmountZar: number;
+  /** Energy saved in kWh, from a SANEDI-registered measurement and verification report (Section 12L). */
+  kWhSaved?: number;
+  /** Cost of renewable energy equipment brought into use (Section 12B). */
+  renewableInvestmentZar?: number;
+  /** True when the equipment is solar PV of 1 MW or less (100% first-year allowance). */
+  solarPvUpTo1MW?: boolean;
+  /** Carbon reduction in kg CO2e, for the avoided carbon tax indicator. */
+  carbonReductionKg?: number;
   taxYear?: string;
 }
 
@@ -42,9 +47,8 @@ interface TaxIncentiveResult {
 const CORPORATE_TAX_RATE = 0.27;
 /** Section 12L allowance per kWh saved (2015 amendment, reported by Cliffe Dekker Hofmeyr; confirm with SARS). */
 const SECTION_12L_RAND_PER_KWH = 0.95;
-/** South African grid factor from the shared factor library (kg CO2e per kWh, with its source). */
-const ZA_GRID = gridFactor('ZA');
-const ESKOM_GRID_KG_PER_KWH = ZA_GRID.value;
+/** Section 12B first-year allowance (SARS guide IT39): 100% for solar PV up to 1 MW, otherwise 50% (then 30%, 20%). */
+const SECTION_12B_FIRST_YEAR = { solarPvUpTo1MW: 1, other: 0.5 };
 
 /**
  * Estimate South African tax incentives for carbon reduction.
@@ -56,15 +60,16 @@ const ESKOM_GRID_KG_PER_KWH = ZA_GRID.value;
  */
 export async function calculateTaxIncentives(input: TaxIncentiveInput): Promise<TaxIncentiveResult> {
   try {
-    const carbonReductionKg = Math.max(0, Number(input.carbonReductionKg) || 0);
-    const investment = Math.max(0, Number(input.investmentAmountZar) || 0);
+    const num = (v: unknown) => Math.max(0, Number(v) || 0);
+    const kWhSaved = num(input.kWhSaved);
+    const investment = num(input.renewableInvestmentZar);
+    const carbonReductionKg = num(input.carbonReductionKg);
     const carbonReductionTons = carbonReductionKg / 1000;
 
-    const kWhSaved = carbonReductionKg / ESKOM_GRID_KG_PER_KWH;
+    // Only the figures the organiser entered: nothing is inferred or assumed.
     const section12lDeduction = kWhSaved * SECTION_12L_RAND_PER_KWH;
-
-    const renewableInvestment = investment * 0.3; // assumption: 30% of investment is renewable equipment
-    const section12bAllowance = renewableInvestment * 0.5; // first-year 50% (assets over 1 MW: 50/30/20)
+    const rate12b = input.solarPvUpTo1MW ? SECTION_12B_FIRST_YEAR.solarPvUpTo1MW : SECTION_12B_FIRST_YEAR.other;
+    const section12bAllowance = investment * rate12b;
 
     const section12lTaxSaving = section12lDeduction * CORPORATE_TAX_RATE;
     const section12bTaxSaving = section12bAllowance * CORPORATE_TAX_RATE;
@@ -87,9 +92,9 @@ export async function calculateTaxIncentives(input: TaxIncentiveInput): Promise<
     };
 
     const assumptions = [
-      `kWh saved estimated from carbon reduction at ${ESKOM_GRID_KG_PER_KWH} kg CO2e/kWh (SA grid: ${ZA_GRID.source}, ${ZA_GRID.year}).`,
+      `Section 12L uses the ${kWhSaved.toLocaleString('en-ZA')} kWh saved that you entered, which must come from a measurement and verification report.`,
       'Section 12L runs to 31 December 2030 (Department of Electricity and Energy, 14 Aug 2025) and needs measurement and verification by a SANEDI-accredited professional. The R0.95/kWh rate is from the 2015 amendment as reported by Cliffe Dekker Hofmeyr; confirm the rate in force with SARS.',
-      'EcobServe assumption: 30% of the investment is renewable energy equipment. Section 12B (SARS guide IT39) allows 100% in year one for solar PV up to 1 MW, otherwise 50%/30%/20%; the estimate uses the 50% first-year rate.',
+      `Section 12B (SARS guide IT39): ${rate12b * 100}% first-year allowance on the R${investment.toLocaleString('en-ZA')} renewable equipment cost you entered (${input.solarPvUpTo1MW ? 'solar PV up to 1 MW' : 'other renewable assets: 50% / 30% / 20% over three years'}).`,
       `Tax saving = deduction x ${CORPORATE_TAX_RATE * 100}% corporate income tax rate.`,
       price
         ? `Avoided carbon cost uses the ${price.year} SA carbon tax rate of R${price.ratePerTonne}/t and is a direct saving only for registered carbon-tax payers.`
@@ -97,7 +102,7 @@ export async function calculateTaxIncentives(input: TaxIncentiveInput): Promise<
     ];
 
     // Recommendations
-    const recommendations = generateRecommendations({ ...input, investmentAmountZar: investment }, carbonReductionTons);
+    const recommendations = generateRecommendations(kWhSaved, investment, carbonReductionTons);
 
     // Save to database
     await query(
@@ -138,24 +143,24 @@ export async function calculateTaxIncentives(input: TaxIncentiveInput): Promise<
 /**
  * Generate tax optimization recommendations
  */
-function generateRecommendations(input: TaxIncentiveInput, carbonReductionTons: number): string[] {
+function generateRecommendations(kWhSaved: number, investment: number, carbonReductionTons: number): string[] {
   const recommendations: string[] = [];
 
-  if (carbonReductionTons >= 1) {
+  if (kWhSaved > 0) {
     recommendations.push(
       'You may qualify for the Section 12L energy efficiency allowance: it needs a SANEDI-registered measurement and verification report'
     );
   }
 
-  if (input.investmentAmountZar >= 50000) {
+  if (investment > 0) {
     recommendations.push(
-      'Consider investing in renewable energy equipment to maximize Section 12B accelerated depreciation'
+      'Section 12B applies to equipment owned by the taxpayer and brought into use for trade; keep the invoices and commissioning date'
     );
   }
 
-  if (carbonReductionTons >= 5) {
+  if (carbonReductionTons > 0) {
     recommendations.push(
-      'Significant carbon reduction achieved - consider registering for voluntary carbon credits'
+      'The avoided carbon tax is a direct saving only for registered carbon-tax payers'
     );
   }
 

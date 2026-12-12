@@ -45,8 +45,8 @@ const PUBLIC = new Set([
   'GET /api/public/surveys/:token', 'POST /api/public/surveys/:token/responses', 'GET /api/public/surveys/:token/live',
   'GET /api/public/supplier-requests/:token', 'POST /api/public/supplier-requests/:token', 'POST /api/public/contact',
   'GET /api/public/badges/:code', 'GET /api/public/benchmarks', 'GET /api/public/clients/:token',
-  // Public pages: landing-page statistics, the preview cost calculator and tax-incentive reference data.
-  'GET /api/statistics/', 'POST /api/costs/calculate',
+  // Public pages: landing-page statistics and tax-incentive reference data.
+  'GET /api/statistics/',
   'GET /api/incentives/', 'GET /api/incentives/region/:region', 'GET /api/incentives/:id',
 ]);
 
@@ -54,7 +54,7 @@ const PUBLIC = new Set([
 const DESTRUCTIVE = new Set(['DELETE /api/settings/account', 'POST /api/auth/logout']);
 
 /** Calls that depend on a third party (AI, weather, Paystack). Without credentials they may answer 502/503, never 500. */
-const UPSTREAM = /^(POST \/api\/planner\/carbon-offsets\/purchase|POST \/api\/impact-leader\/(research|chat|reports\/generate)|GET \/api\/impact-leader\/weather|POST \/api\/planner\/ai-recommendations|POST \/api\/recommendations\/generate|POST \/api\/payments\/initialize|GET \/api\/payments\/verify)/;
+const UPSTREAM = /^(POST \/api\/planner\/carbon-offsets\/purchase|POST \/api\/impact-leader\/(research|chat|reports\/generate)|GET \/api\/impact-leader\/weather|POST \/api\/planner\/ai-recommendations|POST \/api\/payments\/initialize|GET \/api\/payments\/verify)/;
 
 function listRoutes(): Route[] {
   const out: Route[] = [];
@@ -519,16 +519,9 @@ d('Endpoint sweep', () => {
       }
     });
 
-    it('cost calculator validates input and returns figures', async () => {
-      const ok = await as(ent, request(app).post('/api/costs/calculate')).send({ venueCost: 1000, energyCost: 200, cateringCost: 3000, transportCost: 500, materialsCost: 100, wasteDisposalCost: 50, region: 'uk' });
-      expect(ok.status, JSON.stringify(ok.body)).toBe(200);
-      const bad = await as(ent, request(app).post('/api/costs/calculate')).send({ venueCost: -1, region: 'mars' });
-      expect(bad.status).toBe(400);
-    });
-
-    it('event carbon endpoint and benchmark comparison handle real and junk input', async () => {
-      const c = await as(ent, request(app).post(`/api/events/${eventId}/carbon`)).send({ totalCarbon: 1234, breakdown: { energy: 1234 } });
-      expect(c.status).toBeLessThan(500);
+    it('the retired quick-estimate endpoint is gone; benchmark comparison handles real and junk input', async () => {
+      const c = await as(ent, request(app).post(`/api/events/${eventId}/carbon`)).send({ totalCarbon: 1234 });
+      expect(c.status).toBe(404);
       const b = await as(ent, request(app).post('/api/planner/benchmarks/compare')).send({ eventType: 'conference', attendees: 100, totalKg: 5000 });
       expect(b.status).toBeLessThan(500);
     });
@@ -538,6 +531,71 @@ d('Endpoint sweep', () => {
       const res = await request(app).get('/api/public/benchmarks');
       expect(res.status).toBe(200);
       expect(Date.now() - t0).toBeLessThan(1000);
+    });
+  });
+  // ------------------------------------------------------------------ roles (RBAC)
+  describe('role-based access inside one organisation', () => {
+    let owner: Session; let viewer: Session; let member: Session; let eventId: string;
+
+    /** A second user joins the owner's organisation with the given system role. */
+    async function join(role: 'org_viewer' | 'org_member'): Promise<Session> {
+      const s = await register(role.replace('org_', ''));
+      await pool.query('INSERT INTO user_organizations (user_id, organization_id, is_owner) VALUES ($1, $2, false)', [s.userId, owner.orgId]);
+      await pool.query("INSERT INTO user_roles (user_id, role_id, organization_id) SELECT $1, id, $2 FROM roles WHERE name = $3 AND organization_id IS NULL", [s.userId, owner.orgId, role]);
+      return { ...s, orgId: owner.orgId };
+    }
+
+    beforeAll(async () => {
+      owner = await register('rbac-owner', 'enterprise');
+      viewer = await join('org_viewer');
+      member = await join('org_member');
+      eventId = await newEvent(owner, 'RBAC Expo');
+    }, 60_000);
+
+    const writes = (id: string) => [
+      ['post', `/api/events`],
+      ['put', `/api/events/${id}`],
+      ['delete', `/api/events/${id}`],
+      ['post', `/api/measurement/events/${id}/footprints`],
+      ['post', `/api/measurement/events/${id}/survey`],
+      ['post', `/api/measurement/events/${id}/supplier-requests`],
+      ['post', `/api/planner/certificate`],
+      ['post', `/api/planner/suppliers/event`],
+      ['post', `/api/iso20121`],
+      ['post', `/api/clients`],
+      ['put', `/api/clients/events/${id}`],
+      ['post', `/api/impact-leader/badge/generate`],
+    ] as const;
+
+    it('a viewer can read but every write is refused with 403', async () => {
+      for (const [m, url] of writes(eventId)) {
+        const res = await as(viewer, (request(app) as any)[m](url)).send({ eventId, name: 'x' });
+        expect(res.status, `${m.toUpperCase()} ${url} ${JSON.stringify(res.body)}`).toBe(403);
+      }
+      for (const url of ['/api/events', `/api/events/${eventId}`, `/api/measurement/events/${eventId}/footprints`, '/api/iso20121', '/api/clients', '/api/impact-leader/dashboard']) {
+        const res = await as(viewer, request(app).get(url));
+        expect(res.status, `GET ${url} ${JSON.stringify(res.body)}`).toBe(200);
+      }
+    });
+
+    it('exports and client sharing need owner or admin rights', async () => {
+      for (const s of [viewer, member]) {
+        expect((await as(s, request(app).get('/api/exports/events.csv'))).status).toBe(403);
+        expect((await as(s, request(app).get(`/api/measurement/events/${eventId}/bid-pack.pdf`))).status).toBe(403);
+        expect((await as(s, request(app).post('/api/clients')).send({ name: 'Acme' })).status).toBe(403);
+      }
+      expect((await as(owner, request(app).get('/api/exports/events.csv'))).status).toBe(200);
+      const c = await as(owner, request(app).post('/api/clients')).send({ name: 'Acme' });
+      expect(c.status, JSON.stringify(c.body)).toBe(201);
+    });
+
+    it('a member can create and update events but not delete them', async () => {
+      const created = await as(member, request(app).post('/api/events')).send({ name: 'Member Meetup', eventType: 'conference', attendeeCount: 40, startDate: '2027-07-01', countryCode: 'ZA' });
+      expect(created.status, JSON.stringify(created.body)).toBe(201);
+      const id = created.body.event.id;
+      expect((await as(member, request(app).put(`/api/events/${id}`)).send({ name: 'Member Meetup 2' })).status).toBe(200);
+      expect((await as(member, request(app).delete(`/api/events/${id}`))).status).toBe(403);
+      expect((await as(owner, request(app).delete(`/api/events/${id}`))).status).toBe(200);
     });
   });
 });

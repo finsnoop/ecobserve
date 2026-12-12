@@ -4,8 +4,7 @@ import { CalendarDays, Check, FolderOpen, Gauge, Leaf, Lock, Plus, Ruler, ArrowR
 import { useAuth } from '@/contexts/AuthContext';
 import { eventsApi } from '@/services/api';
 import { STAGES, JourneyProgress, Tier, TIER_LABEL, canUseStage, primarySection, completedCount } from '@/lib/journey';
-import type { FootprintResult } from '@/lib/carbonData';
-import { getScoreTier } from '@/lib/carbonData';
+import type { V2Result } from '@shared/footprint-v2';
 import { Badge, Button, Card, EmptyState, PageHeader, Stat } from './ui';
 import { formatKg, MODE_LABEL, modeTone } from './format';
 
@@ -20,8 +19,6 @@ interface EventRow {
   latest_footprint_kg?: string | number | null;
   latest_per_attendee_kg?: string | number | null;
   latest_data_quality?: number | null;
-  green_score?: number | null;
-  quick_carbon_kg?: string | number | null;
 }
 
 const greeting = () => {
@@ -34,8 +31,8 @@ interface OverviewProps {
   progress: JourneyProgress;
   onNavigate: (section: string) => void;
   onNewEstimate: () => void;
-  /** The quick estimate in progress, once calculated. */
-  estimate?: FootprintResult | null;
+  /** The calculation in progress in the workspace, if any. */
+  estimate?: V2Result | null;
 }
 
 const Overview: React.FC<OverviewProps> = ({ progress, onNavigate, onNewEstimate, estimate }) => {
@@ -75,7 +72,7 @@ const Overview: React.FC<OverviewProps> = ({ progress, onNavigate, onNewEstimate
         description="Your events, footprints and reporting in one place."
         actions={<>
           <Button variant="secondary" onClick={() => onNavigate('myevents')}><FolderOpen aria-hidden="true" />All events</Button>
-          <Button variant="primary" onClick={onNewEstimate}><Plus aria-hidden="true" />New estimate</Button>
+          <Button variant="primary" onClick={onNewEstimate}><Plus aria-hidden="true" />New calculation</Button>
         </>}
       />
 
@@ -89,20 +86,20 @@ const Overview: React.FC<OverviewProps> = ({ progress, onNavigate, onNewEstimate
       {estimate && (
         <Card
           className="app-estimate"
-          title="Current quick estimate"
+          title={estimate?.mode === 'measure' ? 'Current calculation (measured)' : 'Current calculation (estimate)'}
           description={progress.savedEventName ? `Saved as “${progress.savedEventName}”` : 'Not saved yet'}
           actions={<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Button size="sm" variant="ghost" onClick={() => onNavigate('calculator')}>Edit inputs</Button>
-            <Button size="sm" variant="secondary" onClick={() => onNavigate(canAccessFeature('planner') ? 'alternatives' : 'recommendations')}>Recommendations</Button>
+            <Button size="sm" variant="secondary" onClick={() => onNavigate('alternatives')}>Reduction levers</Button>
             {!progress.save && <Button size="sm" variant="primary" onClick={() => onNavigate('save')}>Save event</Button>}
           </div>}
         >
           <div className="app-estimate__grid">
             {[
-              [formatKg(estimate.carbonKg).value, formatKg(estimate.carbonKg).unit],
-              [Math.round(estimate.waterLiters).toLocaleString(), 'litres water'],
-              [Math.round(estimate.wasteKg).toLocaleString(), 'kg waste'],
-              [String(estimate.greenScore), `Green score · ${getScoreTier(estimate.greenScore).name}`],
+              [formatKg(estimate.totalKg).value, `${formatKg(estimate.totalKg).unit} CO₂e`],
+              [formatKg(estimate.perAttendeeKg).value, `${formatKg(estimate.perAttendeeKg).unit} per attendee`],
+              [String(estimate.dataQuality.score), 'Data quality / 100'],
+              [`±${Math.round(estimate.dataQuality.uncertaintyPct)}%`, 'Uncertainty'],
             ].map(([v, l]) => (
               <div key={l}><div className="app-stat__value" style={{ marginTop: 0 }}>{v}</div><div className="app-stat__hint" style={{ marginTop: 2 }}>{l}</div></div>
             ))}
@@ -123,7 +120,7 @@ const Overview: React.FC<OverviewProps> = ({ progress, onNavigate, onNewEstimate
             <EmptyState
               icon={FolderOpen}
               title={error && !canAccessFeature('planner') ? 'Saved events come with the Planner plan' : 'No events yet'}
-              action={<Button variant="primary" onClick={onNewEstimate}><Plus aria-hidden="true" />Start with a quick estimate</Button>}
+              action={<Button variant="primary" onClick={onNewEstimate}><Plus aria-hidden="true" />Start a calculation</Button>}
             >
               Estimate an event in a few minutes, save it, then measure it with real data from attendees and suppliers.
             </EmptyState>
@@ -142,7 +139,7 @@ const Overview: React.FC<OverviewProps> = ({ progress, onNavigate, onNewEstimate
                 </thead>
                 <tbody>
                   {(events || []).slice(0, 6).map((e) => {
-                    const kg = e.latest_footprint_kg ?? e.quick_carbon_kg;
+                    const kg = e.latest_footprint_kg;
                     const f = formatKg(kg != null ? Number(kg) : null);
                     return (
                       <tr key={e.id}>
@@ -154,7 +151,7 @@ const Overview: React.FC<OverviewProps> = ({ progress, onNavigate, onNewEstimate
                         <td className="r num" style={{ whiteSpace: 'nowrap' }}>{f.value} <span style={{ color: 'var(--app-muted)', fontSize: 12 }}>{f.unit}</span></td>
                         <td className="hide-sm">
                           {e.latest_footprint_mode ? <Badge tone={modeTone(e.latest_footprint_mode)}>{MODE_LABEL[e.latest_footprint_mode] || e.latest_footprint_mode}</Badge>
-                            : kg != null ? <Badge tone="outline">Quick estimate</Badge> : <Badge tone="outline">Not measured</Badge>}
+                            : <Badge tone="outline">Not calculated</Badge>}
                         </td>
                         <td className="r num hide-sm">{e.latest_data_quality ?? '—'}</td>
                         <td className="r"><Link className="app-btn app-btn--secondary app-btn--sm" to={`/events/${e.id}/measure`}>Open</Link></td>
@@ -174,7 +171,7 @@ const Overview: React.FC<OverviewProps> = ({ progress, onNavigate, onNewEstimate
               const ok = canUseStage(s, tier);
               const isDone = progress[s.id];
               return (
-                <button key={s.id} type="button" className="app-step" onClick={() => onNavigate(primarySection(s, tier))}>
+                <button key={s.id} type="button" className="app-step" onClick={() => onNavigate(primarySection(s))}>
                   <span className="app-step__dot" data-done={isDone}>{isDone ? <Check aria-hidden="true" /> : s.number}</span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontWeight: 500, color: isDone ? 'var(--app-muted)' : undefined }}>{s.title}</span>

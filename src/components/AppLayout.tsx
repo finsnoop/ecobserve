@@ -1,22 +1,12 @@
 import { useTour } from '@/contexts/TourContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSettings } from '@/contexts/SettingsContext';
 import { useLocation } from 'react-router-dom';
 import './ecobserve/ecobserve.css';
 import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { calculateFootprintV2, type V2Inputs } from '@shared/footprint-v2';
 import Navbar from './ecobserve/Navbar';
 import HeroSection from './ecobserve/HeroSection';
-import EventProfileAssessment from './ecobserve/EventProfileAssessment';
-import AttendeeTravel from './ecobserve/AttendeeTravel';
-import VenueSustainability from './ecobserve/VenueSustainability';
-import CateringMaterials from './ecobserve/CateringMaterials';
-import FormatOptimizer from './ecobserve/FormatOptimizer';
-import CarbonCalculator from './ecobserve/CarbonCalculator';
-import CostSavingsCalculator from './ecobserve/CostSavingsCalculator';
-import DashboardMetrics from './ecobserve/DashboardMetrics';
-import AlternativesSection from './ecobserve/AlternativesSection';
-import BasicRecommendations from './ecobserve/BasicRecommendations';
-import GreenScoreCard from './ecobserve/GreenScoreCard';
-import EventPortfolio from './ecobserve/EventPortfolio';
 import EventsList from './app/EventsList';
 import Footer from './ecobserve/Footer';
 import AppShell from './app/AppShell';
@@ -25,84 +15,50 @@ import AIAssistant from './ecobserve/AIAssistant';
 import AuthGate from './ecobserve/AuthGate';
 import { SubscriptionUsageBadge } from './subscription/SubscriptionUsageBadge';
 import { NextStep } from './journey/JourneyNav';
-import SaveEventPanel from './journey/SaveEventPanel';
-import { useJourneyProgress, stageForSection, Tier } from '@/lib/journey';
-import { EventInputs, defaultInputs, calculateFootprint, getAlternatives } from '@/lib/carbonData';
-import { EventProfileData, AttendeeData, VenueData, CateringData, MaterialLevel, EventFormat } from '@/lib/preAssessmentData';
+import { Notice } from './app/ui';
+import { emptyInputs } from './footprint/FootprintForm';
+import { CalculatorPanel, CertificatePanel, CostsPanel, LeversPanel, PlanPanel, ResultsPanel, SavePanel } from './workspace/Panels';
+import { useWorkspace, stageForSection, Tier } from '@/lib/journey';
 
 /** Topbar titles for the workspace tools. */
 const SECTION_TITLE: Record<string, string> = {
-  hero: 'Overview', preassessment: 'Plan assessment', calculator: 'Quick estimate', recommendations: 'Quick wins',
-  costsavings: 'Cost & savings', dashboard: 'Impact dashboard', save: 'Save event', myevents: 'Events',
-  alternatives: 'Recommendations', score: 'Certificates', portfolio: 'Event portfolio',
+  hero: 'Overview', preassessment: 'Plan an event', calculator: 'Calculator', costsavings: 'Cost & savings',
+  dashboard: 'Results & sources', save: 'Save event', myevents: 'Events', alternatives: 'Reduction levers',
+  score: 'Certificates',
 };
+
+/** Old section ids that now live elsewhere. */
+const ALIAS: Record<string, string> = { recommendations: 'alternatives', portfolio: 'myevents' };
+
+const SECTIONS = ['hero', 'features', 'preassessment', 'save', 'calculator', 'costsavings', 'dashboard', 'myevents', 'alternatives', 'score'];
 
 const AppLayout: React.FC = () => {
   const { hash } = useLocation();
-  const { isAuthenticated, user, subscriptionTier } = useAuth();
+  const { isAuthenticated, user, organization, subscriptionTier } = useAuth();
+  const { settings } = useSettings();
   const tier = subscriptionTier as Tier;
-  const journey = useJourneyProgress(user?.id);
+  const ws = useWorkspace(isAuthenticated, `${user?.id || 'guest'}:${organization?.id || ''}`);
   const { isRunning: isTourRunning } = useTour();
-  const [hasCalculated, setHasCalculated] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
-  const [inputs, setInputs] = useState<EventInputs>(defaultInputs);
   const [myEventsKey, setMyEventsKey] = useState(0);
-
-  // Pre-assessment state
-  const [eventProfile, setEventProfile] = useState<EventProfileData | null>(null);
-  const [attendeeData, setAttendeeData] = useState<AttendeeData | null>(null);
-  const [venueData, setVenueData] = useState<VenueData | null>(null);
-  const [cateringData, setCateringData] = useState<{ catering: CateringData; materialsLevel: MaterialLevel; hasSwagBags: boolean } | null>(null);
-  const [selectedFormat, setSelectedFormat] = useState<EventFormat>('hybrid');
-  const [preAssessmentStep, setPreAssessmentStep] = useState(0);
-
-  // Section refs
   const heroRef = useRef<HTMLDivElement>(null);
   const featuresRef = useRef<HTMLDivElement>(null);
-  const preAssessmentRef = useRef<HTMLDivElement>(null);
-  const saveRef = useRef<HTMLDivElement>(null);
-  const recommendationsRef = useRef<HTMLDivElement>(null);
-  const calculatorRef = useRef<HTMLDivElement>(null);
-  const costsavingsRef = useRef<HTMLDivElement>(null);
-  const dashboardRef = useRef<HTMLDivElement>(null);
-  const myeventsRef = useRef<HTMLDivElement>(null);
-  const alternativesRef = useRef<HTMLDivElement>(null);
-  const scoreRef = useRef<HTMLDivElement>(null);
-  const portfolioRef = useRef<HTMLDivElement>(null);
 
-  const refsMap = useRef<Record<string, React.RefObject<HTMLDivElement>>>({
-    hero: heroRef,
-    features: featuresRef,
-    preassessment: preAssessmentRef,
-    save: saveRef,
-    calculator: calculatorRef,
-    recommendations: recommendationsRef,
-    costsavings: costsavingsRef,
-    dashboard: dashboardRef,
-    myevents: myeventsRef,
-    alternatives: alternativesRef,
-    score: scoreRef,
-    portfolio: portfolioRef,
-  });
+  const inputs: V2Inputs = ws.state.inputs ?? emptyInputs('estimate', 100, 'ZA');
+  const setInputs = (next: V2Inputs) => ws.update({ inputs: next });
+  const hasInputs = ws.progress.measure && !!ws.state.inputs;
+  const result = useMemo(() => (hasInputs && ws.state.inputs ? calculateFootprintV2(ws.state.inputs) : null), [hasInputs, ws.state.inputs]);
+  const progress = ws.progress;
 
-  const handleNavigate = (section: string) => {
+  const handleNavigate = (target: string) => {
+    let section = ALIAS[target] || target;
     if (isAuthenticated && section === 'features') section = 'hero';
     setActiveSection(section);
-
-    // Clear hash from URL if navigating to hero (home)
-    if (section === 'hero' && window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname);
-    }
-
-    // Signed-in panels become visible on the next render; the effect below scrolls them.
+    if (section === 'hero' && window.location.hash) window.history.replaceState(null, '', window.location.pathname);
     if (isAuthenticated) return;
     // Signed-out visitors see the marketing page; app-only sections fall back to the platform overview.
-    const ref = refsMap.current[section]?.current ? refsMap.current[section] : refsMap.current.features;
-    if (ref?.current) {
-      const offset = 80;
-      const top = ref.current.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
+    const el = (section === 'hero' ? heroRef : featuresRef).current;
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -112,71 +68,32 @@ const AppLayout: React.FC = () => {
     return () => window.cancelAnimationFrame(frame);
   }, [activeSection, isAuthenticated]);
 
-  const result = useMemo(() => calculateFootprint(inputs), [inputs]);
-  const alternatives = useMemo(() => getAlternatives(inputs), [inputs]);
-
-  // Restore the event in progress after a reload.
-  const restoredFor = useRef<string | null>(null);
-  useEffect(() => {
-    const key = user?.id || 'guest';
-    if (restoredFor.current === key) return;
-    restoredFor.current = key;
-    if (journey.progress.measure && journey.progress.inputs) {
-      setInputs(journey.progress.inputs);
-      setHasCalculated(true);
-    }
-  }, [user?.id, journey.progress]);
-
   // Visiting an improvement tool counts as completing the Improve step.
   useEffect(() => {
-    if (isAuthenticated && stageForSection(activeSection)?.id === 'improve' && hasCalculated) journey.complete('improve');
+    if (isAuthenticated && ws.loaded && stageForSection(activeSection)?.id === 'improve' && hasInputs && !progress.improve) ws.complete('improve');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeSection, isAuthenticated, hasCalculated]);
+  }, [activeSection, isAuthenticated, hasInputs, ws.loaded]);
+
+  // Open the section named in the URL hash (e.g. links from other pages to /#calculator).
+  useEffect(() => {
+    const section = ALIAS[hash.slice(1)] || hash.slice(1);
+    if (SECTIONS.includes(section)) setActiveSection(section);
+  }, [hash]);
 
   const startNewEvent = () => {
-    journey.reset();
-    setInputs(defaultInputs);
-    setHasCalculated(false);
-    setEventProfile(null); setAttendeeData(null); setVenueData(null); setCateringData(null); setPreAssessmentStep(0);
-    handleNavigate('hero');
-  };
-
-  const newEstimate = () => {
-    startNewEvent();
+    ws.reset();
     handleNavigate('calculator');
   };
 
   const handleCalculatorComplete = () => {
-    setHasCalculated(true);
-    journey.update({ measure: true, inputs, save: false, certify: false, savedEventId: undefined, savedEventName: undefined });
-    setTimeout(() => handleNavigate('hero'), 100);
+    ws.update({ inputs, progress: { measure: true } });
+    handleNavigate('dashboard');
   };
 
-  const handleShareResults = () => {
-    handleNavigate('score');
+  const handleLoadEvent = (loaded: V2Inputs, event: { id: string; name: string }) => {
+    ws.update({ inputs: loaded, progress: { measure: true, save: true, savedEventId: event.id, savedEventName: event.name, certify: false } });
+    handleNavigate('dashboard');
   };
-
-  const handleLoadEvent = (loadedInputs: EventInputs) => {
-    setInputs(loadedInputs);
-  };
-
-  const handleSaveSuccess = () => {
-    // Force MyEvents to re-fetch by changing key
-    setMyEventsKey(prev => prev + 1);
-    journey.complete('save');
-  };
-
-  // Preserve existing section destinations when returning from another page.
-  useEffect(() => {
-    const section = hash.slice(1);
-    if (!Object.prototype.hasOwnProperty.call(refsMap.current, section)) return;
-    const frame = window.requestAnimationFrame(() => {
-      const target = refsMap.current[section]?.current;
-      if (!target) return;
-      setActiveSection(section);
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [hash]);
 
   if (!isAuthenticated) {
     // `/` shows the marketing home to visitors (see pages/Index); this is a fallback only.
@@ -184,19 +101,23 @@ const AppLayout: React.FC = () => {
       <div className="eco-site min-h-screen">
         <Navbar onNavigate={handleNavigate} activeSection={activeSection} />
         <div ref={heroRef}><HeroSection onNavigate={handleNavigate} /></div>
+        <div ref={featuresRef} />
         <Footer onNavigate={handleNavigate} />
       </div>
     );
   }
 
+  const show = (section: string) => isTourRunning || activeSection === section;
   const showOverview = activeSection === 'hero' || isTourRunning;
+  const currency = ws.state.costs?.currency || settings?.currencyCode || 'USD';
+
   return (
-    <AppShell active={activeSection} title={SECTION_TITLE[activeSection] || 'Workspace'} onSection={handleNavigate} onNewEstimate={newEstimate}>
+    <AppShell active={activeSection} title={SECTION_TITLE[activeSection] || 'Workspace'} onSection={handleNavigate} onNewEstimate={startNewEvent}>
       <div ref={heroRef} hidden={!showOverview}>
-        <Overview progress={journey.progress} onNavigate={handleNavigate} onNewEstimate={newEstimate} estimate={hasCalculated ? result : null} />
+        <Overview progress={progress} onNavigate={handleNavigate} onNewEstimate={startNewEvent} estimate={result} />
       </div>
 
-      <div ref={myeventsRef} hidden={!isTourRunning && activeSection !== 'myevents'}>
+      <div hidden={!show('myevents')}>
         <AuthGate feature="Events" description="Save, manage and measure all your events in one place, and compare them over time." requiredTier="planner">
           <EventsList key={myEventsKey} onLoadEvent={handleLoadEvent} onNavigate={handleNavigate} />
         </AuthGate>
@@ -207,177 +128,54 @@ const AppLayout: React.FC = () => {
         <div data-workspace-panel className="mb-4">
           <SubscriptionUsageBadge />
         </div>
+        {ws.saveError && <div data-workspace-panel className="mb-4"><Notice tone="amber">{ws.saveError}</Notice></div>}
 
-      {/* Premium Feature: Pre-Assessment Suite */}
-      <div ref={preAssessmentRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'preassessment'}>
-        <AuthGate
-          feature="Smart Event Assessment"
-          description="Our intelligent pre-assessment suite analyzes your event profile, attendee travel, venue sustainability, catering impact, and format options to predict your carbon footprint before detailed calculations."
-        >
-          {/* Step 1: Event Profile Assessment */}
-          {preAssessmentStep >= 0 && (
-            <EventProfileAssessment
-              onComplete={(data) => {
-                setEventProfile(data);
-                setPreAssessmentStep(1);
-              }}
-              onDataChange={setEventProfile}
+        <div data-workspace-panel hidden={!show('preassessment')}>
+          <AuthGate feature="Plan an event" description="Create the event in your workspace and build its estimate and plan with the detailed calculator." requiredTier="planner">
+            <PlanPanel onCreated={(e) => { ws.update({ progress: { plan: true, save: true, savedEventId: e.id, savedEventName: e.name } }); setMyEventsKey((k) => k + 1); }} />
+          </AuthGate>
+        </div>
+
+        <div data-workspace-panel hidden={!show('calculator')} data-tour="calculator">
+          <AuthGate feature="Footprint calculator" description="Calculate your event's footprint with published emission factors. Sign in so your work is saved." requiredTier="explorer">
+            {ws.loaded
+              ? <CalculatorPanel inputs={inputs} setInputs={setInputs} onNavigate={handleNavigate} savedEventName={progress.savedEventName} onDone={handleCalculatorComplete} />
+              : <p className="app-muted">Loading your workspace…</p>}
+          </AuthGate>
+        </div>
+
+        <div data-workspace-panel hidden={!show('dashboard')}>
+          <ResultsPanel inputs={hasInputs ? inputs : undefined} onNavigate={handleNavigate} />
+        </div>
+
+        <div data-workspace-panel hidden={!show('alternatives')}>
+          <LeversPanel inputs={hasInputs ? inputs : undefined} format={ws.state.format} update={ws.update} onNavigate={handleNavigate} />
+        </div>
+
+        <div data-workspace-panel hidden={!show('costsavings')}>
+          <AuthGate feature="Cost & savings" description="Value the reductions at your own carbon price and electricity tariff." requiredTier="planner">
+            <CostsPanel inputs={hasInputs ? inputs : undefined} costs={ws.state.costs} update={ws.update} defaultCurrency={currency} onNavigate={handleNavigate} />
+          </AuthGate>
+        </div>
+
+        <div data-workspace-panel hidden={!show('save')}>
+          <AuthGate feature="Save & track events" description="Save events to your workspace, compare them over time and issue verifiable certificates." requiredTier="planner">
+            <SavePanel
+              inputs={hasInputs ? inputs : undefined}
+              savedEventId={progress.savedEventId}
+              onSaved={(e) => { ws.update({ progress: { save: true, savedEventId: e.id, savedEventName: e.name } }); setMyEventsKey((k) => k + 1); }}
+              onNavigate={handleNavigate}
             />
-          )}
+          </AuthGate>
+        </div>
 
-          {/* Step 2: Attendee & Travel Intelligence */}
-          {preAssessmentStep >= 1 && eventProfile && (
-            <AttendeeTravel
-              totalAttendees={eventProfile.expectedAttendees}
-              durationDays={eventProfile.durationDays}
-              onComplete={(data) => {
-                setAttendeeData(data);
-                setPreAssessmentStep(2);
-              }}
-              onDataChange={setAttendeeData}
-            />
-          )}
+        <div data-workspace-panel hidden={!show('score')}>
+          <AuthGate feature="Footprint certificates" description="Issue a certificate for a measured footprint, with a number anyone can verify online." requiredTier="planner">
+            <CertificatePanel savedEventId={progress.savedEventId} savedEventName={progress.savedEventName} onIssued={() => ws.complete('certify')} onNavigate={handleNavigate} />
+          </AuthGate>
+        </div>
 
-          {/* Step 3: Venue Sustainability Scorecard */}
-          {preAssessmentStep >= 2 && eventProfile && (
-            <VenueSustainability
-              durationHours={eventProfile.durationDays * eventProfile.durationHoursPerDay}
-              onComplete={(data) => {
-                setVenueData(data);
-                setPreAssessmentStep(3);
-              }}
-              onDataChange={setVenueData}
-            />
-          )}
-
-          {/* Step 4: Catering & Materials Impact */}
-          {preAssessmentStep >= 3 && eventProfile && (
-            <CateringMaterials
-              attendees={eventProfile.expectedAttendees}
-              durationDays={eventProfile.durationDays}
-              onComplete={(data) => {
-                setCateringData(data);
-                setPreAssessmentStep(4);
-              }}
-              onDataChange={setCateringData}
-            />
-          )}
-
-          {/* Step 5: Format Optimizer */}
-          {preAssessmentStep >= 4 && eventProfile && attendeeData && (
-            <FormatOptimizer
-              attendees={eventProfile.expectedAttendees}
-              avgTravelDistance={
-                attendeeData.profiles.reduce((sum, p) => sum + p.avgDistanceKm * (p.percentage / 100), 0)
-              }
-              durationDays={eventProfile.durationDays}
-              onComplete={(format) => {
-                setSelectedFormat(format);
-                setPreAssessmentStep(5);
-                journey.complete('plan');
-                handleNavigate('calculator');
-              }}
-            />
-          )}
-        </AuthGate>
-      </div>
-
-      {/* Event Footprint Calculator - Requires Login (Explorer tier minimum) */}
-      <div ref={calculatorRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'calculator'} data-tour="calculator">
-        <AuthGate
-          feature="Event Footprint Calculator"
-          description="Calculate your event's carbon footprint with real-time metrics and actionable insights. Login required to track your usage."
-          requiredTier="explorer"
-        >
-          <CarbonCalculator
-            onComplete={handleCalculatorComplete}
-            inputs={inputs}
-            setInputs={setInputs}
-          />
-        </AuthGate>
-      </div>
-
-      {/* Free Feature: Basic Recommendations - Available to Explorer */}
-      <div ref={recommendationsRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'recommendations'}><BasicRecommendations inputs={inputs} showEmptyState={isAuthenticated} /></div>
-
-      {/* Premium Feature: Cost & Savings Calculator - Requires Planner */}
-      <div ref={costsavingsRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'costsavings'}>
-        <AuthGate
-          feature="Cost & Savings Calculator"
-          description="Discover the financial value of reducing carbon emissions, including cost savings, ROI comparisons, and potential tax incentives."
-          requiredTier="planner"
-        >
-          <CostSavingsCalculator
-            carbonInputs={inputs}
-            carbonResult={result}
-          />
-        </AuthGate>
-      </div>
-
-      {/* Premium Feature: Dashboard Metrics - Requires Impact Leader */}
-      <div ref={dashboardRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'dashboard'}>
-        <AuthGate
-          feature="Impact Dashboard"
-          description="Track your event's environmental impact with detailed metrics, visualizations, and progress tracking."
-          requiredTier="impact"
-        >
-          <DashboardMetrics
-            result={result}
-            inputs={inputs}
-            onShare={handleShareResults}
-            onSaveSuccess={handleSaveSuccess}
-          />
-        </AuthGate>
-      </div>
-
-      {/* Journey step 4: save the event (Planner and above) */}
-      <div ref={saveRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'save'}>
-        <AuthGate feature="Save & track events" description="Save events to your workspace, compare them over time and issue verifiable certificates." requiredTier="planner">
-          <SaveEventPanel
-            result={result}
-            inputs={inputs}
-            hasCalculated={hasCalculated}
-            savedEventName={journey.progress.savedEventName}
-            onSaved={(id, name) => { journey.update({ save: true, savedEventId: id, savedEventName: name }); setMyEventsKey((k) => k + 1); }}
-            onNavigate={handleNavigate}
-          />
-        </AuthGate>
-      </div>
-
-      {/* Premium Feature: Smart Recommendations - Requires Planner */}
-      <div ref={alternativesRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'alternatives'}>
-        <AuthGate
-          feature="Smart Recommendations"
-          description="Get AI-powered recommendations for sustainable alternatives to reduce your event's carbon footprint."
-          requiredTier="planner"
-        >
-          <AlternativesSection alternatives={alternatives} />
-        </AuthGate>
-      </div>
-
-      {/* Premium Feature: Green Score Card - Requires Planner */}
-      <div ref={scoreRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'score'}>
-        <AuthGate
-          feature="Green Score Card"
-          description="Generate shareable sustainability certificates to showcase your commitment to the environment."
-          requiredTier="planner"
-        >
-          <GreenScoreCard
-            result={result}
-            inputs={inputs}
-            savedEvent={journey.progress.savedEventId ? { id: journey.progress.savedEventId, name: journey.progress.savedEventName || 'your event' } : undefined}
-            onCertified={() => journey.complete('certify')}
-            onNavigate={handleNavigate}
-          />
-        </AuthGate>
-      </div>
-
-      {/* Free Feature: Event Portfolio (showcases success stories) */}
-      <div ref={portfolioRef} data-workspace-panel hidden={!isTourRunning && activeSection !== 'portfolio'}>
-        <EventPortfolio />
-      </div>
-
-        <NextStep activeSection={activeSection} progress={journey.progress} tier={tier} onNavigate={handleNavigate} />
+        <NextStep activeSection={activeSection} progress={progress} tier={tier} onNavigate={handleNavigate} />
       </div>
 
       <AIAssistant />

@@ -14,8 +14,7 @@ import passport from 'passport';
 import { randomUUID } from 'crypto';
 import { pool } from './config/database';
 import { redis } from './config/redis';
-import { purgeExpiredData } from './services/privacy.service';
-import { releaseExpiredReservations } from './services/carbon-offset.service';
+import { closeQueues } from './jobs/queue';
 
 const app = express();
 
@@ -141,12 +140,8 @@ async function start() {
     logger.info(`API available at http://localhost:${config.port}/api`);
   });
 
-  // Data retention (production/DATA_RETENTION.md): once shortly after start, then daily.
-  // The purge is idempotent, so running it on several instances is harmless.
-  setTimeout(() => { purgeExpiredData().catch((e) => logger.error('Retention purge failed', e)); }, 60_000).unref();
-  setInterval(() => { purgeExpiredData().catch((e) => logger.error('Retention purge failed', e)); }, 24 * 60 * 60 * 1000).unref();
-  // Unpaid carbon credit reservations: release hourly.
-  setInterval(() => { releaseExpiredReservations().catch((e) => logger.error('Offset reservation release failed', e)); }, 60 * 60 * 1000).unref();
+  // Scheduled work (data retention purge, offset reservation release) and email delivery
+  // run in the separate worker process: src/worker.ts.
 }
 
 let server: ReturnType<typeof app.listen> | undefined;
@@ -165,6 +160,7 @@ async function shutdown(signal: string) {
   force.unref();
   try {
     if (server) await new Promise<void>((resolve) => server!.close(() => resolve()));
+    await closeQueues();
     await pool.end().catch(() => undefined);
     await redis.quit().catch(() => undefined);
     if (sentryEnabled) await Sentry.close(2000);

@@ -38,13 +38,15 @@ d('honest figures and public endpoints', () => {
     expect((await request(app).post('/api/public/contact').send({ name: 'x', email: 'bad', subject: 's', message: 'm' })).status).toBe(400);
   });
 
-  it('benchmarks fall back to labelled reference bands without enough data', async () => {
+  it('benchmarks say there is not enough data instead of inventing reference bands', async () => {
     const res = await request(app).get('/api/public/benchmarks');
     expect(res.status).toBe(200);
-    expect(res.body.referenceLabel).toMatch(/not a published industry dataset/);
-    const cmp = await auth(request(app).post('/api/planner/benchmarks/compare')).send({ eventType: 'conference', attendees: 100, carbonPerAttendee: 40 });
+    expect(res.body).not.toHaveProperty('reference');
+    const cmp = await auth(request(app).post('/api/planner/benchmarks/compare')).send({ eventType: 'honesty-unique-type', attendees: 100, carbonPerAttendee: 40 });
     expect(cmp.status, JSON.stringify(cmp.body)).toBe(200);
-    expect(cmp.body.data.benchmark.basis).toBe('reference');
+    expect(cmp.body.data.benchmark.basis).toBe('insufficient-data');
+    expect(cmp.body.data.benchmark.typical).toBeNull();
+    expect(cmp.body.data.comparison.carbonPerformance).toBe('unknown');
     expect(cmp.body.data.comparison.betterThanPctOfEvents).toBeNull();
   });
 

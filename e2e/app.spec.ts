@@ -30,6 +30,25 @@ test('sign in and reach the workspace', async ({ page }) => {
   expect(errors.filter((e) => !/401/.test(e))).toEqual([]);
 });
 
+test('workspace calculator: sourced result, levers, and the work is saved on the server', async ({ page }) => {
+  const errors = watchErrors(page);
+  await loginViaUi(page, account.email, account.password, '/#calculator');
+  await expect(page.getByRole('heading', { level: 1, name: 'Footprint calculator' })).toBeVisible();
+  await page.getByLabel('Electricity (kWh)').fill('5000');
+  await page.getByRole('button', { name: /See results and reduction options/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Results' })).toBeVisible();
+  const results = page.locator('[data-workspace-panel]:visible');
+  await expect(results.getByText(/Our World in Data/).first()).toBeVisible();
+  // Wait for the debounced save to reach the server, then reload: the inputs come back from it.
+  await page.waitForResponse((r) => r.url().includes('/api/workspace') && r.request().method() === 'PUT' && r.ok());
+  await page.goto('/#calculator');
+  await page.reload();
+  await expect(page.getByLabel('Electricity (kWh)')).toHaveValue('5000');
+  await page.goto('/#alternatives');
+  await expect(page.getByRole('heading', { level: 1, name: 'Reduction options' })).toBeVisible();
+  expect(errors.filter((e) => !/401/.test(e))).toEqual([]);
+});
+
 test('detailed measurement: live result, save, plan targets and bid pack', async ({ page }) => {
   await loginViaUi(page, account.email, account.password, `/events/${eventId}/measure`);
   await expect(page.getByRole('heading', { level: 1, name: 'E2E Summit' })).toBeVisible();

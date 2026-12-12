@@ -139,11 +139,22 @@ const ApiDocs: React.FC = () => {
         },
         {
           method: 'POST',
-          path: '/api/events/:id/carbon',
-          description: 'Save carbon calculator data for event',
-          auth: 'JWT + RBAC',
-          tier: 'All tiers'
+          path: '/api/measurement/events/:eventId/footprints',
+          description: 'Save a footprint calculation (estimate, plan or measure). Recalculated on the server with the sourced engine',
+          auth: 'JWT + RBAC (event:update)',
+          tier: 'Planner+'
         }
+      ]
+    },
+    {
+      category: 'Workspace',
+      description: 'The calculation in progress, saved per user and organisation (Multi-tenant, RBAC enforced)',
+      endpoints: [
+        { method: 'GET', path: '/api/workspace', description: 'Get the saved workspace state', auth: 'JWT + RBAC (event:read)', tier: 'All tiers' },
+        { method: 'PUT', path: '/api/workspace', description: 'Save the workspace state (validated, max 64 KB)', auth: 'JWT + RBAC (event:read)', tier: 'All tiers' },
+        { method: 'DELETE', path: '/api/workspace', description: 'Clear the workspace state', auth: 'JWT + RBAC (event:read)', tier: 'All tiers' },
+        { method: 'POST', path: '/api/workspace/levers', description: 'Reduction levers: reruns the engine on the inputs with each change applied', auth: 'JWT + RBAC (event:read)', tier: 'All tiers' },
+        { method: 'POST', path: '/api/workspace/formats', description: 'In-person, hybrid and virtual compared for the inputs', auth: 'JWT + RBAC (event:read)', tier: 'All tiers' }
       ]
     },
     {
@@ -345,7 +356,7 @@ const ApiDocs: React.FC = () => {
         {
           method: 'POST',
           path: '/api/planner/certificate',
-          description: 'Generate green score certificate for event',
+          description: 'Issue a certificate from the latest Measure calculation (422 if there is none)',
           auth: 'JWT + Planner Tier',
           tier: 'Planner+'
         },
@@ -359,7 +370,7 @@ const ApiDocs: React.FC = () => {
         {
           method: 'POST',
           path: '/api/planner/tax-incentives',
-          description: 'Calculate South African tax incentives for green events',
+          description: 'South African Section 12L and 12B estimates from figures you enter: kWhSaved (from an M&V report), renewableInvestmentZar, solarPvUpTo1MW, carbonReductionKg',
           auth: 'JWT + Planner Tier',
           tier: 'Planner+'
         },
@@ -478,13 +489,6 @@ const ApiDocs: React.FC = () => {
           method: 'GET',
           path: '/api/impact-leader/chat/suggestions',
           description: 'Get suggested questions for chatbot',
-          auth: 'JWT + Impact Tier',
-          tier: 'Impact Leader+'
-        },
-        {
-          method: 'GET',
-          path: '/api/impact-leader/monitor/:eventId',
-          description: 'Monitor event and get real-time scorecard with alerts',
           auth: 'JWT + Impact Tier',
           tier: 'Impact Leader+'
         },

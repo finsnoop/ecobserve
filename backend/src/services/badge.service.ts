@@ -142,15 +142,14 @@ class BadgeService {
           FROM event_footprints WHERE organization_id = $1 ORDER BY event_id, created_at DESC
       )
       SELECT
-        COUNT(*) FILTER (WHERE v2.total_kg IS NOT NULL OR ecd.carbon_kg IS NOT NULL)::int AS events_measured,
-        COALESCE(SUM(COALESCE(v2.total_kg, ecd.carbon_kg)), 0)::float AS total_measured_kg,
+        COUNT(*) FILTER (WHERE v2.total_kg IS NOT NULL)::int AS events_measured,
+        COALESCE(SUM(v2.total_kg), 0)::float AS total_measured_kg,
         AVG(v2.data_quality_score)::float AS avg_data_quality,
         (SELECT COALESCE(SUM(tons_purchased), 0)::float FROM offset_purchases
           WHERE organization_id = $1 AND status = 'retired' AND registry_retirement_serial IS NOT NULL) AS retired_credits_t
       FROM events e
       LEFT JOIN latest_v2 v2 ON v2.event_id = e.id
-      LEFT JOIN event_carbon_data ecd ON ecd.event_id = e.id
-      WHERE e.organization_id = $1
+      WHERE e.organization_id = $1 AND e.deleted_at IS NULL
     `, [organizationId]);
     const d = result.rows[0];
     return {

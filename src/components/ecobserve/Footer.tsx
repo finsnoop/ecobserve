@@ -53,9 +53,9 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {[
                 { label: 'Event Footprint', section: 'calculator' },
                 { label: 'Impact', section: 'dashboard' },
-                { label: 'Recommendations', section: 'alternatives' },
-                { label: 'Green Score', section: 'score' },
-                { label: 'Event Portfolio', section: 'portfolio' },
+                { label: 'Reduction levers', section: 'alternatives' },
+                { label: 'Certificates', section: 'score' },
+                { label: 'Events', section: 'myevents' },
               ].map((link) => (
                 <li key={link.label}>
                   <button

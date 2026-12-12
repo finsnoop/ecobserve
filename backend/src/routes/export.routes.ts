@@ -7,10 +7,11 @@ import { eventBelongsToOrg, isUuid } from '../utils/ownership';
 import { audit } from '../utils/audit';
 import { logger } from '../utils/logger';
 import { uuidParams } from '../middleware/params';
+import { loadUserPermissions, requirePermission } from '../middleware/rbac';
 
 /** Data exports (Impact Leader and above, or an Enterprise API key). */
 const router = uuidParams(Router());
-router.use(authenticate, requireOrganization, requireSubscription('impact'));
+router.use(authenticate, loadUserPermissions, requireOrganization, requireSubscription('impact'), requirePermission('report:export'));
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const today = () => new Date().toISOString().slice(0, 10);

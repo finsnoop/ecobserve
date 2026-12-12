@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
-import { eventBelongsToOrg } from '../utils/ownership';
 import impactDashboardService from '../services/impact-dashboard.service';
 import aiResearchService from '../services/ai-research.service';
-import eventMonitoringService from '../services/event-monitoring.service';
 import reportGenerationService from '../services/report-generation.service';
 import badgeService from '../services/badge.service';
 import weatherService from '../services/weather.service';
@@ -64,36 +62,6 @@ export async function generateResearch(req: Request, res: Response): Promise<voi
 }
 
 // Chatbot functions have been moved to chatbot.controller.ts
-
-/**
- * Monitor an event and get scorecard
- */
-export async function monitorEvent(req: Request, res: Response): Promise<void> {
-  try {
-    const { eventId } = req.params;
-
-    if (!eventId) {
-      res.status(400).json({ error: 'Event ID required' });
-      return;
-    }
-
-    const organizationId = req.organizationId || req.user?.organizationId;
-    if (!(await eventBelongsToOrg(eventId, organizationId))) {
-      res.status(404).json({ error: 'Event not found' });
-      return;
-    }
-
-    const scorecard = await eventMonitoringService.monitorEvent(eventId);
-
-    res.json({
-      success: true,
-      data: scorecard,
-    });
-  } catch (error: any) {
-    logger.error('Event monitoring failed', { error: error.message });
-    res.status(500).json({ error: 'Failed to monitor event' });
-  }
-}
 
 /**
  * Generate executive report

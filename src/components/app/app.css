@@ -270,7 +270,7 @@
 @media (max-width: 860px) { .app [data-clients-grid] { grid-template-columns: 1fr !important; } }
 
 /* ---------- Legacy workspace tools inside the shell ----------
- * The older tools (quick estimate, dashboard, certificates…) keep their own components.
+ * The older tools keep their own components.
  * These rules align them with the shell: no full-page section padding, one accent colour,
  * and readable text on their dark panels (the legacy theme recolours text-white to ink). */
 .app .eco-workspace-app :is(section[class*="py-16"], section[class*="py-20"], section[class*="py-24"], section[class*="py-12"]) {

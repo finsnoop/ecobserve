@@ -96,8 +96,8 @@ const Clients: React.FC = () => {
                       <tr key={e.id}>
                         <td style={{ fontWeight: 600 }}>{e.name}</td>
                         <td className="hide-sm">{e.start_date ? new Date(e.start_date).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—'}</td>
-                        <td>{e.mode ? <Badge tone={e.mode === 'measure' ? 'accent' : e.mode === 'plan' ? 'olive' : 'amber'}>{e.mode}</Badge> : e.quick_estimate_kg ? <Badge tone="outline">quick estimate</Badge> : '—'}</td>
-                        <td className="r num">{t(e.total_kg ?? e.quick_estimate_kg)}</td>
+                        <td>{e.mode ? <Badge tone={e.mode === 'measure' ? 'accent' : e.mode === 'plan' ? 'olive' : 'amber'}>{e.mode}</Badge> : '—'}</td>
+                        <td className="r num">{t(e.total_kg)}</td>
                         <td className="r num hide-sm">{e.per_attendee_kg ? `${Number(e.per_attendee_kg).toFixed(1)} kg` : '–'}</td>
                         <td className="r"><Link className="app-btn app-btn--secondary app-btn--sm" to={`/events/${e.id}/measure`}>Open</Link></td>
                       </tr>

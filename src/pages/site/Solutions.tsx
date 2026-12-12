@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, CalendarRange, Briefcase, Store, Landmark } from 'lucide-react';
 import { SiteLayout, PageHero, CtaSection } from '@/components/site/SiteChrome';
-import { DashboardMock, BenchmarkCompare, RecommendationsMock } from '@/components/site/Mockups';
+import { DashboardMock, RecommendationsMock } from '@/components/site/Mockups';
 
 const solutions = [
   {
@@ -44,10 +44,10 @@ const solutions = [
     text: 'Annual congresses, regional meetings and member events add up. Set targets for the programme and track progress year on year.',
     pains: [
       ['The challenge', <><b>Every event is measured differently</b>, so progress is impossible to show.</>],
-      ['With EcobServe', <><b>One methodology for every event</b>, compared with EcobServe reference bands.</>],
+      ['With EcobServe', <><b>One methodology for every event</b>, every factor shown with its source.</>],
     ],
     checks: ['Year-on-year comparison', 'Benchmark comparisons', 'Enterprise onboarding and API'],
-    visual: <div className="s-visual sand"><div className="s-card"><p style={{ fontSize: 13, fontWeight: 600, marginBottom: 14 }}>kg CO₂e per attendee</p><BenchmarkCompare /></div><div style={{ marginTop: 12 }}><RecommendationsMock /></div></div>,
+    visual: <div className="s-visual sand"><RecommendationsMock /></div>,
   },
 ];
 

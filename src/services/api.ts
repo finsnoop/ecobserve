@@ -225,8 +225,13 @@ export const eventsApi = {
   update: (id: string, data: any) => apiFetch<{ event: any }>(`/events/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   
   delete: (id: string) => apiFetch(`/events/${id}`, { method: 'DELETE' }),
-  
-  saveCarbonData: (id: string, data: any) => apiFetch(`/events/${id}/carbon`, { method: 'POST', body: JSON.stringify(data) }),
+};
+
+// Workspace in progress, saved on the server per user and organisation
+export const workspaceApi = {
+  get: () => apiFetch<{ state: any; updatedAt: string | null }>('/workspace'),
+  put: (state: unknown) => apiFetch<{ state: any; updatedAt: string }>('/workspace', { method: 'PUT', body: JSON.stringify({ state }) }),
+  clear: () => apiFetch<{ success: boolean }>('/workspace', { method: 'DELETE' }),
 };
 
 // Certificates API (Planner and above)

@@ -40,7 +40,8 @@ d('API integration', () => {
   it('health check reports database and Redis status', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body.checks).toEqual({ database: 'ok', redis: 'ok' });
+    expect(res.body.checks).toMatchObject({ database: 'ok', redis: 'ok' });
+    expect(['ok', 'down']).toContain(res.body.checks.worker); // no worker runs during tests
     expect(res.headers['x-request-id']).toBeTruthy();
   });
 

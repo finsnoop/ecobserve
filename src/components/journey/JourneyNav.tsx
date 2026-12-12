@@ -39,7 +39,7 @@ export const JourneyBar: React.FC<NavProps> = ({ activeSection, progress, tier, 
               <li key={stage.id} className={`jr-step is-${status}${progress[stage.id] ? ' is-complete' : ''}`}>
                 <button
                   type="button"
-                  onClick={() => onNavigate(primarySection(stage, tier))}
+                  onClick={() => onNavigate(primarySection(stage))}
                   aria-current={status === 'current' ? 'step' : undefined}
                   title={status === 'locked' ? `${stage.label}: available on ${TIER_LABEL[stage.requiredTier]}` : stage.title}
                 >
@@ -100,7 +100,7 @@ export const NextStep: React.FC<NavProps & { onSkip?: (stageId: Stage['id']) => 
             <span className="jr-hint"><Lock size={13} aria-hidden="true" /> Not included in your current plan</span>
           </>
         ) : (
-          <button type="button" className="jr-btn" onClick={() => onNavigate(primarySection(next, tier))}>
+          <button type="button" className="jr-btn" onClick={() => onNavigate(primarySection(next))}>
             {next.cta} <ArrowRight size={16} aria-hidden="true" />
           </button>
         )}

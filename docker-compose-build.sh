@@ -50,8 +50,8 @@ $COMPOSE_CMD down --remove-orphans 2>/dev/null || true
 
 # Also explicitly stop and remove ecobserve containers that might be stuck
 echo -e "${YELLOW}🧹 Removing any leftover containers...${NC}"
-docker stop ecobserve-frontend ecobserve-backend ecobserve-db ecobserve-redis 2>/dev/null || true
-docker rm ecobserve-frontend ecobserve-backend ecobserve-db ecobserve-redis 2>/dev/null || true
+docker stop ecobserve-frontend ecobserve-worker ecobserve-backend ecobserve-db ecobserve-redis 2>/dev/null || true
+docker rm ecobserve-frontend ecobserve-worker ecobserve-backend ecobserve-db ecobserve-redis 2>/dev/null || true
 echo -e "${GREEN}✅ Containers stopped and removed${NC}"
 
 # Step 2: Remove old images (optional - uncomment if you want fresh builds)
@@ -105,6 +105,9 @@ docker logs ecobserve-redis --tail 5 2>&1 || echo "No logs available"
 echo ""
 echo -e "${YELLOW}Backend:${NC}"
 docker logs ecobserve-backend --tail 5 2>&1 || echo "No logs available"
+echo ""
+echo -e "${YELLOW}Worker:${NC}"
+docker logs ecobserve-worker --tail 5 2>&1 || echo "No logs available"
 echo ""
 echo -e "${YELLOW}Frontend:${NC}"
 docker logs ecobserve-frontend --tail 5 2>&1 || echo "No logs available"

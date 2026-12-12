@@ -26,7 +26,7 @@ const token = () => randomBytes(24).toString('base64url');
 const REGION_NAMES = new Intl.DisplayNames(['en'], { type: 'region' });
 
 /** Reject oversized arrays before they reach the engine. The engine itself ignores junk values. */
-function checkInputs(inputs: any): asserts inputs is V2Inputs {
+export function checkInputs(inputs: any): asserts inputs is V2Inputs {
   if (!inputs || typeof inputs !== 'object' || !inputs.event) throw new MeasurementError('inputs.event is required');
   if (!MODES.includes(inputs.mode)) throw new MeasurementError('mode must be estimate, plan or measure');
   if (typeof inputs.event.country !== 'string' || !/^[A-Za-z]{2}$/.test(inputs.event.country)) {
